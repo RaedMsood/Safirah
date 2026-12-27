@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/utils/team_color_helper.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_details_model.dart';
@@ -77,11 +78,18 @@ class MatchEventsKeyStatsWidget extends StatelessWidget {
       );
     }
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
+          width: 1,
+        ),
       ),
       child: Column(
         children: [
@@ -92,10 +100,10 @@ class MatchEventsKeyStatsWidget extends StatelessWidget {
               text: 'أبرز الاحصائيات',
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
           ),
-          const Divider(height: 1, color: Color(0xfff5f3f9)),
+          Divider(height: 1, color: dividerColor),
 
           // 1. Possession Progress Bar Section
           if (possessionStat != null) ...[
@@ -107,7 +115,8 @@ class MatchEventsKeyStatsWidget extends StatelessWidget {
                     text: 'الاستحواذ على الكرة',
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
-                    colorText: AppColors.fontColor,
+                    colorText:
+                        isDark ? colors.textSecondary : AppColors.fontColor,
                   ),
                   10.h.verticalSpace,
                   _PossessionBarWidget(
@@ -119,8 +128,7 @@ class MatchEventsKeyStatsWidget extends StatelessWidget {
                 ],
               ),
             ),
-            if (statRows.isNotEmpty)
-              const Divider(height: 1, color: Color(0xfff5f3f9)),
+            if (statRows.isNotEmpty) Divider(height: 1, color: dividerColor),
           ],
 
           // 2. Rows list matching match_statistics_card_widget
@@ -131,7 +139,7 @@ class MatchEventsKeyStatsWidget extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: statRows.length,
               separatorBuilder: (context, index) =>
-                  const Divider(height: 1, color: Color(0xfff5f3f9)),
+                  Divider(height: 1, color: dividerColor),
               itemBuilder: (context, index) => statRows[index],
             ),
         ],

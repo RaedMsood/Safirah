@@ -5,7 +5,7 @@ import 'package:safirah/core/constants/app_icons.dart';
 import '../../features/user/presentation/pages/log_in_page.dart';
 import '../../generated/l10n.dart';
 import '../helpers/navigateTo.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 import 'buttons/default_button.dart';
 
@@ -30,7 +30,7 @@ class DesignPleaseLoginWidget extends StatelessWidget {
           6.h.verticalSpace,
           AutoSizeTextWidget(
             text: S.of(context).pleaseLoginToContinue,
-            colorText: AppColors.fontColor,
+            colorText: context.appColors.textSecondary,
             fontSize: 12.8.sp,
           ),
           20.h.verticalSpace,

@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../generated/l10n.dart';
 import '../riverpod/user_riverpod.dart';
@@ -68,20 +68,21 @@ class _ResendCodeWidgetState extends ConsumerState<ResendCodeWidget> {
   @override
   Widget build(BuildContext context) {
     var state = ref.watch(userProvider);
+    final colors = context.appColors;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         AutoSizeTextWidget(
           text: S.of(context).resendCodeIN,
           fontSize: 12.sp,
-          colorText: AppColors.fontColor,
+          colorText: colors.textSecondary,
           textAlign: TextAlign.center,
         ),
         canResend ? 6.w.horizontalSpace : 3.w.horizontalSpace,
         canResend
             ? state.stateData == States.loading
                 ? SpinKitThreeBounce(
-                    color: AppColors.primaryColor,
+                    color: colors.primary,
                     size: 14.sp,
                   )
                 : CheckStateInPostApiDataWidget(
@@ -99,7 +100,7 @@ class _ResendCodeWidgetState extends ConsumerState<ResendCodeWidget> {
                         S.of(context).resend,
                         style: TextStyle(
                           fontSize: 12.sp,
-                          color: AppColors.primaryColor,
+                          color: colors.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -108,7 +109,7 @@ class _ResendCodeWidgetState extends ConsumerState<ResendCodeWidget> {
             : AutoSizeTextWidget(
                 text:
                     "00:${countDown < 10 ? "0${countDown.toString()}" : countDown.toString()}",
-                colorText: AppColors.primaryColor,
+                colorText: colors.primary,
                 fontSize: 11.5.sp,
                 fontWeight: FontWeight.w700,
               ),

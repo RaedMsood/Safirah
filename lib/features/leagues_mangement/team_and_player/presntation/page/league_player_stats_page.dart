@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../data/model/team_model.dart';
 import '../state_mangment/riverpod.dart';
@@ -110,6 +111,8 @@ class _HeaderSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final total = stats.topScorer.length +
         stats.topAssist.length +
         stats.topContributor.length +
@@ -119,15 +122,17 @@ class _HeaderSummary extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .05),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          )
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                )
+              ],
       ),
       child: Row(
         children: [
@@ -152,7 +157,8 @@ class _HeaderSummary extends StatelessWidget {
                 AutoSizeTextWidget(
                   text: 'إحصائيات اللاعبين',
                   fontSize: 13.sp,
-                  colorText: AppColors.secondaryColor,
+                  colorText:
+                      isDark ? colors.textTitle : AppColors.secondaryColor,
                 ),
                 SizedBox(height: 4.h),
                 AutoSizeTextWidget(
@@ -160,7 +166,7 @@ class _HeaderSummary extends StatelessWidget {
                       ? 'لا توجد بيانات حتى الآن'
                       : 'عدد العناصر المعروضة: $total',
                   fontSize: 11.5.sp,
-                  colorText: Colors.black54,
+                  colorText: isDark ? colors.textSecondary : Colors.black54,
                 ),
               ],
             ),
@@ -194,10 +200,15 @@ class _StatsChipsBar extends StatelessWidget {
         itemCount: items.length,
         separatorBuilder: (_, __) => SizedBox(width: 10.w),
         itemBuilder: (context, index) {
+          final colors = context.appColors;
+          final isDark = context.isDarkMode;
           final (label, icon) = items[index];
           final isSelected = selectedIndex == index;
-          final Color bg = isSelected ? AppColors.primaryColor : Colors.white;
-          final Color fg = isSelected ? Colors.white : AppColors.secondaryColor;
+          final Color bg =
+              isSelected ? AppColors.primaryColor : colors.inactiveTabBg;
+          final Color fg = isSelected
+              ? Colors.white
+              : (isDark ? colors.inactiveTabFg : AppColors.secondaryColor);
 
           // تلوين خاص للصفراء/الحمراء عند التحديد
           Color? special;
@@ -218,9 +229,11 @@ class _StatsChipsBar extends StatelessWidget {
                 border: Border.all(
                   color: isSelected
                       ? Colors.transparent
-                      : Colors.black12.withValues(alpha: .08),
+                      : (isDark
+                          ? colors.borderSubtle
+                          : Colors.black12.withValues(alpha: .08)),
                 ),
-                boxShadow: isSelected
+                boxShadow: isSelected && !isDark
                     ? [
                         BoxShadow(
                           color: effectiveBg.withValues(alpha: .25),
@@ -301,6 +314,8 @@ class _PlayerStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final color = accentColor ?? AppColors.primaryColor;
     final playerName = item.player.fullName ?? '-';
 
@@ -311,9 +326,13 @@ class _PlayerStatCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: Colors.black12.withValues(alpha: .06)),
+        border: Border.all(
+          color: isDark
+              ? colors.borderSubtle
+              : Colors.black12.withValues(alpha: .06),
+        ),
       ),
       child: Row(
         children: [
@@ -322,7 +341,7 @@ class _PlayerStatCard extends StatelessWidget {
             height: 34.r,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: .12),
+              color: color.withValues(alpha: isDark ? .18 : .12),
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: AutoSizeTextWidget(
@@ -344,7 +363,9 @@ class _PlayerStatCard extends StatelessWidget {
                       child: AutoSizeTextWidget(
                         text: playerName,
                         fontSize: 12.5.sp,
-                        colorText: AppColors.secondaryColor,
+                        colorText: isDark
+                            ? colors.textTitle
+                            : AppColors.secondaryColor,
                       ),
                     ),
                   ],
@@ -354,7 +375,7 @@ class _PlayerStatCard extends StatelessWidget {
                   AutoSizeTextWidget(
                     text: teamName,
                     fontSize: 10.5.sp,
-                    colorText: Colors.black54,
+                    colorText: isDark ? colors.textMuted : Colors.black54,
                     maxLines: 1,
                   ),
               ],
@@ -385,6 +406,8 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 22.w),
@@ -408,13 +431,13 @@ class _EmptyState extends StatelessWidget {
             AutoSizeTextWidget(
               text: 'لا توجد بيانات',
               fontSize: 13.sp,
-              colorText: AppColors.secondaryColor,
+              colorText: isDark ? colors.textTitle : AppColors.secondaryColor,
             ),
             SizedBox(height: 6.h),
             AutoSizeTextWidget(
               text: 'قائمة "$title" فارغة حالياً.',
               fontSize: 11.5.sp,
-              colorText: Colors.black54,
+              colorText: isDark ? colors.textMuted : Colors.black54,
               maxLines: 2,
             ),
           ],

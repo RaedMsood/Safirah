@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 
 class MatchStandingsShimmerWidget extends StatelessWidget {
@@ -74,7 +74,7 @@ class MatchStandingsShimmerWidget extends StatelessWidget {
                 ],
               ),
             ),
-            Divider(height: 1, color: AppColors.greySwatch.shade100),
+            Divider(height: 1, color: context.appColors.borderSubtle),
           ],
         ],
       ),

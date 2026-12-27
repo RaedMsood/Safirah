@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 
 class MatchTabBarShimmerWidget extends StatelessWidget
@@ -13,7 +14,7 @@ class MatchTabBarShimmerWidget extends StatelessWidget
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      color: context.isDarkMode ? context.appColors.background : Colors.white,
       padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

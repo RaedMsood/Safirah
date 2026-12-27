@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/main_app_bar_widget.dart';
 import '../../../../generated/l10n.dart';
 import '../widgets/awards_widget.dart';
@@ -44,6 +45,8 @@ class _PredictionPageState extends ConsumerState<PredictionPage>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final tabChildren =
         widget.tabChildren ??
         const [
@@ -86,10 +89,14 @@ class _PredictionPageState extends ConsumerState<PredictionPage>
                             _tabController.index.toDouble();
                         final selectness =
                             (1.0 - (value - i).abs()).clamp(0.0, 1.0);
-                        final bgColor = Color.lerp(Colors.white,
-                            AppColors.secondaryColor, selectness)!;
-                        final textColor = Color.lerp(AppColors.secondaryColor,
-                            Colors.white, selectness)!;
+                        final bgColor = Color.lerp(colors.inactiveTabBg,
+                            colors.activeTabBg, selectness)!;
+                        final textColor = Color.lerp(
+                            isDark
+                                ? colors.inactiveTabFg
+                                : AppColors.secondaryColor,
+                            colors.activeTabFg,
+                            selectness)!;
 
                         return Container(
                           height: 36.h,
@@ -101,7 +108,7 @@ class _PredictionPageState extends ConsumerState<PredictionPage>
                             color: bgColor,
                             borderRadius: BorderRadius.circular(8.r),
                             border: Border.all(
-                              color: AppColors.greySwatch.shade100,
+                              color: colors.borderSubtle,
                               width: 0.4,
                             ),
                           ),

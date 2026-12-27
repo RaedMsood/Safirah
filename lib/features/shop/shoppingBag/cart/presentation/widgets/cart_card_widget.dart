@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/state/state.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/online_images_widget.dart';
 import '../riverpod/cart_riverpod.dart';
@@ -32,6 +32,8 @@ class CartCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     var cartProductState = ref.watch(cartProductProvider(productId));
     var cartStateNotifier = ref.watch(cartProvider.notifier);
 
@@ -39,14 +41,17 @@ class CartCardWidget extends ConsumerWidget {
       margin: EdgeInsets.only(bottom: 8.h),
       padding: EdgeInsets.symmetric(vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .02),
-            blurRadius: 1.r,
-          ),
-        ],
+        border: isDark ? Border.all(color: colors.borderSubtle) : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .02),
+                  blurRadius: 1.r,
+                ),
+              ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -83,7 +88,7 @@ class CartCardWidget extends ConsumerWidget {
                         maxLines: 2,
                         fontSize: 11.6.sp,
                         minFontSize: 10,
-                        colorText: AppColors.mainColorFont,
+                        colorText: colors.textPrimary,
                       ),
                     ),
                     2.w.horizontalSpace,
@@ -143,10 +148,27 @@ class CartCardWidget extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         InkWell(
-                          child: SvgPicture.asset(
-                            AppIcons.cartMinus,
-                            height: 21.h,
-                          ),
+                          child: isDark
+                              ? Container(
+                                  height: 21.h,
+                                  width: 21.h,
+                                  decoration: BoxDecoration(
+                                    color: colors.nestedSurface,
+                                    borderRadius: BorderRadius.circular(5.r),
+                                    border:
+                                        Border.all(color: colors.borderSubtle),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.remove_rounded,
+                                    size: 14.sp,
+                                    color: colors.iconPrimary,
+                                  ),
+                                )
+                              : SvgPicture.asset(
+                                  AppIcons.cartMinus,
+                                  height: 21.h,
+                                ),
                           onTap: () {
                             if (cartProductState.quantity! > 1) {
                               onUpdateQuantity(cartProductState.quantity! - 1);
@@ -160,10 +182,27 @@ class CartCardWidget extends ConsumerWidget {
                               loadingId == cartProductState.id,
                         ),
                         InkWell(
-                          child: SvgPicture.asset(
-                            AppIcons.cartPlus,
-                            height: 21.h,
-                          ),
+                          child: isDark
+                              ? Container(
+                                  height: 21.h,
+                                  width: 21.h,
+                                  decoration: BoxDecoration(
+                                    color: colors.nestedSurface,
+                                    borderRadius: BorderRadius.circular(5.r),
+                                    border:
+                                        Border.all(color: colors.borderSubtle),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.add_rounded,
+                                    size: 14.sp,
+                                    color: colors.iconPrimary,
+                                  ),
+                                )
+                              : SvgPicture.asset(
+                                  AppIcons.cartPlus,
+                                  height: 21.h,
+                                ),
                           onTap: () {
                             onUpdateQuantity(cartProductState.quantity! + 1);
                           },
@@ -172,10 +211,26 @@ class CartCardWidget extends ConsumerWidget {
                     ),
                     4.w.horizontalSpace,
                     InkWell(
-                      child: SvgPicture.asset(
-                        AppIcons.cartDelete,
-                        height: 21.h,
-                      ),
+                      child: isDark
+                          ? Container(
+                              height: 21.h,
+                              width: 21.h,
+                              decoration: BoxDecoration(
+                                color: colors.nestedSurface,
+                                borderRadius: BorderRadius.circular(5.r),
+                                border: Border.all(color: colors.borderSubtle),
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 14.sp,
+                                color: colors.iconMuted,
+                              ),
+                            )
+                          : SvgPicture.asset(
+                              AppIcons.cartDelete,
+                              height: 21.h,
+                            ),
                       onTap: () {
                         onDelete();
                       },

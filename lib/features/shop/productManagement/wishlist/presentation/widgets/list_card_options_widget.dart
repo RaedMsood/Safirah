@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -25,6 +26,8 @@ class ListCardOptionsWidget extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     var wishlistState = ref.watch(wishlistProvider);
     var wishlistStateNotifier = ref.watch(wishlistProvider.notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -39,8 +42,10 @@ class ListCardOptionsWidget extends ConsumerWidget {
             text: S.of(context).rename,
             height: 44.h,
             textSize: 10.2.sp,
-            background: Colors.white,
-            textColor: Colors.black87.withValues(alpha: .8),
+            background: colors.surface,
+            textColor: isDark
+                ? colors.textPrimary
+                : Colors.black87.withValues(alpha: .8),
             onPressed: () {
               showModalBottomSheetWidget(
                 context: context,
@@ -53,14 +58,14 @@ class ListCardOptionsWidget extends ConsumerWidget {
           ),
         ),
         Divider(
-          color: AppColors.greySwatch.shade100,
+          color: isDark ? colors.divider : AppColors.greySwatch.shade100,
           height: 0,
         ),
         DefaultButtonWidget(
           text: S.of(context).deleteList,
           height: 44.h,
           textSize: 10.2.sp,
-          background: Colors.white,
+          background: colors.surface,
           textColor: AppColors.dangerSwatch.shade400,
           onPressed: () {
             showDialog(
@@ -101,8 +106,10 @@ class ListCardOptionsWidget extends ConsumerWidget {
           text: S.of(context).cancel,
           height: 44.h,
           textSize: 10.2.sp,
-          background: Colors.white,
-          textColor: Colors.black87.withValues(alpha: .8),
+          background: colors.surface,
+          textColor: isDark
+              ? colors.textPrimary
+              : Colors.black87.withValues(alpha: .8),
           onPressed: () {
             Navigator.of(context).pop();
           },

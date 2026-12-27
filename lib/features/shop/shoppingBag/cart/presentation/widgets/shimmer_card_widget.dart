@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/shimmer_widget.dart';
 
 class ShimmerCardWidget extends ConsumerWidget {
@@ -11,6 +11,8 @@ class ShimmerCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
@@ -21,14 +23,17 @@ class ShimmerCardWidget extends ConsumerWidget {
           margin: EdgeInsets.only(bottom: 12.h),
           padding: EdgeInsets.symmetric(vertical: 6.h),
           decoration: BoxDecoration(
-            color: AppColors.whiteColor,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(8.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .02),
-                blurRadius: 1.r,
-              ),
-            ],
+            border: isDark ? Border.all(color: colors.borderSubtle) : null,
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .02),
+                      blurRadius: 1.r,
+                    ),
+                  ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -42,7 +47,7 @@ class ShimmerCardWidget extends ConsumerWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.fontColor2.withValues(alpha: .6),
+                      color: colors.textMuted.withValues(alpha: .6),
                       width: 1.5,
                     ),
                   ),

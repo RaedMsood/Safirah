@@ -9,6 +9,7 @@ import 'package:safirah/features/leagues_mangement/leagues/persntaion/page/creat
 import 'package:sms_autofill/sms_autofill.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../generated/l10n.dart';
@@ -29,10 +30,11 @@ class HomePages extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
     var state = ref.watch(getAllItemsLeagueHomeProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldColor,
+      backgroundColor: colors.background,
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'create-league-fab',
           tooltip: 'انشاء دوري',
@@ -51,7 +53,10 @@ class HomePages extends ConsumerWidget {
           icon: const Icon(Icons.add, color: Colors.white, size: 16),
         ),
       appBar: AppBar(
-        backgroundColor: AppColors.transparent,
+        backgroundColor:
+            context.isDarkMode ? colors.background : AppColors.transparent,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         leadingWidth: 60.w,
         leading: Padding(
           padding: EdgeInsets.all(10.0.w),
@@ -72,14 +77,16 @@ class HomePages extends ConsumerWidget {
             12.w.horizontalSpace,
             AutoSizeTextWidget(
               text: S.of(context).welcome,
-              colorText: AppColors.fontColor,
+              colorText: colors.textSecondary,
               fontSize: 12.6.sp,
             ),
             4.w.horizontalSpace,
             Flexible(
               child: AutoSizeTextWidget(
                 text: Auth().name,
-                colorText: AppColors.secondaryColor,
+                colorText: context.isDarkMode
+                    ? colors.textTitle
+                    : AppColors.secondaryColor,
                 fontSize: 12.6.sp,
                 maxLines: 2,
               ),
@@ -115,7 +122,11 @@ class HomePages extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: AppColors.dangerColor,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white),
+                        border: Border.all(
+                          color: context.isDarkMode
+                              ? colors.background
+                              : Colors.white,
+                        ),
                       ),
                       child: AutoSizeTextWidget(
                         text: unread > 99 ? '99+' : ' $unread ',
@@ -140,8 +151,8 @@ class HomePages extends ConsumerWidget {
             ref.invalidate(getAllItemsLeagueHomeProvider);
           },
           widgetOfData: RefreshIndicator(
-            backgroundColor: Colors.white,
-            color: AppColors.primaryColor,
+            backgroundColor: colors.surface,
+            color: colors.primary,
             onRefresh: () async {
               ref.invalidate(getAllItemsLeagueHomeProvider);
             },
@@ -226,7 +237,9 @@ class HomePages extends ConsumerWidget {
                       child: AutoSizeTextWidget(
                         text: 'جميع الأخبار',
                         fontSize: 12.5.sp,
-                        colorText: AppColors.secondaryColor,
+                        colorText: context.isDarkMode
+                            ? colors.primary
+                            : AppColors.secondaryColor,
                       ),
                     ),
                   ),

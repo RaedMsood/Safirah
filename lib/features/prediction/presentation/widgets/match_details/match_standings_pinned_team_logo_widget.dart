@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 
 class MatchStandingsPinnedTeamLogoWidget extends StatelessWidget {
@@ -27,16 +28,21 @@ class MatchStandingsPinnedTeamLogoWidget extends StatelessWidget {
         ),
       );
     }
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
       width: 20.r,
       height: 20.r,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.greySwatch.shade100,
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 0.5),
+        color: colors.surfaceElevated,
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
+          width: 0.5,
+        ),
       ),
       alignment: Alignment.center,
-      child: Icon(Icons.shield_outlined, size: 11.sp, color: AppColors.fontColor3),
+      child: Icon(Icons.shield_outlined, size: 11.sp, color: colors.textMuted),
     );
   }
 }

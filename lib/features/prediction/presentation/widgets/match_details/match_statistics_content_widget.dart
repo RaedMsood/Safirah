@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_statistics_model.dart';
 import '../../provider/match_details_providers.dart';
@@ -89,7 +89,7 @@ class MatchStatisticsContentWidget extends ConsumerWidget {
                   text: 'لا توجد إحصائيات متاحة حالياً',
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor,
+                  colorText: context.appColors.textSecondary,
                 ),
               ),
             )

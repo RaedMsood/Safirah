@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/helpers/navigateTo.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../data/model/standings_model.dart';
 import '../pages/competitor_predictions_page.dart';
@@ -19,8 +20,10 @@ class StandingsListCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  Card(
-      color: Colors.white,
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    return Card(
+      color: colors.surface,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8.r)),
       elevation: 0,
@@ -35,7 +38,7 @@ class StandingsListCardWidget extends StatelessWidget {
                 child: AutoSizeTextWidget(
                   text: 'لا توجد بيانات ترتيب متاحة لهذه الفترة',
                   fontSize: 12.sp,
-                  colorText: AppColors.fontColor2,
+                  colorText: colors.textMuted,
                 ),
               ),
             )
@@ -96,16 +99,20 @@ class StandingsListCardWidget extends StatelessWidget {
                                   text:
                                   '${item.correctPredictions} توقع صحيح',
                                   fontSize: 10.sp,
-                                  colorText: AppColors.fontColor
-                                      .withValues(alpha: .6),
+                                  colorText: isDark
+                                      ? colors.textMuted
+                                      : AppColors.fontColor
+                                          .withValues(alpha: .6),
                                   maxLines: 2,
                                 ),
                                 AutoSizeTextWidget(
                                   text:
                                   '${item.incorrectPredictions} توقع غير صحيح',
                                   fontSize: 10.sp,
-                                  colorText: AppColors.fontColor
-                                      .withValues(alpha: .6),
+                                  colorText: isDark
+                                      ? colors.textMuted
+                                      : AppColors.fontColor
+                                          .withValues(alpha: .6),
                                   maxLines: 2,
                                 ),
                               ],
@@ -127,8 +134,9 @@ class StandingsListCardWidget extends StatelessWidget {
                   if (i != items.length - 1)
                     Divider(
                       height: 10.h,
-                      color:
-                      AppColors.fontColor2.withValues(alpha: .14),
+                      color: isDark
+                          ? colors.borderSubtle
+                          : AppColors.fontColor2.withValues(alpha: .14),
                     ),
                 ],
               );

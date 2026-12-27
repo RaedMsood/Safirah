@@ -8,7 +8,7 @@ import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../../core/network/errors/app_exception_message.dart';
 import '../../../../../../core/state/state.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../../../services/auth/auth.dart';
@@ -33,6 +33,8 @@ class CardForCommentsWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     var state = ref.watch(addLikeOrDislikeProvider(reviews.id).notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     String fixedDate =
         "${reviews.createdAt.substring(0, 10)} ${reviews.createdAt.substring(10)}";
@@ -42,14 +44,16 @@ class CardForCommentsWidget extends ConsumerWidget {
       margin: EdgeInsets.only(top: 10.h),
       padding: EdgeInsets.symmetric(vertical: 6.h),
       decoration: BoxDecoration(
-        color: detailsPage ? AppColors.scaffoldColor : AppColors.whiteColor,
+        color: detailsPage ? colors.nestedSurface : colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.01),
-            blurRadius: 1.r,
-          ),
-        ],
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.01),
+                  blurRadius: 1.r,
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +121,12 @@ class CardForCommentsWidget extends ConsumerWidget {
                           padding: EdgeInsets.symmetric(vertical: 3.6.h),
                           child: SvgPicture.asset(
                             isLiked ? AppIcons.like : AppIcons.disLike,
+                            colorFilter: !isLiked && isDark
+                                ? ColorFilter.mode(
+                                    colors.iconMuted,
+                                    BlendMode.srcIn,
+                                  )
+                                : null,
                           ),
                         );
                       },

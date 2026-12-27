@@ -30,6 +30,10 @@ import 'features/authorization/data/data_source/authorization_remote_data_source
 import 'features/authorization/data/reposaitory/authorization_repository.dart';
 import 'features/authorization/authorization_sync_runner.dart';
 import 'features/authorization/authorization_access_policy.dart';
+import 'features/user_teams/data/data_source/user_teams_remote_data_source.dart';
+import 'features/user_teams/data/repository/user_teams_repository.dart';
+import 'features/sports_profile/data/data_source/sports_profile_remote_data_source.dart';
+import 'features/sports_profile/data/repository/sports_profile_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -157,6 +161,22 @@ Future<void> init() async {
       connectivity: sl<ConnectivityService>(),
       syncService: sl<SyncService>(),
     ),
+  );
+
+  // ✅ User Teams & Ready-Teams Leagues (Online-First API)
+  sl.registerLazySingleton<UserTeamsRemoteDataSource>(
+    () => const UserTeamsRemoteDataSource(),
+  );
+  sl.registerLazySingleton<UserTeamsRepository>(
+    () => UserTeamsRepository(remote: sl<UserTeamsRemoteDataSource>()),
+  );
+
+  // ✅ Sports Profile (Competitions Player Card — Online-First API)
+  sl.registerLazySingleton<SportsProfileRemoteDataSource>(
+    () => const SportsProfileRemoteDataSource(),
+  );
+  sl.registerLazySingleton<SportsProfileRepository>(
+    () => SportsProfileRepository(remote: sl<SportsProfileRemoteDataSource>()),
   );
   sl.registerLazySingleton<AuthorizationService>(
     () => AuthorizationService(sl<AuthorizationRepository>()),

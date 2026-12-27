@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/logo_shimmer_widget.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/loading_widget.dart';
 import '../../../home/presntation/riverpod/home_riverpod.dart';
 import '../riverpod/riverpod.dart';
@@ -58,8 +58,8 @@ class _LatestNewsPageState extends ConsumerState<LatestNewsLeaguePage> {
           },
           widgetOfLoading: const LogoShimmerWidget(),
           widgetOfData: RefreshIndicator(
-            backgroundColor: Colors.white,
-            color: AppColors.primaryColor,
+            backgroundColor: context.appColors.surface,
+            color: context.appColors.primary,
             onRefresh: () async {
               ref.invalidate(getAllLatestNewsProvider);
             },

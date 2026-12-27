@@ -5,28 +5,40 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:safirah/core/constants/app_icons.dart';
 import 'package:safirah/core/state/check_state_in_post_api_data_widget.dart';
+import 'package:safirah/core/state/data_state.dart';
 import 'package:safirah/core/state/state.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
+import 'package:safirah/features/leagues_mangement/leagues/data/data_source/league_remote_data_source.dart';
 import 'package:safirah/features/leagues_mangement/leagues/data/model/league_model.dart';
 import 'package:safirah/features/leagues_mangement/leagues/data/model/rule_league_model.dart';
 
+import '../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
+import '../../../../../services/auth/auth.dart';
+import '../../../../user_teams/presentation/pages/captain_pick_team_to_request_sheet.dart';
 import '../../../home/presntation/widgets/banners_widget.dart';
 import '../helpers/league_share_helper.dart';
 import '../riverpod/riverpod.dart';
 import 'details_league_widget.dart';
 
 class DetailsLeagueUserPage extends ConsumerStatefulWidget {
-  const DetailsLeagueUserPage({super.key, required this.leagueSyncId});
+  const DetailsLeagueUserPage({
+    super.key,
+    required this.leagueSyncId,
+    this.openedViaLink = false,
+  });
 
   final String leagueSyncId;
+  final bool openedViaLink;
 
   @override
-  ConsumerState<DetailsLeagueUserPage> createState() => _DetailsLeagueUserPageState();
+  ConsumerState<DetailsLeagueUserPage> createState() =>
+      _DetailsLeagueUserPageState();
 }
 
 class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
@@ -34,41 +46,79 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(leagueRulesRefreshProvider(widget.leagueSyncId).notifier).refresh();    });
+      ref
+          .read(leagueBundleRefreshProvider(widget.leagueSyncId).notifier)
+          .refresh(viaLink: widget.openedViaLink);
+      ref
+          .read(leagueRulesRefreshProvider(widget.leagueSyncId).notifier)
+          .refresh();
+    });
   }
+
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final addOrderLeagueInvitationsPlayerState =
         ref.watch(orderLeagueInvitationsPlayerProvider(widget.leagueSyncId));
     final detailsLeague = ref.watch(leagueStreamProvider(widget.leagueSyncId));
+    final bundleRefreshState =
+        ref.watch(leagueBundleRefreshProvider(widget.leagueSyncId));
     final bannersState = ref.watch(getLeagueBannersProvider(widget.leagueSyncId));
-    final leagueRulesAsync = ref.watch(leagueRulesStreamProvider(widget.leagueSyncId));
+    final leagueRulesAsync =
+        ref.watch(leagueRulesStreamProvider(widget.leagueSyncId));
 
+    final isSuspendedError = bundleRefreshState.exception != null &&
+        LeagueRemoteDataSource.isLeagueSuspendedError(
+          bundleRefreshState.exception!,
+        );
+    final suspendedMessage = isSuspendedError
+        ? (LeagueRemoteDataSource.extractSuspendedMessage(
+                bundleRefreshState.exception!) ??
+            'تم إيقاف هذا الدوري من قبل الإدارة')
+        : null;
 
     return Scaffold(
       appBar: const SecondaryAppBarWidget(
         title: 'تفاصيل الدوري',
       ),
       body: SafeArea(
-        child: CheckStateInStreamWidget<LeagueModel?>(
-          async: detailsLeague,
-          isEmpty: (data) {
-            // يعتبر فارغاً إذا رجع الستريم null.
-            return data == null;
-          },
-          dataBuilder: (data) {
-            if (data == null) {
-              return Padding(
+        child: isSuspendedError
+            ? Padding(
                 padding: EdgeInsets.all(16.w),
                 child: Center(
                   child: AutoSizeTextWidget(
-                    text: 'لا توجد بيانات لهذا الدوري حالياً',
-                    fontSize: 12.sp,
-                    colorText: AppColors.fontColor,
+                    text: suspendedMessage!,
+                    fontSize: 13.sp,
+                    colorText: colors.textSecondary,
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              );
-            }
+              )
+            : CheckStateInStreamWidget<LeagueModel?>(
+                async: detailsLeague,
+                isEmpty: (data) {
+                  if (data == null &&
+                      bundleRefreshState.status == RefreshStatus.loading) {
+                    return false;
+                  }
+                  return data == null;
+                },
+                dataBuilder: (data) {
+                  if (data == null) {
+                    if (bundleRefreshState.status == RefreshStatus.loading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return Padding(
+                      padding: EdgeInsets.all(16.w),
+                      child: Center(
+                        child: AutoSizeTextWidget(
+                          text: 'لا توجد بيانات لهذا الدوري حالياً',
+                          fontSize: 12.sp,
+                          colorText: colors.textSecondary,
+                        ),
+                      ),
+                    );
+                  }
 
             final maxMainPlayers = data.maxMainPlayers ?? 0;
             final maxSubPlayers = data.maxSubPlayers ?? 0;
@@ -101,7 +151,7 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                               width: double.infinity,
                               padding: EdgeInsets.all(12.w),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: colors.surface,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Column(
@@ -121,7 +171,9 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                         EdgeInsets.symmetric(vertical: 8.h),
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        color: const Color(0xffEDF0FF),
+                                        color: context.isDarkMode
+                                            ? colors.nestedSurface
+                                            : const Color(0xffEDF0FF),
                                         borderRadius:
                                             BorderRadius.circular(12.r),
                                       ),
@@ -258,7 +310,7 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                               width: double.infinity,
                               padding: EdgeInsets.all(12.w),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: colors.surface,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Column(
@@ -271,7 +323,9 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                     child: Container(
                                       width: double.infinity,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xffEDF0FF),
+                                        color: context.isDarkMode
+                                            ? colors.nestedSurface
+                                            : const Color(0xffEDF0FF),
                                         borderRadius:
                                             BorderRadius.circular(12.r),
                                       ),
@@ -287,6 +341,11 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                               children: [
                                                 CircleAvatar(
                                                   radius: 20.r,
+                                                  backgroundColor:
+                                                      context.isDarkMode
+                                                          ? colors
+                                                              .surfaceElevated
+                                                          : null,
                                                 ),
                                                 6.w.horizontalSpace,
                                                 AutoSizeTextWidget(
@@ -304,18 +363,19 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                     children: [
                                       SvgPicture.asset(
                                         AppIcons.editPlayer,
-                                        colorFilter: const ColorFilter.mode(
-                                          AppColors.primaryColor,
+                                        colorFilter: ColorFilter.mode(
+                                          colors.iconAccent,
                                           BlendMode.srcIn,
                                         ),
                                       ),
                                       4.w.horizontalSpace,
-                                      const AutoSizeTextWidget(text: 'نوع الدوري :'),
+                                      const AutoSizeTextWidget(
+                                          text: 'نوع الدوري :'),
                                       4.w.horizontalSpace,
                                       AutoSizeTextWidget(
                                         text: 'مجموعات',
                                         fontSize: 11.sp,
-                                        colorText: AppColors.fontColor,
+                                        colorText: colors.textSecondary,
                                       ),
                                     ],
                                   ),
@@ -323,8 +383,8 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                     children: [
                                       SvgPicture.asset(
                                         AppIcons.players,
-                                        colorFilter: const ColorFilter.mode(
-                                          AppColors.primaryColor,
+                                        colorFilter: ColorFilter.mode(
+                                          colors.iconAccent,
                                           BlendMode.srcIn,
                                         ),
                                       ),
@@ -335,7 +395,7 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                       AutoSizeTextWidget(
                                         text: "${totalPlayers.toString()} لاعب",
                                         fontSize: 11.sp,
-                                        colorText: AppColors.fontColor,
+                                        colorText: colors.textSecondary,
                                       ),
                                     ],
                                   ),
@@ -343,18 +403,19 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                     children: [
                                       SvgPicture.asset(
                                         AppIcons.editPlayer,
-                                        colorFilter: const ColorFilter.mode(
-                                          AppColors.primaryColor,
+                                        colorFilter: ColorFilter.mode(
+                                          colors.iconAccent,
                                           BlendMode.srcIn,
                                         ),
                                       ),
                                       4.w.horizontalSpace,
-                                      const AutoSizeTextWidget(text: 'عدد الفرق :'),
+                                      const AutoSizeTextWidget(
+                                          text: 'عدد الفرق :'),
                                       4.w.horizontalSpace,
                                       AutoSizeTextWidget(
                                         text: ' $maxTeams فريق',
                                         fontSize: 11.sp,
-                                        colorText: AppColors.fontColor,
+                                        colorText: colors.textSecondary,
                                       ),
                                     ],
                                   ),
@@ -374,7 +435,7 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                               width: double.infinity,
                               padding: EdgeInsets.all(12.w),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: colors.surface,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Column(
@@ -384,9 +445,19 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                     text: 'نسخ رابط الدوري',
                                     icon: AppIcons.copy,
                                     withIcon: true,
-                                    iconColor: AppColors.secondaryColor,
-                                    textColor: AppColors.secondaryColor,
-                                    background: const Color(0xffEDF0FF),
+                                    iconColor: context.isDarkMode
+                                        ? colors.cardActionFg
+                                        : AppColors.secondaryColor,
+                                    textColor: context.isDarkMode
+                                        ? colors.cardActionFg
+                                        : AppColors.secondaryColor,
+                                    background: context.isDarkMode
+                                        ? colors.cardActionBg
+                                        : const Color(0xffEDF0FF),
+                                    border: context.isDarkMode
+                                        ? Border.all(
+                                            color: colors.cardActionBorder)
+                                        : null,
                                     onPressed: () async {
                                       await Clipboard.setData(
                                         ClipboardData(
@@ -407,34 +478,89 @@ class _DetailsLeagueUserPageState extends ConsumerState<DetailsLeagueUserPage> {
                                     },
                                   ),
                                   6.h.verticalSpace,
-                                  CheckStateInPostApiDataWidget(
-                                    state: addOrderLeagueInvitationsPlayerState,
-                                    functionSuccess: (){},
-                                    messageSuccess: "تم ارسال طلب الانضمام الى الدوري بنجاح انتظر رد المنظم",
-                                    bottonWidget: DefaultButtonWidget(
-                                      text: 'ارسال طلب الانضمام',
-                                      isLoading:
-                                          addOrderLeagueInvitationsPlayerState
-                                                  .stateData ==
-                                              States.loading,
+                                  if (data.isReadyTeamsLeague)
+                                    DefaultButtonWidget(
+                                      text: 'طلب انضمام بفريقي',
                                       icon: AppIcons.sharing,
                                       withIcon: true,
-                                      iconColor: AppColors.secondaryColor,
-                                      textColor: AppColors.secondaryColor,
-                                      background: const Color(0xffEDF0FF),
+                                      iconColor: context.isDarkMode
+                                          ? colors.cardActionFg
+                                          : AppColors.secondaryColor,
+                                      textColor: context.isDarkMode
+                                          ? colors.cardActionFg
+                                          : AppColors.secondaryColor,
+                                      background: context.isDarkMode
+                                          ? colors.cardActionBg
+                                          : const Color(0xffEDF0FF),
+                                      border: context.isDarkMode
+                                          ? Border.all(
+                                              color: colors.cardActionBorder)
+                                          : null,
                                       onPressed: () {
-                                        // ignore: avoid_print
-                                        print(widget.leagueSyncId);
-                                        ref
-                                            .read(
-                                              orderLeagueInvitationsPlayerProvider(
-                                                widget.leagueSyncId,
-                                              ).notifier,
-                                            )
-                                            .add();
+                                        if (!Auth().loggedIn) {
+                                          showFlashBarError(
+                                            context: context,
+                                            title: 'تسجيل الدخول مطلوب',
+                                            text:
+                                                'سجّل الدخول أولاً لإرسال طلب انضمام بفريقك.',
+                                          );
+                                          return;
+                                        }
+                                        showModalBottomSheet(
+                                          context: context,
+                                          isScrollControlled: true,
+                                          backgroundColor: colors.surface,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.vertical(
+                                              top: Radius.circular(18.r),
+                                            ),
+                                          ),
+                                          builder: (_) =>
+                                              CaptainPickTeamToRequestSheet(
+                                            leagueSyncId: widget.leagueSyncId,
+                                            minPlayersRequired: maxMainPlayers,
+                                          ),
+                                        );
                                       },
-                                    ),
-                                  )
+                                    )
+                                  else
+                                    CheckStateInPostApiDataWidget(
+                                      state: addOrderLeagueInvitationsPlayerState,
+                                      functionSuccess: () {},
+                                      messageSuccess:
+                                          "تم ارسال طلب الانضمام الى الدوري بنجاح انتظر رد المنظم",
+                                      bottonWidget: DefaultButtonWidget(
+                                        text: 'ارسال طلب الانضمام',
+                                        isLoading:
+                                            addOrderLeagueInvitationsPlayerState
+                                                    .stateData ==
+                                                States.loading,
+                                        icon: AppIcons.sharing,
+                                        withIcon: true,
+                                        iconColor: context.isDarkMode
+                                            ? colors.cardActionFg
+                                            : AppColors.secondaryColor,
+                                        textColor: context.isDarkMode
+                                            ? colors.cardActionFg
+                                            : AppColors.secondaryColor,
+                                        background: context.isDarkMode
+                                            ? colors.cardActionBg
+                                            : const Color(0xffEDF0FF),
+                                        border: context.isDarkMode
+                                            ? Border.all(
+                                                color: colors.cardActionBorder)
+                                            : null,
+                                        onPressed: () {
+                                          ref
+                                              .read(
+                                                orderLeagueInvitationsPlayerProvider(
+                                                  widget.leagueSyncId,
+                                                ).notifier,
+                                              )
+                                              .add();
+                                        },
+                                      ),
+                                    )
                                 ],
                               ),
                             ),

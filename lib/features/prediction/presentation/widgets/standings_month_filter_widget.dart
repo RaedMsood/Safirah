@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/radio_widget.dart';
 import '../riverpod/prediction_riverpod.dart';
@@ -18,6 +18,8 @@ class StandingsMonthFilterWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentDirection = ref.watch(standingsDirectionProvider);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return ListView.separated(
       shrinkWrap: true,
@@ -37,7 +39,7 @@ class StandingsMonthFilterWidget extends ConsumerWidget {
           child: Container(
             height: 46.h,
             decoration: BoxDecoration(
-              color: AppColors.scaffoldColor,
+              color: colors.nestedSurface,
               borderRadius: BorderRadius.circular(8.r),
             ),
             padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -48,7 +50,9 @@ class StandingsMonthFilterWidget extends ConsumerWidget {
                   child: AutoSizeTextWidget(
                     text: opt.label,
                     fontSize: 12.4.sp,
-                    colorText: const Color(0xFF4F4A59),
+                    colorText: isDark
+                        ? colors.textPrimary
+                        : const Color(0xFF4F4A59),
                   ),
                 ),
                 RadioWidget(selected: isSelected),

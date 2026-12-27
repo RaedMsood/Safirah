@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/text_form_field.dart';
 import '../../../../../../generated/l10n.dart';
@@ -20,13 +21,15 @@ class AddRatingAndCommentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       children: [
         AutoSizeTextWidget(
           text: "$countEvaluation",
           fontSize: 18.sp,
           fontWeight: FontWeight.w600,
-          colorText: AppColors.secondaryColor,
+          colorText: isDark ? colors.primary : AppColors.secondaryColor,
         ),
         8.h.verticalSpace,
         RatingBar.builder(
@@ -36,7 +39,9 @@ class AddRatingAndCommentWidget extends StatelessWidget {
           allowHalfRating: true,
           itemCount: 5,
           itemSize: 30.r,
-          unratedColor: const Color(0xfffed9a3),
+          unratedColor: isDark
+              ? const Color(0xfffed9a3).withValues(alpha: 0.35)
+              : const Color(0xfffed9a3),
           itemPadding: const EdgeInsets.symmetric(horizontal: 9.0),
           glowColor: AppColors.primaryColor,
           itemBuilder: (context, _) => const Icon(
@@ -51,9 +56,9 @@ class AddRatingAndCommentWidget extends StatelessWidget {
           type: TextInputType.text,
           maxLine: 4,
           hintText: S.of(context).AddAComment,
-          hintTextColor: AppColors.fontColor,
+          hintTextColor: isDark ? colors.inputHint : AppColors.fontColor,
           hintFontSize: 11.5.sp,
-          fillColor: AppColors.scaffoldColor,
+          fillColor: colors.nestedSurface,
           fieldValidator: (value) {
             if (value == null || value.toString().isEmpty) {
               return S.of(context).pleaseAddAComment;

@@ -9,6 +9,7 @@ import '../../../../../core/database/sync_trigger.dart';
 import '../../../../../core/network/connectivity_service.dart';
 import '../../../../../core/network/errors/sync_dio_exception.dart';
 import '../../../../../injection.dart' as di;
+import '../../../leagues/data/model/league_edit_models.dart';
 import '../data_source/local_data_source.dart';
 import '../data_source/remote_data_source/remote_data_source.dart';
 import '../model/team_model.dart';
@@ -324,4 +325,43 @@ class TeamAndPlayerRepository {
     );
   }
 
+  /// حذف لاعب مقبول من الدوري (Online-First + Atomic Local Removal):
+  /// - يتطلب اتصالاً بالإنترنت لتحديث السيرفر وإتاحة إعادة التقديم وإرسال الإشعار للاعب.
+  /// - يحذف اللاعب محلياً من players و league_players في Transaction واحدة.
+  Future<Either<DioException, RemoveLeaguePlayerResultModel>>
+      removeLeaguePlayer({
+    required String leagueSyncId,
+    required String leaguePlayerSyncId,
+  }) {
+    return RepoGuard.run<RemoveLeaguePlayerResultModel>(
+      action: () async {
+        if (!await connectivity.isOnline()) {
+          throw DioException(
+            requestOptions: RequestOptions(
+              path:
+                  '/league-application/leagues/$leagueSyncId/league-players/$leaguePlayerSyncId',
+            ),
+            type: DioExceptionType.connectionError,
+            message: 'يتطلب حذف لاعب من الدوري اتصالاً بالإنترنت',
+          );
+        }
+
+        if (di.sl.isRegistered<SyncTrigger>()) {
+          await di.sl<SyncTrigger>().syncIfOnline();
+        }
+
+        final result = await remote.removeLeaguePlayer(
+          leagueSyncId: leagueSyncId,
+          leaguePlayerSyncId: leaguePlayerSyncId,
+        );
+
+        await local.removeLeaguePlayerLocally(
+          leagueSyncId: leagueSyncId,
+          leaguePlayerSyncId: leaguePlayerSyncId,
+        );
+
+        return result;
+      },
+    );
+  }
 }

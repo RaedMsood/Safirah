@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/online_images_widget.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../data/model/product_data.dart';
@@ -49,13 +50,15 @@ class _ListOfColorsProductWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AutoSizeTextWidget(
           text:
               "${S.of(context).colors}: ${ref.read(changePriceProvider(widget.colorsProduct).notifier).getNameColor()} ",
-          colorText: AppColors.fontColor,
+          colorText: colors.textSecondary,
           fontWeight: FontWeight.w400,
           fontSize: 12.5.sp,
         ),
@@ -135,18 +138,22 @@ class _ListOfColorsProductWidgetState
                                   ? [
                                       BoxShadow(
                                         color: item.image!.isEmpty
-                                            ? AppColors.secondaryColor
+                                            ? (isDark
+                                                ? colors.primary
+                                                : AppColors.secondaryColor)
                                             : hexToColor(item.colorHex!),
                                         spreadRadius: 1,
                                       ),
-                                      const BoxShadow(
-                                        color: Colors.white,
+                                      BoxShadow(
+                                        color: colors.surface,
                                         spreadRadius: 0.5,
                                       ),
                                     ]
                                   : [],
                               border: Border.all(
-                                color: AppColors.greySwatch.shade100,
+                                color: isDark
+                                    ? colors.border
+                                    : AppColors.greySwatch.shade100,
                               ),
                             ),
                             child: item.image!.isEmpty

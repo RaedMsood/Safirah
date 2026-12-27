@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -18,6 +19,8 @@ class ProductsSortOptionWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     ref.watch(sortOptionTitleProvider(idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.w).copyWith(top: 14.h),
       child: Row(
@@ -25,7 +28,7 @@ class ProductsSortOptionWidget extends ConsumerWidget {
         children: [
           AutoSizeTextWidget(
             text: S.of(context).products,
-            colorText: AppColors.fontColor,
+            colorText: colors.textSecondary,
             fontSize: 12.sp,
             fontWeight: FontWeight.w400,
           ),
@@ -43,7 +46,7 @@ class ProductsSortOptionWidget extends ConsumerWidget {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.4.h),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               alignment: Alignment.center,
@@ -60,7 +63,7 @@ class ProductsSortOptionWidget extends ConsumerWidget {
                           .toString(),
                       fontSize: 10.8.sp,
                       minFontSize: 6,
-                      colorText: AppColors.fontColor,
+                      colorText: colors.textSecondary,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -68,7 +71,9 @@ class ProductsSortOptionWidget extends ConsumerWidget {
                   Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 18.sp,
-                    color: AppColors.fontColor.withValues(alpha: .8),
+                    color: isDark
+                        ? colors.iconPrimary
+                        : AppColors.fontColor.withValues(alpha: .8),
                   ),
                 ],
               ),

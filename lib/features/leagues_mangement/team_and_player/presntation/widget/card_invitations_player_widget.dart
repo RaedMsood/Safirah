@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/state/check_state_in_post_api_data_widget.dart';
 import 'package:safirah/core/state/state.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../data/model/team_model.dart';
@@ -25,12 +26,14 @@ class CardInvitationsPlayerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12.r),
-            color: Colors.white,
+            color: colors.surface,
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 6.0.h, horizontal: 6.w),
@@ -87,8 +90,14 @@ class CardInvitationsPlayerWidget extends StatelessWidget {
                         child: DefaultButtonWidget(
                           height: 35.h,
                           textSize: 11.sp,
-                          background: AppColors.scaffoldColor,
-                          textColor: Colors.black,
+                          background: isDark
+                              ? colors.cardActionBg
+                              : AppColors.scaffoldColor,
+                          textColor:
+                              isDark ? colors.cardActionFg : Colors.black,
+                          border: isDark
+                              ? Border.all(color: colors.cardActionBorder)
+                              : null,
                           onPressed: () {},
                           text: 'رفض',
                         ),

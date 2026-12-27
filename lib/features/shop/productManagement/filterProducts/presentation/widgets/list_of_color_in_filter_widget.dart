@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../detailsProducts/data/model/color_data.dart';
 import '../../../detailsProducts/presentation/widget/list_of_colors_product_widget.dart';
 import '../state_mangment/riverpod.dart';
@@ -24,6 +25,8 @@ class ListOfColorInFilterWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedColors = ref.watch(selectedColorsProvider(idCategory));
     final stateFilter = ref.watch(filterProductProvider(idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Wrap(
       spacing: 10.w,
       runSpacing: 6.0.h,
@@ -54,12 +57,12 @@ class ListOfColorInFilterWidget extends ConsumerWidget {
               borderRadius: BorderRadius.circular(6.r),
               boxShadow: isSelected
                   ? [
-                       const BoxShadow(
+                      const BoxShadow(
                         color: AppColors.primaryColor,
                         spreadRadius: 2,
                       ),
-                      const BoxShadow(
-                        color: Colors.white,
+                      BoxShadow(
+                        color: colors.surface,
                         spreadRadius: 1.0,
                       ),
                     ]
@@ -67,7 +70,7 @@ class ListOfColorInFilterWidget extends ConsumerWidget {
               border: isSelected
                   ? null
                   : Border.all(
-                      color: const Color(0xffE1E1E1),
+                      color: isDark ? colors.border : const Color(0xffE1E1E1),
                     ),
             ),
           ),

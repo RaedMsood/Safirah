@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../core/widgets/cart_badge_icon_widget.dart';
@@ -16,8 +17,10 @@ SliverAppBar subcategoryFilterAppBarWidget(
     required BuildContext context,
     required String hintTextSearch,
     required int idCategory}) {
+  final colors = context.appColors;
+  final isDark = context.isDarkMode;
   return SliverAppBar(
-    backgroundColor: AppColors.scaffoldColor,
+    backgroundColor: colors.background,
     expandedHeight: viewType != 0
         ? viewType == 1
             ? 112.h
@@ -27,7 +30,7 @@ SliverAppBar subcategoryFilterAppBarWidget(
     pinned: true,
     titleSpacing: 0,
     automaticallyImplyLeading: false,
-    surfaceTintColor: AppColors.scaffoldColor,
+    surfaceTintColor: colors.background,
     leading: const IconButtonWidget(),
     title: GestureDetector(
       onTap: () {
@@ -41,9 +44,12 @@ SliverAppBar subcategoryFilterAppBarWidget(
         height: 30.h,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppColors.secondaryColor, width: 0.8),
+          border: Border.all(
+            color: isDark ? colors.border : AppColors.secondaryColor,
+            width: 0.8,
+          ),
         ),
         child: Row(
           children: [
@@ -52,12 +58,16 @@ SliverAppBar subcategoryFilterAppBarWidget(
               child: AutoSizeTextWidget(
                 text: hintTextSearch,
                 fontSize: 11.8.sp,
-                colorText: AppColors.secondaryColor,
+                colorText:
+                    isDark ? colors.textSecondary : AppColors.secondaryColor,
               ),
             ),
             SvgPicture.asset(
               AppIcons.search,
-              color: AppColors.secondaryColor,
+              colorFilter: ColorFilter.mode(
+                colors.iconPrimary,
+                BlendMode.srcIn,
+              ),
               height: 16.h,
             ),
             8.w.horizontalSpace,
@@ -89,6 +99,7 @@ class SubcategoryStatusAppBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      backgroundColor: context.appColors.background,
       automaticallyImplyLeading: false,
       leading: const IconButtonWidget(),
       actions: [

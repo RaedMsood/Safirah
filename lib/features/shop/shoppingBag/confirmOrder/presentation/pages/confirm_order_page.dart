@@ -6,6 +6,7 @@ import '../../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/bottomNavbar/button_bottom_navigation_bar_design_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/secondary_app_bar_widget.dart';
@@ -143,10 +144,12 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final ctrl = ref.read(fetchOrderConfirmationDataProvider.notifier);
     final state = ref.watch(fetchOrderConfirmationDataProvider);
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: SecondaryAppBarWidget(title: S.of(context).confirmOrder),
       body: Form(
         key: _formKey,
@@ -226,7 +229,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
                       controller: couponCodeController,
                       textAlign: TextAlign.center,
                       hintText: "xxx - xxx",
-                      fillColor: AppColors.scaffoldColor,
+                      fillColor: colors.nestedSurface,
                       suffixIcon: CheckStateInPostApiDataWidget(
                         state: state,
                         messageSuccess: S.of(context).couponVerificationSuccess,

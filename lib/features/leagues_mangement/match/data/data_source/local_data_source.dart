@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:async';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -20,7 +21,10 @@ class MatchesLocalDataSource {
 
   MatchesLocalDataSource(this.db) : _matchService = const MatchService();
 
-  Future<List<RoundModel>> ensureGroupRounds({required String leagueSyncId}) async {
+  Future<List<RoundModel>> ensureGroupRounds({
+    required String leagueSyncId,
+    bool homeAway = false,
+  }) async {
     final createdRounds = <RoundModel>[];
 
     await db.transaction(() async {
@@ -35,7 +39,10 @@ class MatchesLocalDataSource {
             .getSingleOrNull();
 
         final teamCount = countRow?.read<int>(db.groupTeam.id.count()) ?? 0;
-        final roundsNeeded = _matchService.calculateRoundsCount(teamCount);
+        final roundsNeeded = _matchService.calculateRoundsCount(
+          teamCount,
+          homeAway: homeAway,
+        );
         if (roundsNeeded == 0) continue;
 
         for (var r = 1; r <= roundsNeeded; r++) {
@@ -59,8 +66,6 @@ class MatchesLocalDataSource {
                 ),
               );
           createdRounds.add(RoundModel.fromEntity(inserted));
-          // ignore: avoid_print
-          print("✅ Created $RoundModel (group=${g.groupName})");
         }
       }
     });
@@ -68,22 +73,40 @@ class MatchesLocalDataSource {
     return createdRounds;
   }
 
+  List<Round> _sortGroupRoundsDeterministically(List<Round> rounds) {
+    final sorted = List<Round>.from(rounds);
+    sorted.sort((a, b) {
+      final numA = _matchService.extractRoundNumber(a.name);
+      final numB = _matchService.extractRoundNumber(b.name);
+      if (numA != null && numB != null && numA != numB) {
+        return numA.compareTo(numB);
+      }
+      final createdCompare = a.createdAt.compareTo(b.createdAt);
+      if (createdCompare != 0) return createdCompare;
+      return a.syncId.compareTo(b.syncId);
+    });
+    return sorted;
+  }
+
   Future<List<MatchModel>> scheduleGroupStageMatchesRR({
     required String leagueSyncId,
     bool homeAway = false,
+    bool shuffleTeams = true,
+    int? seed,
   }) async {
     final matchTermLocal = MatchTermsEventLocalDataSource(db);
     final List<MatchModel> insertedMatches = [];
+    final rng = seed != null ? Random(seed) : Random();
 
     await db.transaction(() async {
       final groups = await (db.select(db.group)
-        ..where((g) => g.leagueSyncId.equals(leagueSyncId)))
+            ..where((g) => g.leagueSyncId.equals(leagueSyncId)))
           .get();
 
       for (final g in groups) {
         final groupModel = GroupModel.fromEntity(g);
 
-        // جلب فرق المجموعة (نحتاج teamSyncId)
+        // جلب فرق المجموعة مرتبة بترتيب ثابت أولاً
         final teamJoin = await (db.select(db.groupTeam).join([
           innerJoin(
               db.teams, db.teams.syncId.equalsExp(db.groupTeam.teamSyncId)),
@@ -93,99 +116,99 @@ class MatchesLocalDataSource {
             .get();
 
         final teamSyncIds =
-        teamJoin.map((r) =>
-        r
-            .readTable(db.teams)
-            .syncId).toList();
+            teamJoin.map((r) => r.readTable(db.teams).syncId).toList();
         if (teamSyncIds.length < 2) continue;
 
-        // بناء مباريات منطقياً باستخدام sync ids
-        final logicalMatches = _matchService.buildGroupMatches(
+        if (shuffleTeams) {
+          teamSyncIds.shuffle(rng);
+        }
+
+        // جلب الجولات لهذه المجموعة وترتيبها برقم الجولة (لا نعتمد على createdAt ذي دقة الثانية الواحدة)
+        final rawRounds = await (db.select(db.rounds)
+              ..where((r) =>
+                  r.leagueSyncId.equals(leagueSyncId) &
+                  r.groupSyncId.equals(g.syncId)))
+            .get();
+
+        if (rawRounds.isEmpty) continue;
+        final rounds = _sortGroupRoundsDeterministically(rawRounds);
+        final groupRoundSyncIds = rounds.map((r) => r.syncId).toList();
+
+        // بناء المباريات مجمّعة لكل جولة مباشرة (يضمن عدم لعب أي فريق مرتين في نفس الجولة)
+        final matchesByRound = _matchService.buildGroupMatchesByRound(
           leagueSyncId: leagueSyncId,
           group: groupModel,
           teamIds: teamSyncIds,
           homeAway: homeAway,
         );
 
-        if (logicalMatches.isEmpty) continue;
+        if (matchesByRound.isEmpty) continue;
 
-        // جلب الجولات لهذا group (ما زلنا نستخدم groupId هنا للربط الداخلي بالأمان)
-        final rounds = await (db.select(db.rounds)
-          ..where((r) =>
-          r.leagueSyncId.equals(leagueSyncId) & r.groupSyncId.equals(g.syncId))
-          ..orderBy([(r) => OrderingTerm.asc(r.createdAt)]))
-            .get();
+        final roundsToSchedule = min(rounds.length, matchesByRound.length);
 
-        if (rounds.isEmpty) continue;
-
-        final roundsCount = rounds.length;
-        var matchIndex = 0;
-
-        for (var roundPos = 0; roundPos < roundsCount; roundPos++) {
+        for (var roundPos = 0; roundPos < roundsToSchedule; roundPos++) {
           final round = rounds[roundPos];
+          final roundFixtures = matchesByRound[roundPos];
 
-          final remainingMatches = logicalMatches.length - matchIndex;
-          if (remainingMatches <= 0) break;
+          for (final m in roundFixtures) {
+            final homeId = m.homeTeamSyncId!;
+            final awayId = m.awayTeamSyncId!;
 
-          final remainingRounds = roundsCount - roundPos;
-          final takeCount = (remainingMatches / remainingRounds).ceil();
-
-          final slice =
-          logicalMatches.skip(matchIndex).take(takeCount).toList();
-          matchIndex += slice.length;
-
-          for (final m in slice) {
+            // التحقق من عدم تكرار نفس المواجهة داخل المجموعة (للدور الواحد) أو داخل نفس الجولة (للذهاب والإياب)
             final exists = await (db.select(db.matches)
-              ..where((match) =>
-              match.leagueSyncId.equals(leagueSyncId) &
-              match.roundSyncId.equals(round.syncId) &
-              ((match.homeTeamSyncId.equals(m.homeTeamSyncId!) &
-              match.awayTeamSyncId.equals(m.awayTeamSyncId!)) |
-              (match.homeTeamSyncId.equals(m.awayTeamSyncId!) &
-              match.awayTeamSyncId.equals(m.homeTeamSyncId!)))))
+                  ..where((match) {
+                    final scopeFilter = homeAway
+                        ? match.roundSyncId.equals(round.syncId)
+                        : match.roundSyncId.isIn(groupRoundSyncIds);
+                    final pairFilter = homeAway
+                        ? (match.homeTeamSyncId.equals(homeId) &
+                            match.awayTeamSyncId.equals(awayId))
+                        : ((match.homeTeamSyncId.equals(homeId) &
+                                match.awayTeamSyncId.equals(awayId)) |
+                            (match.homeTeamSyncId.equals(awayId) &
+                                match.awayTeamSyncId.equals(homeId)));
+                    return match.leagueSyncId.equals(leagueSyncId) &
+                        scopeFilter &
+                        pairFilter;
+                  })
+                  ..limit(1))
                 .getSingleOrNull();
 
             if (exists != null) continue;
 
             final matchEntity = await db.into(db.matches).insertReturning(
-              MatchesCompanion.insert(
-                syncId: const Uuid().v7(),
-                leagueSyncId: leagueSyncId,
-                roundSyncId: round.syncId,
-                homeTeamSyncId: m.homeTeamSyncId!,
-                awayTeamSyncId: m.awayTeamSyncId!,
-                matchDate: m.matchDate ?? DateTime.now(),
-                homeScore: Value(m.homeScore),
-                awayScore: Value(m.awayScore),
-                status: Value(m.status),
-              ),
-            );
+                  MatchesCompanion.insert(
+                    syncId: const Uuid().v7(),
+                    leagueSyncId: leagueSyncId,
+                    roundSyncId: round.syncId,
+                    homeTeamSyncId: homeId,
+                    awayTeamSyncId: awayId,
+                    matchDate: m.matchDate ?? DateTime.now(),
+                    homeScore: Value(m.homeScore),
+                    awayScore: Value(m.awayScore),
+                    status: Value(m.status),
+                  ),
+                );
 
-            // ignore: avoid_print
-            print(
-                "✅ Inserted match: ${m.homeTeamSyncId} vs ${m
-                    .awayTeamSyncId} in ${round.name}");
-
-            // ✅ نستخدم createMatchTermsNoTx لأننا داخل transaction خارجية
-            // استخدام createMatchTermsFromLeague هنا كان يسبب nested transaction
-            // مما أدى إلى تكرار league_term_sync_id في الـ API
-            final termsMatch = await matchTermLocal.
-            createMatchTermsNoTx(
+            // نستخدم createMatchTermsNoTx لأننا داخل transaction خارجية
+            final termsMatch = await matchTermLocal.createMatchTermsNoTx(
               matchSyncId: matchEntity.syncId,
               leagueSyncId: leagueSyncId,
             );
-            print('000000000000000');
 
-            print(termsMatch[0].leagueTermSyncId);
-            print(termsMatch[1].leagueTermSyncId);
-
-            insertedMatches.add(MatchModel.fromEntityWithRelations(
-                matchEntity, matchTerms: termsMatch));
+            insertedMatches.add(
+              MatchModel.fromEntityWithRelations(
+                matchEntity,
+                matchTerms: termsMatch,
+              ),
+            );
           }
         }
-      }  });
-        return insertedMatches;
       }
+    });
+
+    return insertedMatches;
+  }
 
 
 
@@ -396,12 +419,9 @@ class MatchesLocalDataSource {
 
     if (rounds.isEmpty) return [];
 
-    // استخراج roundNo من الاسم (كما فعلت)
+    // استخراج رقم الجولة عبر MatchService بشكل موحّد
     final roundNumbers = rounds
-        .map((r) {
-      final m = RegExp(r'(\d+)$').firstMatch(r.name);
-      return m != null ? int.tryParse(m.group(1)!) : null;
-    })
+        .map((r) => _matchService.extractRoundNumber(r.name))
         .whereType<int>()
         .toSet()
         .toList()

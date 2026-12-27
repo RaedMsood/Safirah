@@ -24,20 +24,29 @@ class MatchesRepository {
       required this.remote});
 
   Future<Either<DioException, Unit>> ensureGroupRounds(
-      String leagueSyncId) async {
+    String leagueSyncId, {
+    bool homeAway = false,
+  }) async {
     try {
-      final rounds = await local.ensureGroupRounds(leagueSyncId: leagueSyncId);
-      await syncService.enqueueOperation(
-        entityType: 'rounds',
-        operation: SyncService.operationCreate,
-        payload: {
-          'rounds': rounds.map((r) => r.toJson()).toList(),
-        },
+      final rounds = await local.ensureGroupRounds(
+        leagueSyncId: leagueSyncId,
+        homeAway: homeAway,
       );
-      try {
-        di.sl<SyncTrigger>().syncIfOnlineInBackground();
-      } on DioException catch (e) {
-        throw SyncDioException.from(e);
+      if (rounds.isNotEmpty) {
+        await syncService.enqueueOperation(
+          entityType: 'rounds',
+          operation: SyncService.operationCreate,
+          payload: {
+            'rounds': rounds.map((r) => r.toJson()).toList(),
+          },
+        );
+        try {
+          if (di.sl.isRegistered<SyncTrigger>()) {
+            di.sl<SyncTrigger>().syncIfOnlineInBackground();
+          }
+        } on DioException catch (e) {
+          throw SyncDioException.from(e);
+        }
       }
       return const Right(unit);
     } on DioException catch (e) {
@@ -46,23 +55,31 @@ class MatchesRepository {
   }
 
   Future<Either<DioException, Unit>> scheduleGroupStageMatchesRR(
-      String leagueSyncId) async {
+    String leagueSyncId, {
+    bool homeAway = false,
+  }) async {
     return RepoGuard.run<Unit>(
       action: () async {
-        final matches =
-            await local.scheduleGroupStageMatchesRR(leagueSyncId: leagueSyncId);
-        await syncService.enqueueOperation(
-          entityType: 'match',
-          operation: SyncService.operationCreate,
-          payload: {
-            'matches': matches.map((d) => d.toJson()).toList(),
-          },
+        final matches = await local.scheduleGroupStageMatchesRR(
+          leagueSyncId: leagueSyncId,
+          homeAway: homeAway,
         );
+        if (matches.isNotEmpty) {
+          await syncService.enqueueOperation(
+            entityType: 'match',
+            operation: SyncService.operationCreate,
+            payload: {
+              'matches': matches.map((d) => d.toJson()).toList(),
+            },
+          );
 
-        try {
-          di.sl<SyncTrigger>().syncIfOnlineInBackground();
-        } on DioException catch (e) {
-          throw SyncDioException.from(e);
+          try {
+            if (di.sl.isRegistered<SyncTrigger>()) {
+              di.sl<SyncTrigger>().syncIfOnlineInBackground();
+            }
+          } on DioException catch (e) {
+            throw SyncDioException.from(e);
+          }
         }
         return unit;
       },

@@ -1,7 +1,7 @@
 // common_dropdown_field.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class LabeledDropdownField<T> extends StatelessWidget {
@@ -31,6 +31,7 @@ class LabeledDropdownField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final validSelected =
         (selectedId != null) && items.any((e) => idOf(e) == selectedId);
 
@@ -42,17 +43,25 @@ class LabeledDropdownField<T> extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.r),
-            color:Colors.white,
+            color: colors.surface,
           ),
           padding: EdgeInsets.all(10.w),
           child: DropdownButtonFormField<int>(
-            dropdownColor: Colors.white,
+            dropdownColor: colors.surface,
+            iconEnabledColor: colors.iconMuted,
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontFamily: 'IBMPlexSansArabic',
+            ),
             initialValue: validSelected ? selectedId : null,
             items: items
                 .map((e) => DropdownMenuItem<int>(
-              value: idOf(e),
-              child: Text(labelOf(e)),
-            ))
+                      value: idOf(e),
+                      child: Text(
+                        labelOf(e),
+                        style: TextStyle(color: colors.textPrimary),
+                      ),
+                    ))
                 .toList(),
             onChanged: !enabled
                 ? null
@@ -78,7 +87,7 @@ class LabeledDropdownField<T> extends StatelessWidget {
             },
             hint: AutoSizeTextWidget(
               text: hintText ?? '',
-              colorText: AppColors.fontColor2,
+              colorText: colors.inputHint,
               fontSize: 13.sp,
             ),
             decoration: const InputDecoration(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/extension/string.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/rating_bar_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -20,6 +20,7 @@ class CommentCardInformationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final hasColor = (reviews.colorHex?.isNotEmpty ?? false);
     final parts = <String>[];
     if (reviews.colorName?.isNotEmpty ?? false) {
@@ -56,7 +57,7 @@ class CommentCardInformationWidget extends StatelessWidget {
                     AutoSizeTextWidget(
                       text: DateFormat('yyyy-MM-dd', 'en').format(date),
                       fontSize: 9.4.sp,
-                      colorText: AppColors.fontColor,
+                      colorText: colors.textSecondary,
                     ),
                   ],
                 ),
@@ -85,7 +86,7 @@ class CommentCardInformationWidget extends StatelessWidget {
                   text: parts.join(' / '),
 
                   fontSize: 10.5.sp,
-                  colorText: AppColors.fontColor,
+                  colorText: colors.textSecondary,
                 ),
               ),
             ],

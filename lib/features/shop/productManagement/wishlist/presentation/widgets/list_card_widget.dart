@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/online_images_widget.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -19,6 +19,8 @@ class ListCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return GestureDetector(
       onTap: () {
         navigateTo(
@@ -32,13 +34,15 @@ class ListCardWidget extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.only(bottom: 8.h),
         decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .0),
-              blurRadius: 1.r,
-            ),
-          ],
+          color: colors.surface,
+          boxShadow: isDark
+              ? []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .0),
+                    blurRadius: 1.r,
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +87,7 @@ class ListCardWidget extends StatelessWidget {
                               .of(context)
                               .addYourFavoriteProducts,
                           fontSize: 10.sp,
-                          colorText: AppColors.fontColor,
+                          colorText: colors.textSecondary,
                           maxLines: 4,
                         ),
                       ],
@@ -118,7 +122,7 @@ class ListCardWidget extends StatelessWidget {
                         onTap: () {
                           showModalBottomSheetWidget(
                             context: context,
-                            backgroundColor: AppColors.scaffoldColor,
+                            backgroundColor: colors.background,
                             page: ListCardOptionsWidget(
                               listId: data.id,
                               listName: data.name,
@@ -128,7 +132,7 @@ class ListCardWidget extends StatelessWidget {
                         child: Icon(
                           Icons.more_horiz,
                           size: 20.r,
-                          color: AppColors.secondaryColor,
+                          color: colors.iconPrimary,
                         ),
                       ),
                     ],
@@ -143,7 +147,7 @@ class ListCardWidget extends StatelessWidget {
               ),
               child: AutoSizeTextWidget(
                 text: "${S.of(context).goods} ${data.productCount}",
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 fontSize: 10.8.sp,
               ),
             ),

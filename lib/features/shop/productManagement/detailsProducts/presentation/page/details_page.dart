@@ -8,6 +8,7 @@ import '../../../../../../core/state/data_state.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../shoppingBag/cart/presentation/pages/add_to_cart_page.dart';
 import '../../../../shoppingBag/cart/presentation/widgets/add_to_cart_or_favorites_widget.dart';
@@ -159,8 +160,10 @@ class _DetailsPageState extends ConsumerState<DetailsPage>
   Widget build(BuildContext context) {
     final state = ref.watch(detailsProvider(widget.idProduct));
     final initialImageForShare = _initialImages.isNotEmpty ? _initialImages[0] : '';
+    final colors = context.appColors;
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: AppBarOfDetailsWidget(
         imageForShare: initialImageForShare,
         descriptionForShare: state.data.description ?? '',
@@ -181,7 +184,7 @@ class _DetailsPageState extends ConsumerState<DetailsPage>
         ),
         widgetOfData: RefreshIndicator(
           color: AppColors.primaryColor,
-          backgroundColor: Colors.white,
+          backgroundColor: colors.surface,
           onRefresh: () async {
             await ref
                 .read(detailsProvider(widget.idProduct).notifier)
@@ -226,8 +229,8 @@ class _DetailsPageState extends ConsumerState<DetailsPage>
           ? FloatingActionButton(
               heroTag: 'product-whatsapp-share-${widget.idProduct}',
               onPressed: () => _openSupportWhatsApp(state.data),
-              backgroundColor: AppColors.secondaryColor,
-              foregroundColor: Colors.white,
+              backgroundColor: colors.primaryButtonBg,
+              foregroundColor: colors.primaryButtonFg,
               child: SvgPicture.asset(
                 AppIcons.whatsapp,
                 width: 28,

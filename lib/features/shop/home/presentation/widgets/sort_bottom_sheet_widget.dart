@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../core/widgets/radio_widget.dart';
@@ -37,24 +37,28 @@ class SortBottomSheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return SafeArea(
       top: false,
       child: Container(
         padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 12.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16.r),
             topRight: Radius.circular(16.r),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha:0.08),
-              blurRadius: 18,
-              offset: const Offset(0, -6),
-            ),
-          ],
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 18,
+                    offset: const Offset(0, -6),
+                  ),
+                ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -64,7 +68,7 @@ class SortBottomSheetWidget extends StatelessWidget {
               height: 4.h,
               margin: EdgeInsets.only(bottom: 8.h),
               decoration: BoxDecoration(
-                color: const Color(0xFFE9E6F3),
+                color: isDark ? colors.border : const Color(0xFFE9E6F3),
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),
@@ -73,7 +77,7 @@ class SortBottomSheetWidget extends StatelessWidget {
                 8.w.horizontalSpace,
                 AutoSizeTextWidget(
                   text: S.of(context).title,
-                  colorText: AppColors.fontColor,
+                  colorText: colors.textSecondary,
                   fontSize: 14.sp,
                 ),
                 const Spacer(),
@@ -101,8 +105,15 @@ class SortBottomSheetWidget extends StatelessWidget {
                     child: Container(
                       height: 46.h,
                       decoration: BoxDecoration(
-                        color: AppColors.scaffoldColor, // بنفسجي فاتح بالصورة
+                        color: colors.nestedSurface,
                         borderRadius: BorderRadius.circular(8.r),
+                        border: isDark
+                            ? Border.all(
+                                color: selected
+                                    ? colors.primary
+                                    : colors.borderSubtle,
+                              )
+                            : null,
                       ),
                       padding: EdgeInsets.symmetric(horizontal: 14.w),
                       child: Row(
@@ -112,10 +123,15 @@ class SortBottomSheetWidget extends StatelessWidget {
                             child: AutoSizeTextWidget(
                               text: options[index],
                               fontSize: 12.sp,
-                              colorText: const Color(0xFF4F4A59),
+                              colorText: isDark
+                                  ? colors.textPrimary
+                                  : const Color(0xFF4F4A59),
                             ),
                           ),
-                          RadioWidget(selected: selected),
+                          RadioWidget(
+                            selected: selected,
+                            notSelectedColor: colors.surface,
+                          ),
                         ],
                       ),
                     ),

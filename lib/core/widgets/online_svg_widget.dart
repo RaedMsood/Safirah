@@ -5,6 +5,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_icons.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class OnlineSvgWidget extends StatelessWidget {
   final String imageUrl;
@@ -26,6 +27,9 @@ class OnlineSvgWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final resolvedErrorColor =
+        color ?? (context.isDarkMode ? context.appColors.iconMuted : null);
+
     return CachedNetworkSVGImage(
       imageUrl,
       width: size?.width,
@@ -38,7 +42,9 @@ class OnlineSvgWidget extends StatelessWidget {
       ),
       errorWidget: SvgPicture.asset(
         AppIcons.error,
-        color: color,
+        colorFilter: resolvedErrorColor != null
+            ? ColorFilter.mode(resolvedErrorColor, BlendMode.srcIn)
+            : null,
         width: size?.width,
         height: size?.height,
         fit: fit ?? BoxFit.cover,

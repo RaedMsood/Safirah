@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/online_svg_widget.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
@@ -21,6 +21,8 @@ class DesignOfShippingMethodDataWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return InkWell(
       onTap: onPressed,
       child: Row(
@@ -39,7 +41,7 @@ class DesignOfShippingMethodDataWidget extends StatelessWidget {
                 AutoSizeTextWidget(
                   text: deliveryData.name.toString(),
                   fontSize: 11.2.sp,
-                  colorText: Colors.grey[700],
+                  colorText: isDark ? colors.textPrimary : Colors.grey[700],
                   maxLines: 2,
                 ),
                 6.h.verticalSpace,
@@ -55,7 +57,7 @@ class DesignOfShippingMethodDataWidget extends StatelessWidget {
                       child: AutoSizeTextWidget(
                         text: "(${deliveryData.timeOfDelivery.toString()})",
                         fontSize: 8.sp,
-                        colorText: AppColors.fontColor2,
+                        colorText: colors.textMuted,
                         maxLines: 2,
                       ),
                     ),
@@ -68,8 +70,8 @@ class DesignOfShippingMethodDataWidget extends StatelessWidget {
           RadioWidget(
             selected: deliveryData.id.toString() == shippingMethodGroupValue,
             border: false,
-            notSelectedColor: AppColors.scaffoldColor,
-            selectedColor: AppColors.secondaryColor,
+            notSelectedColor: colors.nestedSurface,
+            selectedColor: colors.primaryButtonBg,
             height: 15.4,
             width: 15.4,
           ),

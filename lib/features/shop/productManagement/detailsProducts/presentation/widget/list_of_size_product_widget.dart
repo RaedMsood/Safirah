@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/flash_bar_helper.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../data/model/product_data.dart';
@@ -98,13 +98,15 @@ class _ListOfSizeProductWidgetState
     final selectedSize = ref
         .read(changePriceProvider(widget.sizeProduct).notifier)
         .getNameSize();
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AutoSizeTextWidget(
           text: "${S.of(context).size}:  $selectedSize",
-          colorText: AppColors.fontColor,
+          colorText: colors.textSecondary,
           fontWeight: FontWeight.w400,
           fontSize: 12.5.sp,
         ),
@@ -214,21 +216,23 @@ class _ListOfSizeProductWidgetState
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.secondaryColor
-                            : Colors.white,
+                            ? colors.activeTabBg
+                            : (isDark ? colors.nestedSurface : Colors.white),
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
                           color: isOutOfStock
-                              ? Colors.grey.shade400
-                              : AppColors.greySwatch.shade200,
+                              ? (isDark ? colors.border : Colors.grey.shade400)
+                              : (isSelected
+                                  ? colors.activeTabBg
+                                  : colors.border),
                         ),
                       ),
                       child: Text(
                         item.sizeTypeName.toString(),
                         style: TextStyle(
                           color: isSelected
-                              ? AppColors.whiteColor
-                              : AppColors.fontColor,
+                              ? colors.activeTabFg
+                              : colors.textSecondary,
                           fontSize: 12.sp,
                           fontWeight: isSelected
                               ? FontWeight.w500
@@ -242,7 +246,11 @@ class _ListOfSizeProductWidgetState
                     Positioned.fill(
                       child: IgnorePointer(
                         child: CustomPaint(
-                          painter: _OutOfStockPainter(),
+                          painter: _OutOfStockPainter(
+                            color: isDark
+                                ? colors.textMuted.withValues(alpha: .75)
+                                : Colors.grey.withValues(alpha: .75),
+                          ),
                         ),
                       ),
                     ),
@@ -260,10 +268,14 @@ class _ListOfSizeProductWidgetState
 
 
 class _OutOfStockPainter extends CustomPainter {
+  final Color color;
+
+  _OutOfStockPainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.grey.withValues(alpha: .75)
+      ..color = color
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
 
@@ -275,5 +287,6 @@ class _OutOfStockPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _OutOfStockPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

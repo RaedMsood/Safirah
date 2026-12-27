@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_details_model.dart';
 import '../../../data/model/match_fixture_standings_model.dart';
@@ -119,6 +120,11 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+    final rowTextColor = isDark ? colors.textPrimary : AppColors.fontColor;
+
     final double screenWidth = MediaQuery.of(context).size.width;
     final double dynamicGap =
         MatchStandingsUIHelper.calculateDynamicGap(screenWidth);
@@ -127,10 +133,10 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
       padding: EdgeInsets.only(bottom: 24.h),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: AppColors.greySwatch.shade200,
+            color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
             width: 1,
           ),
         ),
@@ -141,7 +147,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(12.r)),
               ),
               child: Row(
@@ -151,7 +157,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
                     text: 'ترتيب الفريقين',
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
-                    colorText: AppColors.fontColor,
+                    colorText: rowTextColor,
                   ),
                   if (standingsModel.competition != null &&
                       standingsModel.competition!.name.isNotEmpty)
@@ -160,7 +166,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
                         text: standingsModel.competition!.name,
                         fontSize: 10.5.sp,
                         fontWeight: FontWeight.w400,
-                        colorText: AppColors.fontColor2,
+                        colorText: colors.textMuted,
                         maxLines: 1,
                       ),
                     ),
@@ -168,7 +174,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
               ),
             ),
 
-            const Divider(height: 1, color: Color(0xfff5f3f9)),
+            Divider(height: 1, color: dividerColor),
 
             // Table Body: Pinned Column (# + Logo) + Horizontally Scrollable Table
             IntrinsicHeight(
@@ -184,22 +190,22 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
                         Container(
                           height: 32.h,
                           alignment: Alignment.center,
-                          color: Colors.white,
+                          color: colors.surface,
                           child: AutoSizeTextWidget(
                             text: '#',
                             fontSize: 10.5.sp,
                             fontWeight: FontWeight.w500,
-                            colorText: AppColors.fontColor2,
+                            colorText: colors.textMuted,
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        const Divider(height: 1, color: Color(0xfff5f3f9)),
+                        Divider(height: 1, color: dividerColor),
 
-                        // Pinned Rows: Rank # and Logo with clean white background
+                        // Pinned Rows: Rank # and Logo with clean background
                         for (int i = 0; i < matchTeams.length; i++) ...[
-                          if (i > 0)
-                            const Divider(height: 1, color: Color(0xfff5f3f9)),
+                          if (i > 0) Divider(height: 1, color: dividerColor),
                           _buildPinnedRow(
+                            context,
                             matchTeams[i],
                             _resolvePosition(matchTeams[i], allItems),
                           ),
@@ -221,7 +227,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
                             Container(
                               height: 32.h,
                               padding: EdgeInsets.symmetric(horizontal: 8.w),
-                              color: Colors.white,
+                              color: colors.surface,
                               child: Row(
                                 children: [
                                   MatchStandingsCellWidget(
@@ -268,16 +274,20 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
                                 ],
                               ),
                             ),
-                            const Divider(height: 1, color: Color(0xfff5f3f9)),
+                            Divider(height: 1, color: dividerColor),
 
                             // Table Data Rows
                             for (int i = 0; i < matchTeams.length; i++) ...[
                               if (i > 0)
-                                const Divider(
+                                Divider(
                                   height: 1,
-                                  color: Color(0xfff5f3f9),
+                                  color: dividerColor,
                                 ),
-                              _buildScrollableRow(matchTeams[i], dynamicGap),
+                              _buildScrollableRow(
+                                context,
+                                matchTeams[i],
+                                dynamicGap,
+                              ),
                             ],
                           ],
                         ),
@@ -290,9 +300,9 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
 
             // Footer: See More Action
             if (onViewMoreStandings != null) ...[
-              const Divider(height: 1, color: Color(0xfff5f3f9)),
+              Divider(height: 1, color: dividerColor),
               Material(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius:
                     BorderRadius.vertical(bottom: Radius.circular(12.r)),
                 child: InkWell(
@@ -331,14 +341,17 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
   }
 
   Widget _buildPinnedRow(
+    BuildContext context,
     MatchTeamStandingItemModel item,
     int resolvedPosition,
   ) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final String positionStr = resolvedPosition > 0 ? '$resolvedPosition' : '-';
 
     return Container(
       height: 36.h,
-      color: Colors.white,
+      color: colors.surface,
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -350,7 +363,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
               text: positionStr,
               fontSize: 11.sp,
               fontWeight: FontWeight.w600,
-              colorText: AppColors.fontColor,
+              colorText: isDark ? colors.textPrimary : AppColors.fontColor,
               textAlign: TextAlign.center,
             ),
           ),
@@ -366,15 +379,19 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
   }
 
   Widget _buildScrollableRow(
+    BuildContext context,
     MatchTeamStandingItemModel item,
     double dynamicGap,
   ) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final rowTextColor = isDark ? colors.textPrimary : AppColors.fontColor;
     final teamName = item.team?.name ?? '';
 
     return Container(
       height: 36.h,
       padding: EdgeInsets.symmetric(horizontal: 8.w),
-      color: Colors.white,
+      color: colors.surface,
       child: Row(
         children: [
           // Team Name
@@ -384,7 +401,7 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
               text: teamName,
               fontSize: 11.sp,
               fontWeight: FontWeight.w500,
-              colorText: AppColors.fontColor,
+              colorText: rowTextColor,
               maxLines: 1,
             ),
           ),
@@ -395,19 +412,19 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
             text: '${item.played}',
             width: 32.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
           MatchStandingsCellWidget(
             text: '${item.goalsAgainst}:${item.goalsFor}',
             width: 48.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
           MatchStandingsCellWidget(
             text: '${item.points}',
             width: 36.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
 
           // Remaining stats visible on horizontal scroll: ف, ت, خ, فارق
@@ -415,25 +432,25 @@ class MatchDetailsMiniStandingsWidget extends ConsumerWidget {
             text: '${item.won}',
             width: 28.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
           MatchStandingsCellWidget(
             text: '${item.drawn}',
             width: 28.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
           MatchStandingsCellWidget(
             text: '${item.lost}',
             width: 28.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
           MatchStandingsCellWidget(
             text: '${item.goalDifference}',
             width: 36.w,
             isHighlight: false,
-            textColor: AppColors.fontColor,
+            textColor: rowTextColor,
           ),
         ],
       ),
@@ -446,20 +463,24 @@ class _MiniStandingsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
     return Padding(
       padding: EdgeInsets.only(bottom: 16.h),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: AppColors.greySwatch.shade200,
+            color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
             width: 1,
           ),
         ),
         child: Shimmer.fromColors(
-          baseColor: Colors.grey.shade200,
-          highlightColor: Colors.grey.shade50,
+          baseColor: isDark ? colors.shimmerBase : Colors.grey.shade200,
+          highlightColor:
+              isDark ? colors.shimmerHighlight : Colors.grey.shade50,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -488,11 +509,11 @@ class _MiniStandingsShimmer extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: Color(0xfff5f3f9)),
+              Divider(height: 1, color: dividerColor),
 
               // Table Rows Shimmer (2 compact rows)
               for (int i = 0; i < 2; i++) ...[
-                if (i > 0) const Divider(height: 1, color: Color(0xfff5f3f9)),
+                if (i > 0) Divider(height: 1, color: dividerColor),
                 Padding(
                   padding:
                       EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchStandingsValueLabelWidget extends StatelessWidget {
@@ -18,12 +19,16 @@ class MatchStandingsValueLabelWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = AppColors.fontColor;
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    Color color = isDark ? colors.textSecondary : AppColors.fontColor;
     if (isHighlight) {
-      color = AppColors.mainColorFont;
+      color = colors.textPrimary;
     }
     if (isPoints) {
-      color = isHighlight ? AppColors.secondaryColor : AppColors.mainColorFont;
+      color = isHighlight
+          ? (isDark ? colors.primary : AppColors.secondaryColor)
+          : colors.textPrimary;
     }
 
     return SizedBox(

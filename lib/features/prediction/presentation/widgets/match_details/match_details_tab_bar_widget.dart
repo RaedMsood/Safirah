@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class MatchDetailsTabBarWidget extends StatelessWidget
     implements PreferredSizeWidget {
@@ -18,19 +19,23 @@ class MatchDetailsTabBarWidget extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final activeColor = isDark ? colors.primary : AppColors.secondaryColor;
     return Container(
-      color: Colors.white,
+      color: isDark ? colors.background : Colors.white,
       child: TabBar(
         controller: controller,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
         dividerColor: Colors.transparent,
-        labelColor: AppColors.secondaryColor,
-        unselectedLabelColor: const Color(0xff454545),
+        labelColor: activeColor,
+        unselectedLabelColor:
+            isDark ? colors.textSecondary : const Color(0xff454545),
         indicator: UnderlineTabIndicator(
           borderSide: BorderSide(
             width: 4.h,
-            color: AppColors.secondaryColor,
+            color: activeColor,
           ),
           borderRadius: BorderRadius.circular(10.r),
           insets: EdgeInsets.symmetric(horizontal: 5.w),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
@@ -16,6 +17,9 @@ class TeamTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final avatarBg =
+        context.isDarkMode ? colors.surfaceElevated : Colors.grey[300];
     final imageUrl = avatarUrl?.trim() ?? '';
 
     return InkWell(
@@ -23,21 +27,21 @@ class TeamTileWidget extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           children: [
             imageUrl.isEmpty
                 ? CircleAvatar(
-                    backgroundColor: Colors.grey[300],
+                    backgroundColor: avatarBg,
                   )
                 : OnlineImagesWidget(
                     imageUrl: imageUrl,
                     circularImage: true,
                     circularRadius: 20.r,
                     size: Size(40.r, 40.r),
-                    backgroundColor: Colors.grey[300],
+                    backgroundColor: avatarBg,
                   ),
             const SizedBox(width: 10),
             Expanded(child: AutoSizeTextWidget(text: name, fontSize: 14.sp)),

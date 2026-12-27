@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../core/widgets/text_form_field.dart';
@@ -64,6 +64,7 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
   Widget build(BuildContext context) {
     final spec = paySpecForPaymentMethod(widget.paymentMethod);
     final confirmState = ref.watch(confirmPaymentProvider);
+    final colors = context.appColors;
     if (spec == null) return const SizedBox.shrink();
 
     return Padding(
@@ -78,7 +79,7 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
             AutoSizeTextWidget(
               text: spec.instruction,
               fontSize: 11.sp,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
               maxLines: 3,
               fontWeight: FontWeight.w400,
             ),
@@ -89,7 +90,7 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
                 AutoSizeTextWidget(
                   text: 'رقم نقطة الدفع',
                   fontSize: 10.4.sp,
-                  colorText: AppColors.mainColorFont,
+                  colorText: colors.textPrimary,
                   fontWeight: FontWeight.w400,
                 ),
                 10.w.horizontalSpace,
@@ -98,7 +99,7 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
                     padding:
                         EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                     decoration: BoxDecoration(
-                      color: AppColors.scaffoldColor,
+                      color: colors.nestedSurface,
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Row(
@@ -107,7 +108,7 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
                           child: AutoSizeTextWidget(
                             text: widget.paymentMethod.manualPointNumber,
                             fontSize: 11.sp,
-                            colorText: AppColors.fontColor,
+                            colorText: colors.textSecondary,
                             fontWeight: FontWeight.w600,
                             maxLines: 1,
                           ),
@@ -121,7 +122,7 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
                             child: Icon(
                               Icons.copy_rounded,
                               size: 18.sp,
-                              color: AppColors.primaryColor,
+                              color: colors.primary,
                             ),
                           ),
                         ),
@@ -135,14 +136,14 @@ class _ManualPaymentWidgetState extends ConsumerState<ManualPaymentWidget> {
             AutoSizeTextWidget(
               text: spec.codeLabel,
               fontSize: 10.4.sp,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
               fontWeight: FontWeight.w400,
             ),
             6.h.verticalSpace,
             TextFormFieldWidget(
               controller: _purchaseIdController,
               type: TextInputType.text,
-              fillColor: AppColors.scaffoldColor,
+              fillColor: colors.nestedSurface,
               hintText: spec.codeHint,
               fieldValidator: (value) {
                 if (value == null || value.toString().isEmpty) {

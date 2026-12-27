@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../theme/app_theme_colors.dart';
 
 class AutoSizeTextWidget extends StatelessWidget {
   final String text;
@@ -35,7 +36,7 @@ class AutoSizeTextWidget extends StatelessWidget {
       style: TextStyle(
         fontWeight: fontWeight ?? FontWeight.w500,
         fontSize: fontSize ?? 12.sp,
-        color: colorText ?? Colors.black,
+        color: colorText ?? context.appColors.textTitle,
         fontFamily: 'IBMPlexSansArabic',
         decoration: decoration,
       ),

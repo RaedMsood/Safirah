@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../data/model/payment_methods_model.dart';
 import '../riverpod/payment_riverpod.dart';
@@ -74,6 +75,7 @@ class _PaymentMethodsSectionWidgetState
     final payState = ref.watch(getAllPaymentMethodsProvider);
     final errorMessage = ref.watch(selectedPayMethodErrorProvider);
     final visiblePaymentMethods = _visiblePaymentMethods(payState.data);
+    final colors = context.appColors;
 
     return CheckStateInGetApiDataWidget(
       state: payState,
@@ -85,7 +87,7 @@ class _PaymentMethodsSectionWidgetState
         padding: EdgeInsets.all(12.sp),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12.r),
-          color: Colors.white,
+          color: colors.surface,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,6 +95,7 @@ class _PaymentMethodsSectionWidgetState
             AutoSizeTextWidget(
               text: widget.title,
               fontSize: 11.sp,
+              colorText: colors.textTitle,
             ),
             8.h.verticalSpace,
             if (errorMessage != null)
@@ -116,7 +119,7 @@ class _PaymentMethodsSectionWidgetState
         padding: EdgeInsets.all(16.sp),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12.r),
-          color: Colors.white,
+          color: colors.surface,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,11 +127,12 @@ class _PaymentMethodsSectionWidgetState
             AutoSizeTextWidget(
               text: widget.title,
               fontSize: 11.sp,
+              colorText: colors.textTitle,
             ),
             14.h.verticalSpace,
-            const Center(
+            Center(
               child: CircularProgressIndicator(
-                color: AppColors.primaryColor,
+                color: colors.primary,
               ),
             ),
           ],

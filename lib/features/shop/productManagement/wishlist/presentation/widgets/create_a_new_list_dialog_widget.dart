@@ -5,6 +5,7 @@ import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/text_form_field.dart';
@@ -32,6 +33,8 @@ class CreateANewListDialogWidget extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     var wishlistState = ref.watch(wishlistProvider);
     var wishlistStateNotifier = ref.watch(wishlistProvider.notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     if (initialListName != null) {
       listNameController.text = initialListName!;
     }
@@ -58,7 +61,8 @@ class CreateANewListDialogWidget extends ConsumerWidget {
             TextFormFieldWidget(
               controller: listNameController,
               hintText: "Board",
-              hintTextColor: Colors.black87,
+              hintTextColor: isDark ? colors.inputHint : Colors.black87,
+              fillColor: isDark ? colors.inputFillNested : null,
               autofocus: true,
               hintFontSize: 12.sp,
               fieldValidator: (value) {
@@ -69,7 +73,7 @@ class CreateANewListDialogWidget extends ConsumerWidget {
               },
             ),
             Divider(
-              color: AppColors.greySwatch.shade100,
+              color: isDark ? colors.divider : AppColors.greySwatch.shade100,
               height: 3.h,
             ),
             20.h.verticalSpace,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../generated/l10n.dart';
 import '../riverpod/wishlist_riverpod.dart';
 import '../widgets/app_bar_for_wishlist_widget.dart';
@@ -48,8 +49,11 @@ class _WishlistPageState extends ConsumerState<WishlistPage>
   Widget build(BuildContext context) {
     var wishesProductsState = ref.watch(getAllWishesProductsProvider);
     var wishlistState = ref.watch(getAllListProvider);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: AppBarForWishlistWidget(
         showMultipleChoiceIcon: wishesProductsState.data.isEmpty ||
                 wishesProductsState.stateData == States.loading ||
@@ -63,15 +67,17 @@ class _WishlistPageState extends ConsumerState<WishlistPage>
         child: Column(
           children: [
             Container(
-              color: Colors.white,
+              color: isDark ? colors.background : Colors.white,
               child: TabBar(
                 controller: _tabController,
                 physics: const ClampingScrollPhysics(),
                 isScrollable: true,
                 labelPadding: EdgeInsets.symmetric(horizontal: 64.w),
-                dividerColor: Colors.black54,
-                labelColor: AppColors.secondaryColor,
-                unselectedLabelColor: AppColors.fontColor.withValues(alpha: .5),
+                dividerColor: isDark ? colors.divider : Colors.black54,
+                labelColor: isDark ? colors.primary : AppColors.secondaryColor,
+                unselectedLabelColor: isDark
+                    ? colors.textMuted
+                    : AppColors.fontColor.withValues(alpha: .5),
                 tabAlignment: TabAlignment.center,
                 labelStyle: TextStyle(
                   fontSize: 12.sp,

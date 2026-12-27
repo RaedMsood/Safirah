@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
 import '../state_mangment/riverpod.dart';
@@ -24,6 +25,8 @@ class ClearButtonAndDone extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final stateFilter = ref.watch(filterProductProvider(idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Padding(
       padding: EdgeInsets.all(8.sp),
@@ -43,9 +46,12 @@ class ClearButtonAndDone extends ConsumerWidget {
             width: 56.w,
             height: height ?? 26.h,
             textSize: 11.sp,
-            background: Colors.white,
-            textColor: Colors.black,
-            border: Border.all(color: AppColors.fontColor, width: 0.14.r),
+            background: isDark ? colors.cardActionBg : Colors.white,
+            textColor: isDark ? colors.cardActionFg : Colors.black,
+            border: Border.all(
+              color: isDark ? colors.cardActionBorder : AppColors.fontColor,
+              width: isDark ? 0.8.r : 0.14.r,
+            ),
             onPressed: clearOnTap,
           ),
         ],

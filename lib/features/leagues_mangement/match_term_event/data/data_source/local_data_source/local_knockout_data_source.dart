@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../../../core/database/safirah_database.dart';
 import '../../../../group/data/model/model.dart';
 import '../../../../group/data/service/group_service.dart';
+import '../../../../leagues/data/model/league_model.dart';
 import '../../../../match/data/model/match_model.dart';
 import '../../../../match/data/model/round_model.dart';
 import '../../../../team_and_player/data/model/team_model.dart';
@@ -25,6 +26,14 @@ class KnockoutGeneratorLocalDataSource {
 
   bool _isFinishedStatus(String status) =>
       status.toLowerCase().trim() == 'finished';
+
+  Future<bool> isPointsLeague(String leagueSyncId) async {
+    final row = await (db.select(db.leagues)
+          ..where((l) => l.syncId.equals(leagueSyncId))
+          ..limit(1))
+        .getSingleOrNull();
+    return LeagueTypes.isPoints(row?.type);
+  }
 
   // ---------------------------------------------------------------------------
   // GROUP => Generate first KO
@@ -89,6 +98,10 @@ class KnockoutGeneratorLocalDataSource {
     }
 
     return db.transaction<RoundModel>(() async {
+      if (await isPointsLeague(leagueSyncId)) {
+        throw StateError('لا توجد أدوار إقصائية في دوري النقاط');
+      }
+
       // ✅ Idempotency guard: إذا وُجدت جولة Knockout بالفعل لهذا الدوري، أرجعها بدل إنشاء جديد
       final existingRound = await (db.select(db.rounds)
             ..where((r) => r.leagueSyncId.equals(leagueSyncId) & r.roundType.equals('knockout'))
@@ -925,9 +938,11 @@ class KnockoutGeneratorLocalDataSource {
   }
 
   /// يمنع الإنشاء إذا:
+  /// - الدوري من نوع نقاط (بدون إقصائيات)
   /// - يوجد بالفعل knockout
   /// - أو مباريات group لم تنته
   Future<bool> shouldGenerateFirstKnockout(String leagueSyncId) async {
+    if (await isPointsLeague(leagueSyncId)) return false;
     if (await hasAnyKnockoutRound(leagueSyncId)) return false;
     return await areAllGroupMatchesFinished(leagueSyncId);
   }
@@ -982,6 +997,12 @@ class KnockoutGeneratorLocalDataSource {
     RoundModel? result;
 
     await db.transaction(() async {
+      // دوري النقاط لا يحتوي على أدوار إقصائية مطلقاً
+      if (await isPointsLeague(leagueSyncId)) {
+        result = null;
+        return;
+      }
+
       // 1) تحديد المرحلة الحالية (آخر round)
       final current = await getCurrentLeagueRound(leagueSyncId);
       if (current == null) {

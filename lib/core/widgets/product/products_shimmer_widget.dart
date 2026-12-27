@@ -4,6 +4,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../constants/app_icons.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 import '../rating_bar_widget.dart';
 import '../shimmer_widget.dart';
 
@@ -12,6 +13,10 @@ class ProductsShimmerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final placeholderBase = isDark ? colors.surfaceElevated : null;
+
     return MasonryGridView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
@@ -26,13 +31,15 @@ class ProductsShimmerWidget extends StatelessWidget {
       itemBuilder: (context, index) {
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 1.r,
-              ),
-            ],
+            color: colors.surface,
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 1.r,
+                    ),
+                  ],
             borderRadius: BorderRadius.circular(8.r),
           ),
           child: Column(
@@ -45,6 +52,7 @@ class ProductsShimmerWidget extends StatelessWidget {
                 child: ShimmerPlaceholderWidget(
                   height: 200.h,
                   borderRadius: 0,
+                  baseColor: placeholderBase,
                 ),
               ),
               Padding(
@@ -53,10 +61,10 @@ class ProductsShimmerWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     1.h.verticalSpace,
-
                     ShimmerPlaceholderWidget(
                       height: 12.h,
                       width: 130.w,
+                      baseColor: placeholderBase,
                     ),
                     4.h.verticalSpace,
                     ShimmerWidget(
@@ -72,14 +80,19 @@ class ProductsShimmerWidget extends StatelessWidget {
                           child: ShimmerPlaceholderWidget(
                             height: 10.6.h,
                             width: 80.w,
+                            baseColor: placeholderBase,
                           ),
                         ),
                         ShimmerWidget(
-                          // baseColor: AppColors.greySwatch.shade400,
                           child: SvgPicture.asset(
                             AppIcons.cartActive,
                             height: 22.6.h,
-                            color: AppColors.greySwatch.shade800,
+                            colorFilter: ColorFilter.mode(
+                              isDark
+                                  ? colors.surfaceElevated
+                                  : AppColors.greySwatch.shade800,
+                              BlendMode.srcIn,
+                            ),
                           ),
                         ),
                       ],

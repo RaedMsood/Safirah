@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/base_input.dart';
 import '../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../generated/l10n.dart';
@@ -85,7 +85,10 @@ class _AddANewAddressWidgetState extends ConsumerState<AddANewAddressWidget> {
                 padding: EdgeInsets.symmetric(vertical: 14.h),
                 child: SvgPicture.asset(
                   AppIcons.arrowBottom,
-                  color: AppColors.secondaryColor,
+                  colorFilter: ColorFilter.mode(
+                    context.appColors.iconPrimary,
+                    BlendMode.srcIn,
+                  ),
                   height: 16.h,
                 ),
               ),

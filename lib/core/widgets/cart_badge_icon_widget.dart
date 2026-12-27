@@ -10,6 +10,7 @@ import '../constants/app_icons.dart';
 import '../helpers/flash_bar_helper.dart';
 import '../helpers/navigateTo.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 import 'buttons/icon_button_widget.dart';
 
@@ -26,7 +27,7 @@ class CartBadgeIconWidget extends ConsumerWidget {
         IconButtonWidget(
           icon: AppIcons.cartActive,
           height: 20.h,
-          iconColor: AppColors.secondaryColor,
+          iconColor: context.appColors.iconPrimary,
           onPressed: () async {
             if (!Auth().loggedIn) {
               pressAgainToExit(

@@ -1,5 +1,6 @@
 import '../../../../../../core/network/remote_request.dart';
 import '../../../../../../core/network/urls.dart';
+import '../../../../leagues/data/model/league_edit_models.dart';
 import '../../model/team_model.dart';
 
 class TeamAndPlayerRemoteDataSource {
@@ -49,5 +50,23 @@ class TeamAndPlayerRemoteDataSource {
       },
     );
     return LeaguePlayerStatsModel.fromJson(response.data['data']);
+  }
+
+  Future<RemoveLeaguePlayerResultModel> removeLeaguePlayer({
+    required String leagueSyncId,
+    required String leaguePlayerSyncId,
+  }) async {
+    final res = await RemoteRequest.deleteData(
+      path:
+          '/league-application/leagues/$leagueSyncId/league-players/$leaguePlayerSyncId',
+    );
+    final raw = res.data;
+    final data = (raw is Map && raw['data'] is Map)
+        ? Map<String, dynamic>.from(raw['data'] as Map)
+        : (raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{});
+    return RemoveLeaguePlayerResultModel.fromJson(
+      data,
+      fallbackSyncId: leaguePlayerSyncId,
+    );
   }
 }

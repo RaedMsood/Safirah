@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/cart_badge_icon_widget.dart';
 import '../../../../../core/widgets/logo_shimmer_widget.dart';
@@ -23,6 +24,7 @@ class _OffersPageState extends ConsumerState<OffersPage> {
   Widget build(BuildContext context) {
     var state = ref.watch(getOfferProductsProvider(widget.offerId));
     return Scaffold(
+      backgroundColor: context.appColors.background,
       appBar: SecondaryAppBarWidget(
         isLogo: true,
         fromHeight: 54.h,

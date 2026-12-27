@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../productManagement/filterProducts/presentation/state_mangment/riverpod.dart';
@@ -29,6 +30,7 @@ class CategoryRowCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     final selectedCategory =
         ref.watch(selectedCategoryProvider(parentIdCategory));
     final isSelected = selectedCategory == idCategory;
@@ -63,12 +65,19 @@ class CategoryRowCardWidget extends ConsumerWidget {
         width: 84.w,
         margin: EdgeInsets.only(bottom: 3.h),
         decoration: BoxDecoration(
-            color:  Colors.white,
-            border:circularImage?null: isSelected == true
-                ? Border.all(color: AppColors.primaryColor, width: 0.8)
-                : Border.all(color: Colors.transparent),
-            borderRadius: BorderRadius.circular(8.r)
-        ),
+            color: colors.surface,
+            border: circularImage
+                ? (context.isDarkMode
+                    ? Border.all(color: colors.borderSubtle, width: 0.8)
+                    : null)
+                : isSelected == true
+                    ? Border.all(color: AppColors.primaryColor, width: 0.8)
+                    : Border.all(
+                        color: context.isDarkMode
+                            ? colors.borderSubtle
+                            : Colors.transparent,
+                      ),
+            borderRadius: BorderRadius.circular(8.r)),
         child: Row(
           children: [
             Flexible(
@@ -86,7 +95,7 @@ class CategoryRowCardWidget extends ConsumerWidget {
                 maxLines: 2,
                 minFontSize: 10,
                 textAlign: TextAlign.start,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
               ),
             ),
           ],

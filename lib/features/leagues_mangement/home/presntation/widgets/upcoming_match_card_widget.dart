@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/extension/string.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../prediction/presentation/widgets/team_widget.dart';
 import '../../data/models/upcoming_match_model.dart';
@@ -27,7 +27,7 @@ class UpcomingMatchCardWidget extends StatelessWidget {
           return Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: context.appColors.surface,
               borderRadius: BorderRadius.circular(18.r),
             ),
             child: Column(

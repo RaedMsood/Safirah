@@ -7,6 +7,7 @@ import 'package:safirah/core/database/table/sync_queue_table.dart';
 import 'package:safirah/core/helpers/flash_bar_helper.dart';
 import 'package:safirah/core/state/check_state_in_get_api_data_widget.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
 import 'package:safirah/features/sync_status/presentation/riverpod/sync_status_riverpod.dart';
@@ -104,9 +105,14 @@ class _SyncStatusPageState extends ConsumerState<SyncStatusPage> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(syncStatusQueueProvider);
+    final colors = context.appColors;
+    final pendingColor = context.adaptiveColor(
+      AppColors.secondaryColor,
+      const Color(0xFF9DABFF),
+    );
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldColor,
+      backgroundColor: colors.background,
       appBar: const SecondaryAppBarWidget(
         title: 'حالة المزامنة',
       ),
@@ -132,13 +138,14 @@ class _SyncStatusPageState extends ConsumerState<SyncStatusPage> {
                 textAlign: TextAlign.center,
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
+                colorText: colors.textTitle,
               ),
               8.h.verticalSpace,
               AutoSizeTextWidget(
                 text: 'جميع العمليات الحالية تمت مزامنتها أو سيتم التعامل معها تلقائياً.',
                 textAlign: TextAlign.center,
                 fontSize: 11.5.sp,
-                colorText: AppColors.fontColor2,
+                colorText: colors.textMuted,
                 maxLines: 3,
               ),
             ],
@@ -200,7 +207,7 @@ class _SyncStatusPageState extends ConsumerState<SyncStatusPage> {
                   _SectionHeader(
                     title: 'بانتظار الإرسال',
                     count: pendingRows.length,
-                    color: AppColors.secondaryColor,
+                    color: pendingColor,
                   ),
                   ...pendingRows.map(
                     (row) => _QueueCard(row: row),
@@ -235,10 +242,15 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final pendingColor = context.adaptiveColor(
+      AppColors.secondaryColor,
+      const Color(0xFF9DABFF),
+    );
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
@@ -246,13 +258,20 @@ class _SummaryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.sync, color: AppColors.secondaryColor, size: 20.sp),
+              Icon(
+                Icons.sync,
+                color: context.isDarkMode
+                    ? colors.iconAccent
+                    : AppColors.secondaryColor,
+                size: 20.sp,
+              ),
               8.w.horizontalSpace,
               Expanded(
                 child: AutoSizeTextWidget(
                   text: 'ملخص المزامنة',
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
+                  colorText: colors.textTitle,
                 ),
               ),
             ],
@@ -263,8 +282,8 @@ class _SummaryCard extends StatelessWidget {
             runSpacing: 8.h,
             children: [
               _CountPill(label: 'فاشلة', value: failedCount, color: AppColors.dangerColor),
-              _CountPill(label: 'قيد التنفيذ', value: inProgressCount, color: AppColors.primaryColor),
-              _CountPill(label: 'بانتظار الإرسال', value: pendingCount, color: AppColors.secondaryColor),
+              _CountPill(label: 'قيد التنفيذ', value: inProgressCount, color: colors.primary),
+              _CountPill(label: 'بانتظار الإرسال', value: pendingCount, color: pendingColor),
             ],
           ),
           12.h.verticalSpace,
@@ -273,7 +292,7 @@ class _SummaryCard extends StatelessWidget {
                 ? 'يمكنك إعادة إرسال العمليات الفاشلة يدويًا من هنا.'
                 : 'المزامنة التلقائية ما زالت تعمل. يمكنك السحب للتحديث في أي وقت.',
             fontSize: 11.sp,
-            colorText: AppColors.fontColor2,
+            colorText: colors.textMuted,
             maxLines: 3,
           ),
           if (onRetryAll != null) ...[
@@ -290,8 +309,8 @@ class _SummaryCard extends StatelessWidget {
                       )
                     : const Icon(Icons.refresh),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.secondaryColor,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.primaryButtonBg,
+                  foregroundColor: colors.primaryButtonFg,
                   padding: EdgeInsets.symmetric(vertical: 11.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10.r),
@@ -299,7 +318,7 @@ class _SummaryCard extends StatelessWidget {
                 ),
                 label: AutoSizeTextWidget(
                   text: retryingAll ? 'جارٍ إعادة الإرسال...' : 'إعادة إرسال الكل',
-                  colorText: Colors.white,
+                  colorText: colors.primaryButtonFg,
                   fontSize: 11.5.sp,
                 ),
               ),
@@ -378,6 +397,7 @@ class _SectionHeader extends StatelessWidget {
               text: title,
               fontSize: 12.4.sp,
               fontWeight: FontWeight.w700,
+              colorText: context.appColors.textTitle,
             ),
           ),
           Container(
@@ -412,7 +432,8 @@ class _QueueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _statusColor(row.status);
+    final colors = context.appColors;
+    final color = _statusColor(row.status, context);
     final label = _statusLabel(row.status);
     final date = DateFormat('yyyy/MM/dd - hh:mm a').format(row.createdAt.toLocal());
     final lastAttempt = row.lastAttemptAt == null
@@ -423,9 +444,11 @@ class _QueueCard extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.all(12.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: color.withValues(alpha: .18)),
+        border: Border.all(
+          color: color.withValues(alpha: context.isDarkMode ? .35 : .18),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +460,7 @@ class _QueueCard extends StatelessWidget {
                 height: 34.sp,
                 width: 34.sp,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: .1),
+                  color: color.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
@@ -459,13 +482,14 @@ class _QueueCard extends StatelessWidget {
                       text: _entityTitle(row.entityType),
                       fontSize: 12.2.sp,
                       fontWeight: FontWeight.w700,
+                      colorText: colors.textTitle,
                       maxLines: 2,
                     ),
                     4.h.verticalSpace,
                     AutoSizeTextWidget(
                       text: 'العملية: ${_operationTitle(row.operation)}',
                       fontSize: 10.8.sp,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                       maxLines: 2,
                     ),
                   ],
@@ -474,7 +498,7 @@ class _QueueCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: .1),
+                  color: color.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(999.r),
                 ),
                 child: AutoSizeTextWidget(
@@ -498,7 +522,8 @@ class _QueueCard extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.all(10.sp),
               decoration: BoxDecoration(
-                color: AppColors.dangerColor.withValues(alpha: .06),
+                color: AppColors.dangerColor
+                    .withValues(alpha: context.isDarkMode ? .15 : .06),
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: AutoSizeTextWidget(
@@ -521,13 +546,18 @@ class _QueueCard extends StatelessWidget {
                         width: 15.sp,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.secondaryColor,
+                          color: colors.cardActionFg,
                         ),
                       )
                     : const Icon(Icons.refresh),
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppColors.secondaryColor),
-                  foregroundColor: AppColors.secondaryColor,
+                  backgroundColor: colors.cardActionBg,
+                  side: BorderSide(
+                    color: context.isDarkMode
+                        ? colors.cardActionBorder
+                        : AppColors.secondaryColor,
+                  ),
+                  foregroundColor: colors.cardActionFg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
@@ -535,7 +565,7 @@ class _QueueCard extends StatelessWidget {
                 label: AutoSizeTextWidget(
                   text: retrying ? 'جارٍ الإرسال...' : 'إعادة الإرسال',
                   fontSize: 10.8.sp,
-                  colorText: AppColors.secondaryColor,
+                  colorText: colors.cardActionFg,
                 ),
               ),
             ),
@@ -545,7 +575,7 @@ class _QueueCard extends StatelessWidget {
     );
   }
 
-  static Color _statusColor(String status) {
+  static Color _statusColor(String status, BuildContext context) {
     switch (status) {
       case SyncQueueStatus.failed:
         return AppColors.dangerColor;
@@ -553,7 +583,10 @@ class _QueueCard extends StatelessWidget {
         return AppColors.primaryColor;
       case SyncQueueStatus.pending:
       default:
-        return AppColors.secondaryColor;
+        return context.adaptiveColor(
+          AppColors.secondaryColor,
+          const Color(0xFF9DABFF),
+        );
     }
   }
 
@@ -629,6 +662,7 @@ class _MetaLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -637,7 +671,7 @@ class _MetaLine extends StatelessWidget {
           child: AutoSizeTextWidget(
             text: '$title:',
             fontSize: 10.6.sp,
-            colorText: AppColors.fontColor2,
+            colorText: colors.textMuted,
             maxLines: 2,
           ),
         ),
@@ -645,6 +679,7 @@ class _MetaLine extends StatelessWidget {
           child: AutoSizeTextWidget(
             text: value,
             fontSize: 10.8.sp,
+            colorText: colors.textPrimary,
             maxLines: 3,
           ),
         ),

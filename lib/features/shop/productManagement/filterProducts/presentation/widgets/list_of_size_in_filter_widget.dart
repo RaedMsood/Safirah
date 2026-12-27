@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../detailsProducts/data/model/size_data.dart';
 import '../state_mangment/riverpod.dart';
@@ -25,6 +26,8 @@ class ListOfSizeInFilterWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedSizes = ref.watch(selectedSizesProvider(idCategory));
     final stateFilter = ref.watch(filterProductProvider(idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Wrap(
       spacing: 10.w,
@@ -51,19 +54,20 @@ class ListOfSizeInFilterWidget extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppColors.primaryColor.withOpacity(0.2)
-                  : AppColors.whiteColor,
+                  ? AppColors.primaryColor.withValues(alpha: 0.2)
+                  : (isDark ? colors.surfaceElevated : AppColors.whiteColor),
               border: Border.all(
-                color:
-                    isSelected ? AppColors.primaryColor : AppColors.fontColor,
-                width: isSelected ? 1.2.r : 0.2.r,
+                color: isSelected
+                    ? AppColors.primaryColor
+                    : (isDark ? colors.border : AppColors.fontColor),
+                width: isSelected ? 1.2.r : (isDark ? 0.6.r : 0.2.r),
               ),
-              borderRadius: BorderRadius.circular(6.r)
+              borderRadius: BorderRadius.circular(6.r),
             ),
             child: AutoSizeTextWidget(
               text: item.sizeTypeName,
               colorText:
-                  isSelected ? AppColors.primaryColor : AppColors.fontColor,
+                  isSelected ? AppColors.primaryColor : colors.textSecondary,
               fontSize: 10.sp,
               fontWeight: FontWeight.w500,
               textAlign: TextAlign.center,

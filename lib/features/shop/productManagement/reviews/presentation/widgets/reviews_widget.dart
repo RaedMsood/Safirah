@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/rating_bar_widget.dart';
 import '../../data/model/reviews_model.dart';
@@ -21,6 +22,8 @@ class ReviewsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double tempRates = (rates * 10).truncate() / 10;
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Container(
       margin: EdgeInsets.only(top: 8.h),
@@ -29,14 +32,16 @@ class ReviewsWidget extends StatelessWidget {
         vertical: 8.h,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.01),
-            blurRadius: 1.r,
-          ),
-        ],
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.01),
+                  blurRadius: 1.r,
+                ),
+              ],
       ),
       child: Row(
         children: [

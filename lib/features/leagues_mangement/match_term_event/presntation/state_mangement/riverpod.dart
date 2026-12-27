@@ -11,6 +11,7 @@ import '../../../../../core/state/state.dart';
 import '../../../../../main.dart';
 import '../../../../../injection.dart' as di show sl;
 import '../../../group/presntaion/state_managment/riverpod.dart';
+import '../../../leagues/persntaion/riverpod/riverpod.dart';
 import '../../../match/data/model/match_model.dart';
 import '../../../match/data/model/round_model.dart';
 import '../../../match/presntaion/state_managment/riverpod.dart';
@@ -81,8 +82,9 @@ class LeagueTermNotifier
     List<TermModel> allTerms,
     int? selectedTermsCount,
     bool includeExtraAndPenalties,
-    int matchDuration,
-  ) async {
+    int matchDuration, {
+    bool isPointsLeague = false,
+  }) async {
     if (selectedTermsCount == null) {
       state = state.copyWith(
         state: States.error,
@@ -90,34 +92,32 @@ class LeagueTermNotifier
       return;
     }
 
-    List<String> selectedTermIds = [];
+    final selectedTermIds = <String>[];
 
     if (selectedTermsCount == 1) {
       final first =
           allTerms.firstWhere((t) => t.type == 'regular' && t.order == 1);
       selectedTermIds.add(first.syncId);
     } else if (selectedTermsCount == 2) {
-
       selectedTermIds.addAll(
         allTerms.where((t) => t.type == 'regular').take(2).map((t) => t.syncId),
       );
-
     }
 
-    if (includeExtraAndPenalties) {
-      selectedTermIds.addAll(
-        allTerms
-            .where((t) => t.type == 'extra' || t.type == 'penalty')
-            .map((t) => t.syncId),
-      );
-    } else {
-      final penalty = allTerms.firstWhere((t) => t.type == 'penalty');
-      selectedTermIds.add(penalty.syncId);
+    // في دوري النقاط لا توجد أشواط إضافية ولا ركلات ترجيح (المباريات تقبل التعادل)
+    if (!isPointsLeague) {
+      if (includeExtraAndPenalties) {
+        selectedTermIds.addAll(
+          allTerms
+              .where((t) => t.type == 'extra' || t.type == 'penalty')
+              .map((t) => t.syncId),
+        );
+      } else {
+        final penalty = allTerms.firstWhere((t) => t.type == 'penalty');
+        selectedTermIds.add(penalty.syncId);
+      }
     }
-    for(var id in allTerms){
-      print(id.name);
-    }
-    print(allTerms);
+
     await initTerms(
       selectedTermIds: selectedTermIds,
       durationMinutes: matchDuration,
@@ -1374,6 +1374,21 @@ class EnsureKnockoutOnEnterNotifier extends StateNotifier<DataState<Unit>> {
     }
 
     try {
+      // دوري النقاط لا يدعم الأدوار الإقصائية مطلقاً
+      final leagueResult = await ref
+          .read(leagueStatusRepoProvider)
+          .getLeague(leagueSyncId: leagueSyncId);
+      final isPoints = leagueResult.fold(
+        (_) => false,
+        (league) => league.isPointsLeague,
+      );
+      if (isPoints) {
+        if (mounted) {
+          state = state.copyWith(state: States.loaded, data: unit);
+        }
+        return;
+      }
+
       // 1) current round
       await ref
           .read(getCurrentLeagueRoundProvider(leagueSyncId).notifier)

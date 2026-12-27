@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/bottomNavbar/button_bottom_navigation_bar_design_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/loading_widget.dart';
@@ -69,14 +70,16 @@ class _ReviewsPageState extends ConsumerState<ReviewsPage> {
   Widget build(BuildContext context) {
     var state = ref.watch(getAllReviewsProvider(
         widget.productId != null ? widget.productId! : widget.products.id));
+    final colors = context.appColors;
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: SecondaryAppBarWidget(
         title: S.of(context).evaluations,
         fontSize: 15.2.sp,
       ),
       body: RefreshIndicator(
         color: AppColors.primaryColor,
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         onRefresh: () async {
           ref.refresh(getAllReviewsProvider(widget.productId != null
               ? widget.productId!

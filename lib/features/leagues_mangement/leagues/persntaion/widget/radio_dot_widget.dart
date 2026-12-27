@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../core/theme/app_theme_colors.dart';
+
 class RadioDotWidget extends StatelessWidget {
   final bool selected;
 
@@ -9,13 +11,19 @@ class RadioDotWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final activeColor =
+        context.isDarkMode ? colors.primary : const Color(0xFF1E1846);
+    final inactiveColor =
+        context.isDarkMode ? colors.border : Colors.grey.shade400;
+
     return Container(
       width: 18.w,
       height: 18.h,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? const Color(0xFF1E1846) : Colors.grey.shade400,
+          color: selected ? activeColor : inactiveColor,
           width: 2,
         ),
       ),
@@ -25,7 +33,7 @@ class RadioDotWidget extends StatelessWidget {
         height: 8.w,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: selected ? const Color(0xFF1E1846) : Colors.transparent,
+          color: selected ? activeColor : Colors.transparent,
         ),
       ),
     );

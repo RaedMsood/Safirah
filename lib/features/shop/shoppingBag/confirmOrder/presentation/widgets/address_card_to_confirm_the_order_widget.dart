@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../../../../core/constants/app_icons.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/radio_widget.dart';
 
@@ -30,6 +30,9 @@ class AddressCardToConfirmTheOrderWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final isSelected = value == addressGroupValue;
     return Column(
       children: [
         GestureDetector(
@@ -38,14 +41,43 @@ class AddressCardToConfirmTheOrderWidget extends ConsumerWidget {
             padding: EdgeInsets.all(8.sp),
             margin: EdgeInsets.only(bottom: 8.h),
             decoration: BoxDecoration(
-              color: AppColors.scaffoldColor,
+              color: colors.nestedSurface,
               borderRadius: BorderRadius.circular(8.r),
+              border: isDark
+                  ? Border.all(
+                      color: isSelected ? colors.primary : colors.borderSubtle,
+                    )
+                  : null,
             ),
             child: Row(
               children: [
-                SvgPicture.asset(
-                  AppIcons.cardAddress,
-                ),
+                isDark
+                    ? Container(
+                        width: 44.h,
+                        height: 44.h,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colors.primary.withValues(alpha: 0.14),
+                        ),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 32.h,
+                          height: 32.h,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: colors.primary,
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.location_on_rounded,
+                            color: Colors.white,
+                            size: 18.sp,
+                          ),
+                        ),
+                      )
+                    : SvgPicture.asset(
+                        AppIcons.cardAddress,
+                      ),
                 8.w.horizontalSpace,
                 Flexible(
                   child: SizedBox(
@@ -56,19 +88,22 @@ class AddressCardToConfirmTheOrderWidget extends ConsumerWidget {
                         AutoSizeTextWidget(
                           text: address.toString(),
                           fontSize: 13.sp,
-                          colorText: AppColors.mainColorFont,
+                          colorText: colors.textPrimary,
                         ),
                         4.h.verticalSpace,
                         AutoSizeTextWidget(
                           text: "$city - $district",
                           fontSize: 9.6.sp,
-                          colorText: AppColors.fontColor2,
+                          colorText: colors.textMuted,
                         ),
                       ],
                     ),
                   ),
                 ),
-                RadioWidget(selected: value == addressGroupValue),
+                RadioWidget(
+                  selected: isSelected,
+                  notSelectedColor: colors.surface,
+                ),
               ],
             ),
           ),

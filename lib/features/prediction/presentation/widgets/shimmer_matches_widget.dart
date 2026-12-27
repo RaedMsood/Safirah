@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
 
@@ -10,13 +11,15 @@ class ShimmerMatchesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return ListView.builder(
       padding: EdgeInsets.symmetric(horizontal: 12.w)
           .copyWith(bottom: 38.h, top: 12.h),
       itemCount: 3,
       itemBuilder: (context, index) {
         return Card(
-          color: Colors.white,
+          color: colors.surface,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
           elevation: 0,
@@ -43,7 +46,9 @@ class ShimmerMatchesWidget extends StatelessWidget {
               ),
               Divider(
                 height: 6.h,
-                color: AppColors.fontColor2.withValues(alpha: .15),
+                color: isDark
+                    ? colors.borderSubtle
+                    : AppColors.fontColor2.withValues(alpha: .15),
               ),
               Column(
                 children: List.generate(index + 2, (i) {
@@ -109,7 +114,9 @@ class ShimmerMatchesWidget extends StatelessWidget {
                       if (i != (index + 2) - 1)
                         Divider(
                           height: 12.h,
-                          color: AppColors.fontColor2.withValues(alpha: .14),
+                          color: isDark
+                              ? colors.borderSubtle
+                              : AppColors.fontColor2.withValues(alpha: .14),
                         )
                       else
                         6.h.verticalSpace,

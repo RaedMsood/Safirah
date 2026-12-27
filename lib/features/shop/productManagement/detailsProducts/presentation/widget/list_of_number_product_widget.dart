@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/flash_bar_helper.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../data/model/number_model.dart';
@@ -78,6 +78,8 @@ class _ListOfNumberProductWidgetState
     final numbers = _resolveNumbers(indexSize, indexColor);
     final currentNumber =
         ref.watch(changePriceProvider(widget.product).notifier).getNumber();
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +87,7 @@ class _ListOfNumberProductWidgetState
         10.verticalSpace,
         AutoSizeTextWidget(
           text: "${S.of(context).numbers}:  $currentNumber",
-          colorText: AppColors.fontColor,
+          colorText: colors.textSecondary,
           fontWeight: FontWeight.w400,
           fontSize: 12.5.sp,
         ),
@@ -118,17 +120,21 @@ class _ListOfNumberProductWidgetState
                   ),
                   decoration: BoxDecoration(
                     color: currentNumber == item.number
-                        ? AppColors.secondaryColor
-                        : Colors.white,
+                        ? colors.activeTabBg
+                        : (isDark ? colors.nestedSurface : Colors.white),
                     borderRadius: BorderRadius.circular(8.r),
-                    border: Border.all(color: AppColors.greySwatch.shade200),
+                    border: Border.all(
+                      color: currentNumber == item.number
+                          ? colors.activeTabBg
+                          : colors.border,
+                    ),
                   ),
                   child: Text(
                     item.number.toString(),
                     style: TextStyle(
                       color: currentNumber == item.number
-                          ? AppColors.whiteColor
-                          : AppColors.fontColor,
+                          ? colors.activeTabFg
+                          : colors.textSecondary,
                       fontSize: 12.sp,
                       fontWeight: currentNumber == item.number
                           ? FontWeight.w500

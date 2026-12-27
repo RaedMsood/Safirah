@@ -5,7 +5,7 @@ import 'package:sms_autofill/sms_autofill.dart';
 
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../generated/l10n.dart';
@@ -94,7 +94,7 @@ class _FloosakPaymentOtpWidgetState
                 '${S.of(context).codeHasBeenSendTo} ${widget.session.phoneNumber}',
             fontSize: 10.6.sp,
             fontWeight: FontWeight.w600,
-            colorText: AppColors.fontColor,
+            colorText: context.appColors.textSecondary,
             maxLines: 2,
           ),
           22.h.verticalSpace,

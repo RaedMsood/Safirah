@@ -5,6 +5,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/bottomNavbar/button_bottom_navigation_bar_design_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
@@ -36,9 +37,11 @@ class _SelectProductsPageState extends ConsumerState<SelectProductsPage> {
     var state = ref.watch(getAllWishesProductsProvider);
     var wishlistState = ref.watch(wishlistProvider);
     var wishlistStateNotifier = ref.watch(wishlistProvider.notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? colors.background : Colors.white,
       appBar: AppBarSelectProductsWidget(
         listName: widget.listName,
         addGoods: widget.addGoods,
@@ -46,7 +49,7 @@ class _SelectProductsPageState extends ConsumerState<SelectProductsPage> {
       body: Column(
         children: [
           Divider(
-            color: AppColors.greySwatch.shade200,
+            color: isDark ? colors.divider : AppColors.greySwatch.shade200,
             height: 0.6.h,
           ),
           Expanded(
@@ -86,8 +89,8 @@ class _SelectProductsPageState extends ConsumerState<SelectProductsPage> {
                         .whereType<int>()
                         .toList(),
                   ),
-                  fillColor: Colors.white,
-                  borderColor: Colors.black26,
+                  fillColor: isDark ? colors.nestedSurface : Colors.white,
+                  borderColor: isDark ? colors.border : Colors.black26,
                   onChanged: (isChecked) {
                     wishlistStateNotifier.toggleAllWishlistProductsSelection(
                       isChecked ?? false,
@@ -103,7 +106,7 @@ class _SelectProductsPageState extends ConsumerState<SelectProductsPage> {
                 4.w.horizontalSpace,
                 AutoSizeTextWidget(
                   text: S.of(context).all,
-                  colorText: Colors.black87,
+                  colorText: isDark ? colors.textPrimary : Colors.black87,
                   fontSize: 10.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -128,8 +131,13 @@ class _SelectProductsPageState extends ConsumerState<SelectProductsPage> {
                 textSize: 9.4.sp,
                 minFontSize: 6,
                 background: wishlistStateNotifier.selectedWishlist.isEmpty
-                    ? AppColors.greySwatch.shade400
-                    : AppColors.secondaryColor,
+                    ? (isDark
+                        ? colors.surfaceElevated
+                        : AppColors.greySwatch.shade400)
+                    : colors.primaryButtonBg,
+                textColor: wishlistStateNotifier.selectedWishlist.isEmpty
+                    ? (isDark ? colors.textMuted : Colors.white)
+                    : colors.primaryButtonFg,
                 isLoading: wishlistState.stateData == States.loading,
                 onPressed: wishlistStateNotifier.selectedWishlist.isEmpty
                     ? null

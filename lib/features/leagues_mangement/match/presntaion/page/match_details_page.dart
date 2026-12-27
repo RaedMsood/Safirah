@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:safirah/features/leagues_mangement/team_and_player/data/model/team_model.dart';
 import 'package:safirah/core/widgets/online_images_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../data/model/match_event_model.dart';
@@ -25,10 +26,11 @@ class MatchDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     final state = ref.watch(getMatchDetailsProvider(matchSyncId));
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldColor,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primaryColor,
@@ -87,19 +89,22 @@ class _MatchEventsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: context.isDarkMode
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,7 +181,7 @@ class _EventRow extends StatelessWidget {
               ? _EventContent(
                   alignEnd: true,
                   icon: _eventIcon(item.type),
-                  iconColor: _eventIconColor(item.type),
+                  iconColor: _eventIconColor(context, item.type),
                   playerName: item.playerName ?? '',
                   extraText: item.extraText,
                 )
@@ -191,7 +196,7 @@ class _EventRow extends StatelessWidget {
               ? _EventContent(
                   alignEnd: false,
                   icon: _eventIcon(item.type),
-                  iconColor: _eventIconColor(item.type),
+                  iconColor: _eventIconColor(context, item.type),
                   playerName: item.playerName ?? '',
                   extraText: item.extraText,
                 )
@@ -216,18 +221,23 @@ class _EventRow extends StatelessWidget {
     }
   }
 
-  Color _eventIconColor(MatchEventType type) {
+  Color _eventIconColor(BuildContext context, MatchEventType type) {
+    final colors = context.appColors;
     switch (type) {
       case MatchEventType.goal:
-        return Colors.black.withValues(alpha: 0.72);
+        return context.isDarkMode
+            ? colors.textPrimary
+            : Colors.black.withValues(alpha: 0.72);
       case MatchEventType.yellowCard:
         return const Color(0xFFFFD54F);
       case MatchEventType.redCard:
         return const Color(0xFFE53935);
       case MatchEventType.substitution:
-        return const Color(0xFF2E7D32);
+        return context.isDarkMode
+            ? const Color(0xFF4CAF50)
+            : const Color(0xFF2E7D32);
       case MatchEventType.scoreSeparator:
-        return Colors.black;
+        return colors.textPrimary;
     }
   }
 }
@@ -249,6 +259,7 @@ class _EventContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final textAlign = alignEnd ? TextAlign.right : TextAlign.left;
     final crossAxis = alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start;
 
@@ -266,7 +277,7 @@ class _EventContent extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: playerName,
                 fontSize: 11.5.sp,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
                 textAlign: textAlign,
                 maxLines: 1,
               ),
@@ -283,7 +294,7 @@ class _EventContent extends StatelessWidget {
             text: extraText!,
             fontSize: 10.5.sp,
             fontWeight: FontWeight.w400,
-            colorText: AppColors.fontColor,
+            colorText: colors.textSecondary,
             textAlign: textAlign,
             maxLines: 1,
           ),
@@ -324,13 +335,14 @@ class _TimelineCenter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Column(
       children: [
         AutoSizeTextWidget(
           text: minuteText,
           fontSize: 10.5.sp,
           fontWeight: FontWeight.w600,
-          colorText: AppColors.fontColor2,
+          colorText: colors.textMuted,
           textAlign: TextAlign.center,
           maxLines: 1,
         ),
@@ -359,18 +371,22 @@ class _ScoreSeparatorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final dividerColor = context.isDarkMode
+        ? colors.borderSubtle
+        : AppColors.fontColor3.withValues(alpha: 0.4);
     return Row(
       children: [
-        Expanded(child: Divider(color: AppColors.fontColor3.withValues(alpha: 0.4), thickness: 1, height: 1)),
+        Expanded(child: Divider(color: dividerColor, thickness: 1, height: 1)),
         10.w.horizontalSpace,
         AutoSizeTextWidget(
           text: scoreText,
           fontSize: 10.5.sp,
           fontWeight: FontWeight.w600,
-          colorText: AppColors.mainColorFont,
+          colorText: colors.textPrimary,
         ),
         10.w.horizontalSpace,
-        Expanded(child: Divider(color: AppColors.fontColor3.withValues(alpha: 0.4), thickness: 1, height: 1)),
+        Expanded(child: Divider(color: dividerColor, thickness: 1, height: 1)),
       ],
     );
   }
@@ -411,11 +427,14 @@ class _MatchHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final headerBg =
+        context.isDarkMode ? colors.surface : AppColors.secondaryColor;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(left: 12.w, right: 12.w, top: 10.h, bottom: 14.h),
       decoration: BoxDecoration(
-        color: AppColors.secondaryColor,
+        color: headerBg,
       ),
       child: Stack(
         children: [
@@ -470,7 +489,7 @@ class _MatchHeader extends StatelessWidget {
                       ),
                     ),
                     IconButtonWidget(
-                      iconColor: AppColors.secondaryColor,
+                      iconColor: headerBg,
                     ),
                   ],
                 ),

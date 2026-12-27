@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../data/model/match_statistics_model.dart';
 import '../../riverpod/match_details_riverpod.dart';
 import 'match_statistics_content_widget.dart';
@@ -35,6 +36,7 @@ class MatchStatisticsWidget extends ConsumerWidget {
       refresh: () => ref.read(matchStatisticsProvider(matchId).notifier).getMatchStatistics(forceRefresh: true),
       widgetOfLoading: const MatchStatisticsShimmerWidget(),
       widgetOfData: RefreshIndicator(
+        backgroundColor: context.appColors.surface,
         onRefresh: () async {
           await ref.read(matchStatisticsProvider(matchId).notifier).getMatchStatistics(forceRefresh: true);
         },

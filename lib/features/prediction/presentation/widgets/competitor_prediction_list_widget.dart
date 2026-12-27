@@ -7,6 +7,7 @@ import '../../../../core/monitoring/firebase_monitoring_service.dart';
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/state/state.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../data/model/league_for_prediction_model.dart';
@@ -77,7 +78,7 @@ class _CompetitorPredictionListWidgetState extends ConsumerState<CompetitorPredi
       },
       widgetOfLoading: const ShimmerMatchesWidget(),
       widgetOfData: RefreshIndicator(
-        backgroundColor: Colors.white,
+        backgroundColor: context.appColors.surface,
         color: AppColors.primaryColor,
         onRefresh: () async {
           ref.invalidate(getCompetitorPredictionsProvider(widget.competitorId));

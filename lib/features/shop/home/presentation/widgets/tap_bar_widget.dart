@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class TapBarWidget extends StatelessWidget {
   final TabController controller;
@@ -17,6 +18,8 @@ class TapBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final double vPad = lerpDouble(6.h, 8.h, t)!; // padding عمودي
     final double hPad = lerpDouble(24.w, 34.w, t)!; // padding أفقي
     final double chipHeight = lerpDouble(36.h, 40.h, t)!; // ارتفاع الكبسولة
@@ -49,9 +52,11 @@ class TapBarWidget extends StatelessWidget {
               // حساب القرب من التبويبة الحالية
               final selectness = (1.0 - (value - i).abs()).clamp(0.0, 1.0);
               final bgColor = Color.lerp(
-                  Colors.white, AppColors.secondaryColor, selectness)!;
+                  colors.inactiveTabBg, colors.activeTabBg, selectness)!;
               final textColor = Color.lerp(
-                  AppColors.secondaryColor, Colors.white, selectness)!;
+                  isDark ? colors.inactiveTabFg : AppColors.secondaryColor,
+                  colors.activeTabFg,
+                  selectness)!;
 
               return Container(
                 height: chipHeight,
@@ -61,7 +66,9 @@ class TapBarWidget extends StatelessWidget {
                   color: bgColor,
                   borderRadius: BorderRadius.circular(radius),
                   border: Border.all(
-                    color: AppColors.greySwatch.shade100,
+                    color: isDark
+                        ? colors.borderSubtle
+                        : AppColors.greySwatch.shade100,
                     width: 0.4,
                   ),
                 ),
@@ -113,7 +120,7 @@ class CollapsingTabBarHeaderWidget extends SliverPersistentHeaderDelegate {
 
     return SizedBox.expand(
       child: Material(
-        color: AppColors.scaffoldColor,
+        color: context.appColors.background,
         child: builder(t),
       ),
     );

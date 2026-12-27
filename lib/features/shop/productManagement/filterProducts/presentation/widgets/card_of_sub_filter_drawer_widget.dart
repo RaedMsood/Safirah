@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../../core/constants/app_icons.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 
 class CardOfSubFilterDrawerWidget extends StatefulWidget {
@@ -28,6 +28,8 @@ class _CardOfSubFilterDrawerWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -38,7 +40,7 @@ class _CardOfSubFilterDrawerWidgetState
         margin: EdgeInsets.only(bottom: 14.h),
         padding: EdgeInsets.all(10.sp),
         decoration: BoxDecoration(
-            color: AppColors.scaffoldColor,
+            color: colors.nestedSurface,
             borderRadius: BorderRadius.circular(8.r)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,13 +52,16 @@ class _CardOfSubFilterDrawerWidgetState
                   text: widget.title,
                   fontSize: 12.6.sp,
                   fontWeight: FontWeight.w600,
-                  colorText: AppColors.mainColorFont,
+                  colorText: colors.textPrimary,
                 ),
                 SvgPicture.asset(
                   readAll || widget.isOpenToRead
                       ? AppIcons.arrowUp
                       : AppIcons.arrowBottom2,
                   height: 12.4.h,
+                  colorFilter: isDark
+                      ? ColorFilter.mode(colors.iconPrimary, BlendMode.srcIn)
+                      : null,
                 ),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import 'match_event_icon_widget.dart';
 import 'match_events_list_widget.dart';
@@ -18,6 +19,7 @@ class MatchEventDetailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     String actionName = '';
 
     switch (event.type) {
@@ -59,7 +61,7 @@ class MatchEventDetailWidget extends StatelessWidget {
                 text: event.playerName ?? '',
                 fontSize: 11.5.sp,
                 fontWeight: FontWeight.w700,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
               ),
               if (alignRight) ...[
                 6.w.horizontalSpace,
@@ -85,7 +87,7 @@ class MatchEventDetailWidget extends StatelessWidget {
                   : "صناعة: ${event.extraName}",
               fontSize: 9.5.sp,
               fontWeight: FontWeight.w500,
-              colorText: AppColors.fontColor2,
+              colorText: colors.textMuted,
             ),
           ] else ...[
             2.h.verticalSpace,
@@ -93,7 +95,7 @@ class MatchEventDetailWidget extends StatelessWidget {
               text: actionName,
               fontSize: 9.5.sp,
               fontWeight: FontWeight.w500,
-              colorText: AppColors.fontColor3,
+              colorText: colors.textMuted,
             ),
           ],
         ],

@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_details_model.dart';
@@ -68,15 +69,19 @@ class MatchDetailsLatestResultsWidget extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+
     return RepaintBoundary(
       child: Padding(
         padding: EdgeInsets.only(bottom: 16.h),
         child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: AppColors.greySwatch.shade200,
+            color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
             width: 1,
           ),
         ),
@@ -87,7 +92,7 @@ class MatchDetailsLatestResultsWidget extends ConsumerWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(12.r)),
               ),
               child: Center(
@@ -95,12 +100,12 @@ class MatchDetailsLatestResultsWidget extends ConsumerWidget {
                   text: 'آخر النتائج',
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
-                  colorText: AppColors.fontColor,
+                  colorText: isDark ? colors.textPrimary : AppColors.fontColor,
                 ),
               ),
             ),
 
-            const Divider(height: 1, color: Color(0xfff5f3f9)),
+            Divider(height: 1, color: dividerColor),
 
             // Body: Two columns (Home Team on Right, Away Team on Left in RTL)
             Padding(
@@ -350,21 +355,25 @@ class _LatestResultsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return RepaintBoundary(
       child: Padding(
         padding: EdgeInsets.only(bottom: 24.h),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: AppColors.greySwatch.shade200,
+              color:
+                  isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
               width: 1,
             ),
           ),
           child: Shimmer.fromColors(
-            baseColor: Colors.grey.shade200,
-            highlightColor: Colors.grey.shade50,
+            baseColor: isDark ? colors.shimmerBase : Colors.grey.shade200,
+            highlightColor:
+                isDark ? colors.shimmerHighlight : Colors.grey.shade50,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -383,7 +392,10 @@ class _LatestResultsShimmer extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Divider(height: 1, color: Color(0xfff5f3f9)),
+                Divider(
+                  height: 1,
+                  color: isDark ? colors.borderSubtle : const Color(0xfff5f3f9),
+                ),
 
                 // Columns Shimmer
                 Padding(

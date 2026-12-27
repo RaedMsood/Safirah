@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_statistics_model.dart';
 import 'match_statistics_period_tab_widget.dart';
@@ -20,12 +21,17 @@ class MatchStatisticsPeriodsBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
       height: 40.h,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
+          width: 1,
+        ),
       ),
       child: Row(
         children: [

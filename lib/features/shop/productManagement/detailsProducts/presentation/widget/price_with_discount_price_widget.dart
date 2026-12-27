@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
 import '../../data/model/discount_model.dart';
 import 'line_through_price_widget.dart';
@@ -18,6 +18,7 @@ class PriceWithDiscountPriceWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Row(
       children: [
         Visibility(
@@ -49,12 +50,12 @@ class PriceWithDiscountPriceWidget extends StatelessWidget {
                   price:price,
                   fontSize1: 10.sp,
                   fontSize2: 8.sp,
-                  colorText2: AppColors.fontColor2,
-                  colorText1: AppColors.fontColor2,
+                  colorText2: colors.textMuted,
+                  colorText1: colors.textMuted,
                 ),
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: LineThroughPainter(),
+                    painter: LineThroughPainter(color: colors.textMuted),
                   ),
                 ),
               ],

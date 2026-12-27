@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchLineupsTeamToggleTabWidget extends StatelessWidget {
@@ -20,6 +21,8 @@ class MatchLineupsTeamToggleTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final isSelected = showHomeTeam == isHome;
     return GestureDetector(
       onTap: () => onToggle(isHome),
@@ -27,7 +30,7 @@ class MatchLineupsTeamToggleTabWidget extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.all(4.r),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.secondaryColor : Colors.transparent,
+          color: isSelected ? colors.activeTabBg : Colors.transparent,
           borderRadius: BorderRadius.circular(20.r),
         ),
         alignment: Alignment.center,
@@ -35,7 +38,9 @@ class MatchLineupsTeamToggleTabWidget extends StatelessWidget {
           text: title.isNotEmpty ? title : (isHome ? 'صاحب الأرض' : 'الضيف'),
           fontSize: 12.5.sp,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          colorText: isSelected ? Colors.white : AppColors.fontColor,
+          colorText: isSelected
+              ? colors.activeTabFg
+              : (isDark ? colors.inactiveTabFg : AppColors.fontColor),
           maxLines: 1,
         ),
       ),

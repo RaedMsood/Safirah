@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../page/var_page.dart';
 import '../state_mangement/riverpod.dart';
 import '../../../team_and_player/presntation/widget/player_avatar_widget.dart';
@@ -110,10 +111,16 @@ class PlayerTileWithEventWidget extends ConsumerWidget {
                 currentWarningType == 'yellow' ||
                 currentWarningType == 'red');
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final accentColor = isDark ? colors.primary : AppColors.secondaryColor;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: yellow >= 2 || red > 0 ? Colors.grey.shade200 : Colors.white,
+        color: yellow >= 2 || red > 0
+            ? (isDark ? colors.surfaceElevated : Colors.grey.shade200)
+            : colors.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -137,7 +144,7 @@ class PlayerTileWithEventWidget extends ConsumerWidget {
             if (allowGoalEvents) ...[
               EventButtonWidget(
                 iconPath: AppIcons.ball,
-                color: Colors.black,
+                color: isDark ? colors.textPrimary : Colors.black,
                 count: goals,
                 onPressed: (ctx, r) async {
                   await handler.addGoal(ctx, r);
@@ -147,10 +154,7 @@ class PlayerTileWithEventWidget extends ConsumerWidget {
             ],
             EventButtonWidget(
               iconPath: AppIcons.assist,
-
-
-
-              color: AppColors.secondaryColor,
+              color: accentColor,
               count: assist,
               onPressed: (ctx, r) async {
                 if (lastGoalSyncId == null) {
@@ -201,13 +205,14 @@ class PlayerTileWithEventWidget extends ConsumerWidget {
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.secondaryColor),
+                    color: isDark ? colors.cardActionBg : null,
+                    border: Border.all(color: accentColor),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: AutoSizeTextWidget(
                     text: 'تبديل مع هذا اللاعب',
                     fontSize: 11.sp,
-                    colorText: AppColors.secondaryColor,
+                    colorText: accentColor,
                   ),
                 ),
               ),
@@ -233,7 +238,12 @@ class PlayerTileWithEventWidget extends ConsumerWidget {
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 4.w),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.secondaryColor),
+                    color: isDark ? colors.cardActionBg : null,
+                    border: Border.all(
+                      color: isDark
+                          ? colors.cardActionBorder
+                          : AppColors.secondaryColor,
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: AutoSizeTextWidget(

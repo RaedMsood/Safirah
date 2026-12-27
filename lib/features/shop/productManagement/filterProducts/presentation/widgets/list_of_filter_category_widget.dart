@@ -5,6 +5,7 @@ import '../../../../../../core/helpers/dropdown_helper.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../category/data/model/category_data.dart';
 import '../../../../category/presentation/pages/subcategory_product_filter_page.dart';
@@ -28,6 +29,8 @@ class ListOfFilterCategoryWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedCategory = ref.watch(selectedCategoryProvider(idCategory));
     final stateFilter = ref.watch(filterProductProvider(idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Wrap(
       spacing: 10.w,
@@ -74,17 +77,18 @@ class ListOfFilterCategoryWidget extends ConsumerWidget {
             decoration: BoxDecoration(
                 color: isSelected
                     ? AppColors.primaryColor.withValues(alpha: 0.2)
-                    : AppColors.whiteColor,
+                    : (isDark ? colors.surfaceElevated : AppColors.whiteColor),
                 border: Border.all(
-                  color:
-                      isSelected ? AppColors.primaryColor : AppColors.fontColor,
-                  width: isSelected ? 1.2.r : 0.2.r,
+                  color: isSelected
+                      ? AppColors.primaryColor
+                      : (isDark ? colors.border : AppColors.fontColor),
+                  width: isSelected ? 1.2.r : (isDark ? 0.6.r : 0.2.r),
                 ),
                 borderRadius: BorderRadius.circular(6.r)),
             child: AutoSizeTextWidget(
               text: item.name!,
               colorText:
-                  isSelected ? AppColors.primaryColor : AppColors.fontColor,
+                  isSelected ? AppColors.primaryColor : colors.textSecondary,
               fontSize: 10.sp,
               fontWeight: FontWeight.w500,
               textAlign: TextAlign.center,

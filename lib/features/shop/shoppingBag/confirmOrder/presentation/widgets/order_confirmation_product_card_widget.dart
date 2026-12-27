@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/extension/string.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/online_images_widget.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
@@ -22,6 +22,8 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final parts = <String>[];
     if (data.colorName?.isNotEmpty ?? false) {
       parts.add(' ${data.colorName.toString()}');
@@ -38,14 +40,17 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
       margin: EdgeInsets.only(top: 12.h),
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 1.r,
-          ),
-        ],
+        border: isDark ? Border.all(color: colors.borderSubtle) : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.015),
+                  blurRadius: 1.r,
+                ),
+              ],
       ),
       child: Column(
         children: [
@@ -73,7 +78,7 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                       maxLines: 2,
                       fontSize: 12.2.sp,
                       minFontSize: 10,
-                      colorText: AppColors.mainColorFont,
+                      colorText: colors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                     Row(
@@ -91,7 +96,7 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                           child: AutoSizeTextWidget(
                             text: parts.join(' / '),
                             fontSize: 10.8.sp,
-                            colorText: AppColors.fontColor2,
+                            colorText: colors.textMuted,
                           ),
                         ),
                       ],
@@ -100,7 +105,7 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                       text:
                           "${S.of(context).quantity}: ${data.quantity.toString()}",
                       fontSize: 11.sp,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                     ),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -120,8 +125,8 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                                 price: data.price.toString(),
                                 fontSize1: 9.4.sp,
                                 fontSize2: 7.sp,
-                                colorText1: AppColors.fontColor2,
-                                colorText2: AppColors.fontColor2,
+                                colorText1: colors.textMuted,
+                                colorText2: colors.textMuted,
                               ),
                               Positioned.fill(
                                 child: CustomPaint(
@@ -141,7 +146,7 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                                 AutoSizeTextWidget(
                                   text: "${S.of(context).discountOnBill}: ",
                                   fontSize: 10.2.sp,
-                                  colorText: AppColors.fontColor2,
+                                  colorText: colors.textMuted,
                                 ),
                                 PriceAndCurrencyWidget(
                                   price: data.discount.toString(),
@@ -161,7 +166,7 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                                       text: "${S.of(context).couponDiscount}: ",
                                       fontSize: 10.2.sp,
                                       maxLines: 2,
-                                      colorText: AppColors.fontColor2,
+                                      colorText: colors.textMuted,
                                     ),
                                   ),
                                   Flexible(
@@ -189,7 +194,7 @@ class OrderConfirmationProductCardWidget extends StatelessWidget {
                 controller: printableController!,
                 hintText: S.of(context).enterProductPrintDescription,
                 hintFontSize: 10.sp,
-                fillColor: AppColors.scaffoldColor,
+                fillColor: colors.nestedSurface,
                 maxLine: 2,
                 fieldValidator: (value) {
                   if (value == null || value.toString().isEmpty) {

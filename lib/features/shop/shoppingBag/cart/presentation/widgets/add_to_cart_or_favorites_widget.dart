@@ -5,7 +5,7 @@ import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -39,6 +39,7 @@ class AddToCartOrFavoritesWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
     final details = ref.watch(detailsProvider(productId));
     final cartState = ref.watch(cartProvider);
     final wishlistState = ref.watch(wishlistProvider.notifier);
@@ -46,7 +47,7 @@ class AddToCartOrFavoritesWidget extends ConsumerWidget {
     return SafeArea(
       top: false,
       child: Container(
-        color: Colors.white,
+        color: colors.surface,
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
         child: Row(
           children: [
@@ -93,7 +94,7 @@ class AddToCartOrFavoritesWidget extends ConsumerWidget {
                 },
                 bottonWidget: DefaultButtonWidget(
                   text: S.of(context).addToCart,
-                  background: AppColors.secondaryColor,
+                  background: colors.primaryButtonBg,
                   height: 38.h,
                   textSize: 12.4.sp,
                   isLoading: cartState.stateData == States.loading,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/features/leagues_mangement/team_and_player/presntation/widget/player_tiles_widget.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../data/model/team_model.dart';
@@ -27,7 +28,9 @@ class PlayersOfCategoryWidget extends ConsumerWidget {
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(12.r)),
+          color: context.appColors.surface,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/radio_widget.dart';
 
@@ -20,14 +20,22 @@ class RadioForTheRightSizeWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final isSelected = value == sizeMethodGroupValue;
     return InkWell(
       onTap: onTap,
       child: Container(
         height: 40.h,
         margin: EdgeInsets.only(bottom: 8.h),
         decoration: BoxDecoration(
-          color: AppColors.scaffoldColor,
+          color: colors.nestedSurface,
           borderRadius: BorderRadius.circular(8.r),
+          border: isDark
+              ? Border.all(
+                  color: isSelected ? colors.primary : colors.borderSubtle,
+                )
+              : null,
         ),
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         child: Row(
@@ -37,10 +45,10 @@ class RadioForTheRightSizeWidget extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: title,
                 fontSize: 11.6.sp,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
               ),
             ),
-            RadioWidget(selected: value == sizeMethodGroupValue),
+            RadioWidget(selected: isSelected),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
@@ -73,7 +74,7 @@ class _MatchesWidgetState extends ConsumerState<MatchesWidget> with WidgetsBindi
             const SizedBox(height: 6),
             Expanded(
               child: RefreshIndicator(
-                backgroundColor: Colors.white,
+                backgroundColor: context.appColors.surface,
                 color: AppColors.primaryColor,
                 onRefresh: () async {
                   await ref

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchesScopeTabsWidget extends StatelessWidget {
@@ -75,6 +75,8 @@ class _DayTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return InkWell(
       borderRadius: BorderRadius.circular(16.r),
       onTap: onTap,
@@ -85,8 +87,11 @@ class _DayTab extends StatelessWidget {
         height: selected ? 60.h : 54.h,
         padding: EdgeInsets.symmetric(vertical: 4.h),
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondaryColor : Colors.white,
+          color: selected ? colors.activeTabBg : colors.inactiveTabBg,
           borderRadius: BorderRadius.circular(16.r),
+          border: isDark && !selected
+              ? Border.all(color: colors.borderSubtle, width: 0.6)
+              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -96,12 +101,12 @@ class _DayTab extends StatelessWidget {
               text: month,
               fontSize: 10.sp,
               fontWeight: FontWeight.w400,
-              colorText: selected ? Colors.white : Colors.black,
+              colorText: selected ? colors.activeTabFg : colors.textTitle,
             ),
             Flexible(
               child: AutoSizeTextWidget(
                 text: dayNum,
-                colorText: selected ? Colors.white : Colors.black,
+                colorText: selected ? colors.activeTabFg : colors.textTitle,
                 fontSize: 14.sp,
               ),
             ),
@@ -109,7 +114,7 @@ class _DayTab extends StatelessWidget {
               text: label,
               fontSize: 10.sp,
               fontWeight: FontWeight.w400,
-              colorText: selected ? Colors.white : Colors.black,
+              colorText: selected ? colors.activeTabFg : colors.textTitle,
             ),
           ],
         ),

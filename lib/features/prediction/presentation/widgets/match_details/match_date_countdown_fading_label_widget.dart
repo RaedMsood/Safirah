@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchDateCountdownFadingLabelWidget extends StatelessWidget {
@@ -29,7 +29,7 @@ class MatchDateCountdownFadingLabelWidget extends StatelessWidget {
             text: text,
             fontSize: 10.sp,
             fontWeight: FontWeight.w500,
-            colorText: AppColors.fontColor2,
+            colorText: context.appColors.textMuted,
           ),
         ),
       ),

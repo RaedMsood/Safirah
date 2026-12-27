@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_fixture_standings_model.dart';
 import 'match_standings_pinned_team_logo_widget.dart';
@@ -21,14 +22,17 @@ class MatchStandingsPinnedRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final bool isHighlight = item.isMatchTeam;
     final logoUrl = item.team?.imagePath ?? '';
-    final teamName = item.team?.name ?? '';
     final teamId = item.team?.id ?? 0;
-    
+
     final Color textColor = isHighlight
-        ? (Color.lerp(highlightColor, Colors.black, 0.3) ?? highlightColor)
-        : AppColors.fontColor;
+        ? (isDark
+            ? (Color.lerp(highlightColor, Colors.white, 0.35) ?? highlightColor)
+            : (Color.lerp(highlightColor, Colors.black, 0.3) ?? highlightColor))
+        : (isDark ? colors.textPrimary : AppColors.fontColor);
 
     return GestureDetector(
       onTap: () {
@@ -43,7 +47,9 @@ class MatchStandingsPinnedRowWidget extends StatelessWidget {
       child: Container(
         height: 36.h,
         decoration: BoxDecoration(
-          color: isHighlight ? highlightColor.withValues(alpha: 0.08) : Colors.white,
+          color: isHighlight
+              ? highlightColor.withValues(alpha: isDark ? 0.18 : 0.08)
+              : colors.surface,
         ),
         child: Row(
           children: [

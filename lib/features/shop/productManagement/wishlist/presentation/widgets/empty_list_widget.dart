@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../../core/constants/app_icons.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -42,7 +42,7 @@ class EmptyListWidget extends ConsumerWidget {
               .of(context)
               .aNewWayToManageYourFavoriteProductsYouCanClassifyInYourOwnWay,
           fontSize: 10.8.sp,
-          colorText: AppColors.fontColor,
+          colorText: context.appColors.textSecondary,
           textAlign: TextAlign.center,
           maxLines: 2,
         ),

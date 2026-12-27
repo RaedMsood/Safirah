@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../generated/l10n.dart';
 
@@ -11,17 +12,20 @@ class AppIntroCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black26.withValues(alpha: 0.01),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: context.isDarkMode
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black26.withValues(alpha: 0.01),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Row(
         children: [
@@ -29,7 +33,9 @@ class AppIntroCardWidget extends StatelessWidget {
             width: 100.w,
             height: 94.w,
             decoration: BoxDecoration(
-              color: AppColors.secondaryColor,
+              color: context.isDarkMode
+                  ? colors.nestedSurface
+                  : AppColors.secondaryColor,
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Column(
@@ -50,10 +56,10 @@ class AppIntroCardWidget extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding:  EdgeInsets.all(10.sp),
+              padding: EdgeInsets.all(10.sp),
               child: AutoSizeTextWidget(
                 text: S.of(context).appDescription,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 fontSize: 11.6.sp,
                 fontWeight: FontWeight.w400,
                 maxLines: 10,

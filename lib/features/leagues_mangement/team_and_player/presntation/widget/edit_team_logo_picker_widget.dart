@@ -201,6 +201,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 
@@ -244,11 +245,14 @@ class EditTeamLogoPickerWidget extends StatelessWidget {
   Future<void> _showLogoSourceSheet(BuildContext context) async {
     await showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) {
+        final colors = ctx.appColors;
+        final iconColor =
+            ctx.isDarkMode ? colors.iconAccent : colors.iconPrimary;
         return SafeArea(
           child: Padding(
             padding: EdgeInsets.all(16.w),
@@ -256,16 +260,22 @@ class EditTeamLogoPickerWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.photo_library),
-                  title: const Text('اختيار من المعرض'),
+                  leading: Icon(Icons.photo_library, color: iconColor),
+                  title: Text(
+                    'اختيار من المعرض',
+                    style: TextStyle(color: colors.textPrimary),
+                  ),
                   onTap: () async {
                     Navigator.of(ctx).pop();
                     await _pickLogo(context, ImageSource.gallery);
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.camera_alt),
-                  title: const Text('التقاط من الكاميرا'),
+                  leading: Icon(Icons.camera_alt, color: iconColor),
+                  title: Text(
+                    'التقاط من الكاميرا',
+                    style: TextStyle(color: colors.textPrimary),
+                  ),
                   onTap: () async {
                     Navigator.of(ctx).pop();
                     await _pickLogo(context, ImageSource.camera);
@@ -281,6 +291,8 @@ class EditTeamLogoPickerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final path = (logoLocalPath ?? '').trim();
 
     return Column(
@@ -289,7 +301,7 @@ class EditTeamLogoPickerWidget extends StatelessWidget {
         AutoSizeTextWidget(
           text: 'شعار الدوري',
           fontSize: 12.sp,
-          colorText: Colors.black,
+          colorText: colors.textTitle,
         ),
         SizedBox(height: 6.h),
         GestureDetector(
@@ -298,11 +310,15 @@ class EditTeamLogoPickerWidget extends StatelessWidget {
             height: 90.h,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12.r),
+              border: isDark ? Border.all(color: colors.borderSubtle) : null,
             ),
             child: path.isEmpty
-                ? const Icon(Icons.upload, color: Colors.grey)
+                ? Icon(
+                    Icons.upload,
+                    color: isDark ? colors.iconAccent : Colors.grey,
+                  )
                 : ClipRRect(
                     borderRadius: BorderRadius.circular(12.r),
                     child: OnlineImagesWidget(
@@ -310,7 +326,7 @@ class EditTeamLogoPickerWidget extends StatelessWidget {
                       size: Size(double.infinity, 90.h),
                       fit: BoxFit.cover,
                       borderRadius: 12.r,
-                      backgroundColor: Colors.white,
+                      backgroundColor: colors.surface,
                     ),
                   ),
           ),

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../features/shop/productManagement/detailsProducts/data/model/color_data.dart';
 import '../../../features/shop/productManagement/detailsProducts/data/model/discount_model.dart';
 import '../../helpers/navigateTo.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 import '../auto_size_text_widget.dart';
 import '../rating_bar_widget.dart';
 import '../../../features/shop/productManagement/detailsProducts/presentation/page/details_page.dart';
@@ -37,6 +37,9 @@ class ProductCard extends StatelessWidget {
       discountData != null && discountData!.discountType == 'percent';
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return GestureDetector(
       onTap: () {
         navigateTo(
@@ -58,13 +61,15 @@ class ProductCard extends StatelessWidget {
                   top: _hasPercentDiscount? 10.h
                       : 0),
               decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 1.r,
-                  ),
-                ],
+                color: colors.surface,
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 1.r,
+                        ),
+                      ],
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Column(
@@ -87,7 +92,7 @@ class ProductCard extends StatelessWidget {
                           maxLines: 2,
                           fontSize: 11.6.sp,
                           minFontSize: 11,
-                          colorText: AppColors.mainColorFont,
+                          colorText: colors.textPrimary,
                         ),
                         3.6.h.verticalSpace,
                         RatingBarWidget(

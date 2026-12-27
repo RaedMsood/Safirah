@@ -7,7 +7,7 @@ import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
 
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/loading_widget.dart';
 import '../riverpod/home_riverpod.dart';
@@ -50,6 +50,7 @@ class _LatestNewsPageState extends ConsumerState<LatestNewsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     var state = ref.watch(getAllLatestNewsProvider);
 
     return Scaffold(
@@ -63,8 +64,8 @@ class _LatestNewsPageState extends ConsumerState<LatestNewsPage> {
           },
           widgetOfLoading: const LogoShimmerWidget(),
           widgetOfData: RefreshIndicator(
-            backgroundColor: Colors.white,
-            color: AppColors.primaryColor,
+            backgroundColor: colors.surface,
+            color: colors.primary,
             onRefresh: () async {
               ref.invalidate(getAllLatestNewsProvider);
             },

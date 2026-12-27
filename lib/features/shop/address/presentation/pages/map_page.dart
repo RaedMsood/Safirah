@@ -10,6 +10,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/request_location_permission.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/bottomNavbar/button_bottom_navigation_bar_design_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
@@ -56,12 +57,14 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     var controller = ref.watch(mapProvider);
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: SecondaryAppBarWidget(
         isLogo: true,
-        backgroundColor: AppColors.scaffoldColor,
+        backgroundColor: colors.background,
         fromHeight: 60.h,
       ),
       body: Stack(
@@ -93,7 +96,7 @@ class _MapPageState extends ConsumerState<MapPage> {
             child: Align(
               alignment: Alignment.center,
               child: Container(
-                color: Colors.white,
+                color: colors.surface,
                 padding: EdgeInsets.all(8.sp),
                 margin: EdgeInsets.only(bottom: 120.h, left: 40.w, right: 40.w),
                 child: AutoSizeTextWidget(
@@ -124,14 +127,22 @@ class _MapPageState extends ConsumerState<MapPage> {
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 margin: EdgeInsets.all(12.sp),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(8.r),
+                  border: context.isDarkMode
+                      ? Border.all(color: colors.borderSubtle)
+                      : null,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8.w,
                   children: [
-                    SvgPicture.asset(AppIcons.address),
+                    SvgPicture.asset(
+                      AppIcons.address,
+                      colorFilter: context.isDarkMode
+                          ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                          : null,
+                    ),
                     AutoSizeTextWidget(
                       text:
                       "$_city ${_district.isNotEmpty ? '-' : ''} $_district",
@@ -153,7 +164,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                   .confirmAddress,
               height: 43.h,
               textSize: 13.5.sp,
-              background: AppColors.secondaryColor.withValues(alpha: .6),
+              background: colors.primaryButtonBg.withValues(alpha: .6),
             )
                 : DefaultButtonWidget(
               text: S

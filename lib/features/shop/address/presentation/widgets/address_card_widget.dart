@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/navigateTo.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../data/model/address_model.dart';
@@ -19,18 +19,23 @@ class AddressCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
       padding: EdgeInsets.all(10.sp),
       margin: EdgeInsets.only(bottom: 10.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black26.withValues(alpha: 0.02),
-            blurRadius: 1.r,
-          ),
-        ],
+        border: isDark ? Border.all(color: colors.borderSubtle) : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black26.withValues(alpha: 0.02),
+                  blurRadius: 1.r,
+                ),
+              ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -43,7 +48,7 @@ class AddressCardWidget extends ConsumerWidget {
               fontSize: 12.sp,
               maxLines: 2,
               fontWeight: FontWeight.w500,
-              colorText: AppColors.fontColor,
+              colorText: colors.textSecondary,
             ),
           ),
           Row(
@@ -66,6 +71,9 @@ class AddressCardWidget extends ConsumerWidget {
                 },
                 child: SvgPicture.asset(
                   AppIcons.edit,
+                  colorFilter: isDark
+                      ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                      : null,
                 ),
               ),
               InkWell(

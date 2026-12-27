@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../../../../core/theme/app_colors.dart';
 
 class LineThroughPainter extends CustomPainter {
+  final Color? color;
+
+  LineThroughPainter({this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
-      ..color = AppColors.fontColor2
+      ..color = color ?? AppColors.fontColor2
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 
@@ -18,7 +22,7 @@ class LineThroughPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
+  bool shouldRepaint(covariant LineThroughPainter oldDelegate) {
+    return oldDelegate.color != color;
   }
 }

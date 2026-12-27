@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../data/model/section_data.dart';
 
 
@@ -35,6 +36,7 @@ class _TabBarSubSectionWidgetState extends State<TabBarSubSectionWidget> with Ti
   }
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return SizedBox(
       width: double.infinity,
       height: 360,
@@ -42,12 +44,12 @@ class _TabBarSubSectionWidgetState extends State<TabBarSubSectionWidget> with Ti
         children: [
           Container(
             height: 40.h,
-            color: Colors.white,
+            color: colors.surface,
             padding: EdgeInsets.symmetric(
                 vertical: 2.sp, horizontal: 8.w),
             child: TabBar(
               controller: subTabController,
-              unselectedLabelColor: Colors.black,
+              unselectedLabelColor: colors.textPrimary,
               labelColor: AppColors.primaryColor ,
               indicator:  UnderlineTabIndicator(
                 borderSide: BorderSide(

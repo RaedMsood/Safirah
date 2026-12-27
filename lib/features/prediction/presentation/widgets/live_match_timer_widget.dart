@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import '../riverpod/prediction_riverpod.dart';
 
@@ -110,27 +111,40 @@ class _LiveMatchTimerWidgetState extends ConsumerState<LiveMatchTimerWidget>
     Color textColor;
     Color dotColor;
 
+    final bool isDark = context.isDarkMode;
     final bool isHalfTime = statusId == 3 || (!isTicking && _minute >= 44 && _minute <= 46);
     final bool isExtraBreak = statusId == 9 || statusId == 21 || (!isTicking && _minute >= 90 && _minute <= 106);
 
     if (isHalfTime) {
       labelText = "استراحة (HT)";
-      badgeBgColor = Colors.orange.shade50;
-      badgeBorderColor = Colors.orange.shade300;
-      textColor = Colors.orange.shade800;
-      dotColor = Colors.orange.shade700;
+      badgeBgColor = isDark
+          ? Colors.orange.withValues(alpha: 0.16)
+          : Colors.orange.shade50;
+      badgeBorderColor = isDark
+          ? Colors.orange.withValues(alpha: 0.4)
+          : Colors.orange.shade300;
+      textColor = isDark ? Colors.orange.shade300 : Colors.orange.shade800;
+      dotColor = isDark ? Colors.orange.shade400 : Colors.orange.shade700;
     } else if (isExtraBreak) {
       labelText = "استراحة الإضافي";
-      badgeBgColor = Colors.amber.shade50;
-      badgeBorderColor = Colors.amber.shade300;
-      textColor = Colors.amber.shade900;
-      dotColor = Colors.amber.shade700;
+      badgeBgColor = isDark
+          ? Colors.amber.withValues(alpha: 0.16)
+          : Colors.amber.shade50;
+      badgeBorderColor = isDark
+          ? Colors.amber.withValues(alpha: 0.4)
+          : Colors.amber.shade300;
+      textColor = isDark ? Colors.amber.shade300 : Colors.amber.shade900;
+      dotColor = isDark ? Colors.amber.shade400 : Colors.amber.shade700;
     } else if (statusId == 23) {
       labelText = "ركلات ترجيحية";
-      badgeBgColor = Colors.purple.shade50;
-      badgeBorderColor = Colors.purple.shade300;
-      textColor = Colors.purple.shade800;
-      dotColor = Colors.purple.shade700;
+      badgeBgColor = isDark
+          ? Colors.purple.withValues(alpha: 0.18)
+          : Colors.purple.shade50;
+      badgeBorderColor = isDark
+          ? Colors.purple.withValues(alpha: 0.4)
+          : Colors.purple.shade300;
+      textColor = isDark ? Colors.purple.shade200 : Colors.purple.shade800;
+      dotColor = isDark ? Colors.purple.shade300 : Colors.purple.shade700;
     } else {
       final minStr = _minute.toString().padLeft(2, '0');
       final secStr = _second.toString().padLeft(2, '0');
@@ -139,10 +153,18 @@ class _LiveMatchTimerWidgetState extends ConsumerState<LiveMatchTimerWidget>
           ? " (+${widget.timeAdded}')"
           : "";
       labelText = "$timeStr$extraTime";
-      badgeBgColor = AppColors.successSwatch.shade50.withValues(alpha: 0.8);
-      badgeBorderColor = AppColors.successSwatch.shade600.withValues(alpha: 0.3);
-      textColor = AppColors.successSwatch.shade700;
-      dotColor = AppColors.successSwatch.shade600;
+      badgeBgColor = isDark
+          ? AppColors.successSwatch.shade600.withValues(alpha: 0.16)
+          : AppColors.successSwatch.shade50.withValues(alpha: 0.8);
+      badgeBorderColor = isDark
+          ? AppColors.successSwatch.shade500.withValues(alpha: 0.4)
+          : AppColors.successSwatch.shade600.withValues(alpha: 0.3);
+      textColor = isDark
+          ? AppColors.successSwatch.shade400
+          : AppColors.successSwatch.shade700;
+      dotColor = isDark
+          ? AppColors.successSwatch.shade400
+          : AppColors.successSwatch.shade600;
     }
 
     return Container(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_events_model.dart';
 import '../../provider/match_events_ui_provider.dart';
@@ -24,20 +25,25 @@ class MatchEventsListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
+
     if (events.isEmpty) {
       return Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+          border: Border.all(color: borderColor, width: 1),
         ),
         child: Center(
           child: AutoSizeTextWidget(
             text: 'لا توجد أحداث حالياً',
             fontSize: 12.sp,
             fontWeight: FontWeight.w600,
-            colorText: AppColors.fontColor2,
+            colorText: colors.textMuted,
           ),
         ),
       );
@@ -48,9 +54,9 @@ class MatchEventsListWidget extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,11 +68,14 @@ class MatchEventsListWidget extends StatelessWidget {
               text: 'الأحداث',
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
-              colorText: AppColors.fontColor,
+              colorText: isDark ? colors.textPrimary : AppColors.fontColor,
               textAlign: TextAlign.center,
             ),
           ),
-          const Divider(height: 1, color: Color(0xfff5f3f9)),
+          Divider(
+            height: 1,
+            color: isDark ? colors.borderSubtle : const Color(0xfff5f3f9),
+          ),
 
           // Event rows using the split layout orchestrator
           Padding(

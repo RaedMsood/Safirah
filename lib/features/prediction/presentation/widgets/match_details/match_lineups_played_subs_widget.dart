@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class PlayedSubMock {
@@ -51,19 +52,24 @@ class MatchLineupsPlayedSubsWidget extends StatelessWidget {
 
     final subs = showHomeTeam ? homeSubs : awaySubs;
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade100, width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colors.borderSubtle, width: 0.8),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,11 +81,11 @@ class MatchLineupsPlayedSubsWidget extends StatelessWidget {
               text: 'البدلاء',
               fontWeight: FontWeight.w800,
               fontSize: 14.sp,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
           ),
           12.h.verticalSpace,
-          Divider(height: 1, color: AppColors.greySwatch.shade100),
+          Divider(height: 1, color: colors.borderSubtle),
           16.h.verticalSpace,
 
           // Substitutes grid-like layout (3 columns max)
@@ -111,7 +117,11 @@ class _SubItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final rateColor = _ratingColor(sub.rating);
+    final badgeBorder =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade300;
 
     return SizedBox(
       width: 102.w, // Perfect width for 3 items to fit on typical screens
@@ -129,7 +139,7 @@ class _SubItemWidget extends StatelessWidget {
                     text: "${sub.minute}'",
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w600,
-                    colorText: AppColors.fontColor,
+                    colorText: isDark ? colors.textPrimary : AppColors.fontColor,
                   ),
                   4.h.verticalSpace,
                   Icon(
@@ -144,7 +154,7 @@ class _SubItemWidget extends StatelessWidget {
               Container(
                 width: 0.8,
                 height: 32.h,
-                color: AppColors.greySwatch.shade300,
+                color: badgeBorder,
                 margin: EdgeInsets.symmetric(horizontal: 6.w),
               ),
 
@@ -159,13 +169,18 @@ class _SubItemWidget extends StatelessWidget {
                     height: 38.r,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.greySwatch.shade100,
-                      border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+                      color: colors.surfaceElevated,
+                      border: Border.all(
+                        color: isDark
+                            ? colors.borderSubtle
+                            : AppColors.greySwatch.shade200,
+                        width: 1,
+                      ),
                     ),
                     child: ClipOval(
                       child: sub.photoUrl != null
                           ? Image.network(sub.photoUrl!, fit: BoxFit.cover)
-                          : Icon(Icons.person, size: 24.r, color: AppColors.fontColor3),
+                          : Icon(Icons.person, size: 24.r, color: colors.textMuted),
                     ),
                   ),
 
@@ -177,16 +192,16 @@ class _SubItemWidget extends StatelessWidget {
                       width: 13.r,
                       height: 13.r,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: colors.surface,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.greySwatch.shade300, width: 0.5),
+                        border: Border.all(color: badgeBorder, width: 0.5),
                       ),
                       alignment: Alignment.center,
                       child: AutoSizeTextWidget(
                         text: '${sub.number}',
                         fontSize: 6.sp,
                         fontWeight: FontWeight.w900,
-                        colorText: AppColors.mainColorFont,
+                        colorText: colors.textPrimary,
                       ),
                     ),
                   ),
@@ -200,12 +215,16 @@ class _SubItemWidget extends StatelessWidget {
                         width: 13.r,
                         height: 13.r,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: colors.surface,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.greySwatch.shade300, width: 0.5),
+                          border: Border.all(color: badgeBorder, width: 0.5),
                         ),
                         alignment: Alignment.center,
-                        child: Icon(Icons.sports_soccer, size: 9.sp, color: Colors.black),
+                        child: Icon(
+                          Icons.sports_soccer,
+                          size: 9.sp,
+                          color: colors.textTitle,
+                        ),
                       ),
                     ),
 
@@ -264,7 +283,7 @@ class _SubItemWidget extends StatelessWidget {
                 child: AutoSizeTextWidget(
                   text: sub.replacedName,
                   fontSize: 11.sp,
-                  colorText: AppColors.fontColor2,
+                  colorText: colors.textMuted,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                 //  overflow: TextOverflow.ellipsis,

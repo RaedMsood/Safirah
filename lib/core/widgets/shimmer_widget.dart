@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class ShimmerScope extends InheritedWidget {
   const ShimmerScope({super.key, required super.child});
@@ -32,9 +33,10 @@ class ShimmerWidget extends StatelessWidget {
     if (ShimmerScope.of(context)) {
       return child;
     }
+    final colors = context.appColors;
     return Shimmer.fromColors(
-      baseColor: baseColor ?? AppColors.greySwatch.shade100,
-      highlightColor: highlightColor ?? Colors.grey.shade100,
+      baseColor: baseColor ?? colors.shimmerBase,
+      highlightColor: highlightColor ?? colors.shimmerHighlight,
       direction: ShimmerDirection.rtl,
       child: ShimmerScope(child: child),
     );
@@ -57,11 +59,20 @@ class ShimmerPlaceholderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final resolvedBase = baseColor == null
+        ? colors.shimmerBase
+        : (context.isDarkMode &&
+                (baseColor == Colors.white ||
+                    baseColor == AppColors.whiteColor ||
+                    baseColor == AppColors.greySwatch.shade100)
+            ? colors.shimmerBase
+            : baseColor!);
     final container = Container(
       width: width ?? double.infinity,
       height: height ?? 100.h,
       decoration: BoxDecoration(
-        color: baseColor ?? AppColors.greySwatch.shade100,
+        color: resolvedBase,
         borderRadius: BorderRadius.circular(borderRadius ?? 8.r),
       ),
     );
@@ -71,8 +82,8 @@ class ShimmerPlaceholderWidget extends StatelessWidget {
     }
 
     return Shimmer.fromColors(
-      baseColor: baseColor ?? AppColors.greySwatch.shade100,
-      highlightColor: Colors.grey.shade100,
+      baseColor: resolvedBase,
+      highlightColor: colors.shimmerHighlight,
       direction: ShimmerDirection.rtl,
       child: container,
     );

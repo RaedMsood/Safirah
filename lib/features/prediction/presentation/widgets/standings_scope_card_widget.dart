@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../generated/l10n.dart';
@@ -23,6 +24,8 @@ class StandingsScopeCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context,ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return InkWell(
       onTap: (){
         scrollShowModalBottomSheetWidget(
@@ -34,7 +37,7 @@ class StandingsScopeCardWidget extends ConsumerWidget {
         );
       },
       child: Card(
-        color: Colors.white,
+        color: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -46,12 +49,12 @@ class StandingsScopeCardWidget extends ConsumerWidget {
               AutoSizeTextWidget(
                 text:periods,
                 fontSize: 13.sp,
-                colorText: AppColors.fontColor,
+                colorText: isDark ? colors.textPrimary : AppColors.fontColor,
               ),
               SvgPicture.asset(
                 AppIcons.arrowBottom,
                 colorFilter: ColorFilter.mode(
-                  AppColors.secondaryColor,
+                  colors.iconPrimary,
                   BlendMode.srcIn,
                 ),
                 height: 18.h,

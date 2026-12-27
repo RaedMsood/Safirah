@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 
 class MatchHeaderShimmerWidget extends StatelessWidget {
@@ -11,7 +12,7 @@ class MatchHeaderShimmerWidget extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      color: context.isDarkMode ? context.appColors.background : Colors.white,
       padding: EdgeInsets.fromLTRB(16.w, statusBarHeight + 4.h, 16.w, 8.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,

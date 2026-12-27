@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
+
 class RichTextWidget extends StatelessWidget {
   final String firstText;
   final String secondText;
@@ -21,8 +24,23 @@ class RichTextWidget extends StatelessWidget {
     this.fontWeight,
     this.textAlign,
     this.fontSizeSecondText,
-    this.fontWeightSecondText
+    this.fontWeightSecondText,
   });
+
+  Color _resolveColor(BuildContext context, Color color) {
+    if (!context.isDarkMode) return color;
+    final colors = context.appColors;
+    if (color == Colors.black ||
+        color == AppColors.secondaryColor ||
+        color == AppColors.mainColorFont) {
+      return colors.textTitle;
+    }
+    if (color == AppColors.fontColor) return colors.textSecondary;
+    if (color == AppColors.fontColor2 || color == AppColors.fontColor3) {
+      return colors.textMuted;
+    }
+    return color;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +50,7 @@ class RichTextWidget extends StatelessWidget {
           TextSpan(
             text: firstText,
             style: TextStyle(
-              color: firstColor,
+              color: _resolveColor(context, firstColor),
               fontSize: fontSize ?? 12.sp,
               fontWeight: fontWeight ?? FontWeight.w500,
               fontFamily: 'IBMPlexSansArabic',
@@ -41,7 +59,7 @@ class RichTextWidget extends StatelessWidget {
           TextSpan(
             text: secondText,
             style: TextStyle(
-              color: secondColor,
+              color: _resolveColor(context, secondColor),
               fontSize: fontSizeSecondText ?? 12.sp,
               fontWeight: fontWeightSecondText ?? FontWeight.w500,
               fontFamily: 'IBMPlexSansArabic',

@@ -6,6 +6,7 @@ import 'package:safirah/core/widgets/logo_shimmer_widget.dart';
 
 import '../../../../../core/extension/string.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../riverpod/home_riverpod.dart';
 import '../widgets/news_details_media_slider_widget.dart';
@@ -17,6 +18,7 @@ class NewsDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
     final state = ref.watch(newsDetailsProvider(id));
 
     return Scaffold(
@@ -44,8 +46,8 @@ class NewsDetailsPage extends ConsumerWidget {
                       top: 30.h,
                       right: 12.w,
                       child: Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
+                        decoration: BoxDecoration(
+                          color: colors.surface,
                           shape: BoxShape.circle,
                         ),
                         child: const IconButtonWidget(),
@@ -61,7 +63,7 @@ class NewsDetailsPage extends ConsumerWidget {
                   EdgeInsets.symmetric(horizontal: 14.w, vertical: 18.h)
                       .copyWith(bottom: 24.h),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(22.r),
                   ),
                   child: Column(
@@ -70,7 +72,9 @@ class NewsDetailsPage extends ConsumerWidget {
                       AutoSizeTextWidget(
                         text: formatDate(state.data.publishedAt),
                         fontSize: 10.sp,
-                        colorText: Colors.black87,
+                        colorText: context.isDarkMode
+                            ? colors.textSecondary
+                            : Colors.black87,
                       ),
                       SizedBox(height: 10.h),
                       AutoSizeTextWidget(
@@ -86,7 +90,9 @@ class NewsDetailsPage extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 12.sp,
                           height: 1.7,
-                          color: Colors.black87,
+                          color: context.isDarkMode
+                              ? colors.textSecondary
+                              : Colors.black87,
                         ),
                       ),
                   
@@ -99,7 +105,9 @@ class NewsDetailsPage extends ConsumerWidget {
                             textDirection: TextDirection.ltr,
                             style: TextStyle(
                               fontSize: 11.sp,
-                              color: Colors.blue,
+                              color: context.isDarkMode
+                                  ? colors.primary
+                                  : Colors.blue,
                             ),
                           ),
                         ),

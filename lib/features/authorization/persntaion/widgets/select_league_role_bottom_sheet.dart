@@ -6,6 +6,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:safirah/core/state/check_state_in_post_api_data_widget.dart';
 import 'package:safirah/core/state/state.dart';
 
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../core/constants/app_icons.dart';
@@ -69,11 +70,12 @@ class _SelectLeagueRoleBottomSheetState
   @override
   Widget build(BuildContext context) {
     final assignUserState = ref.watch(assignRoleForUserProvider);
+    final colors = context.appColors;
 
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.grey.shade200,
+        color: context.adaptiveColor(Colors.grey.shade200, colors.surface),
         borderRadius: BorderRadius.only(
           topRight: Radius.circular(16.r),
           topLeft: Radius.circular(16.r),
@@ -88,7 +90,10 @@ class _SelectLeagueRoleBottomSheetState
               AutoSizeTextWidget(
                 text: 'اختر الدور',
                 fontSize: 12.sp,
-                colorText: Colors.grey[700],
+                colorText: context.adaptiveColor(
+                  Colors.grey[700]!,
+                  colors.textSecondary,
+                ),
               ),
               const Spacer(),
               IconButtonWidget(
@@ -107,13 +112,31 @@ class _SelectLeagueRoleBottomSheetState
                 margin: EdgeInsets.only(bottom: 10.h),
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
                 decoration: BoxDecoration(
-                  color: selected ? const Color(0xFFEFF3FF) : Colors.white,
+                  color: selected
+                      ? context.adaptiveColor(
+                          const Color(0xFFEFF3FF),
+                          colors.primary.withValues(alpha: 0.16),
+                        )
+                      : context.adaptiveColor(
+                          Colors.white,
+                          colors.nestedSurface,
+                        ),
                   borderRadius: BorderRadius.circular(12.r),
+                  border: context.isDarkMode
+                      ? Border.all(
+                          color: selected
+                              ? colors.primary
+                              : colors.borderSubtle,
+                        )
+                      : null,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    AutoSizeTextWidget(text: opt.labelAr),
+                    AutoSizeTextWidget(
+                      text: opt.labelAr,
+                      colorText: colors.textTitle,
+                    ),
                     RadioDotWidget(selected: selected),
                   ],
                 ),
@@ -136,7 +159,10 @@ class _SelectLeagueRoleBottomSheetState
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E1846),
+                  backgroundColor: context.adaptiveColor(
+                    const Color(0xFF1E1846),
+                    colors.primaryButtonBg,
+                  ),
                   padding: EdgeInsets.symmetric(vertical: 12.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14.r),

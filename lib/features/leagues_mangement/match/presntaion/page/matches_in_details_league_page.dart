@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
+import '../../../leagues/persntaion/riverpod/riverpod.dart';
 import '../widget/knockout_rounds_list_widget.dart';
 import '../widget/rounds_list_widget.dart';
 
@@ -37,7 +39,8 @@ class _MatchesScheduleWidgetState extends ConsumerState<MatchesInDetailsLeaguePa
   }
 
   Widget _stageToggle({required bool showKnockouts}) {
-    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     Widget buildItem({
       required String title,
@@ -52,18 +55,18 @@ class _MatchesScheduleWidgetState extends ConsumerState<MatchesInDetailsLeaguePa
           width: 90.w,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ?  AppColors.primaryColor : Colors.white,
+            color: selected ? AppColors.primaryColor : colors.inactiveTabBg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: selected
                   ? AppColors.primaryColor
-                  : const Color(0xffE6E6E6),
+                  : (isDark ? colors.borderSubtle : const Color(0xffE6E6E6)),
             ),
           ),
           child: AutoSizeTextWidget(
-           text:  title,
+            text: title,
             fontSize: 12.sp,
-            colorText: selected ? Colors.white : theme.textTheme.bodyMedium?.color,
+            colorText: selected ? Colors.white : colors.inactiveTabFg,
           ),
         ),
       );
@@ -91,8 +94,11 @@ class _MatchesScheduleWidgetState extends ConsumerState<MatchesInDetailsLeaguePa
 
   @override
   Widget build(BuildContext context) {
+    final leagueAsync = ref.watch(leagueStreamProvider(widget.leagueSyncId));
+    final isPointsLeague = leagueAsync.asData?.value?.isPointsLeague ?? false;
+    final showKnockouts = !isPointsLeague && _showKnockouts;
 
-    final body = _showKnockouts
+    final body = showKnockouts
         ? KnockoutRoundsListWidget(
       leagueSyncId: widget.leagueSyncId,
       matchFilter: widget.matchFilter,
@@ -110,7 +116,7 @@ class _MatchesScheduleWidgetState extends ConsumerState<MatchesInDetailsLeaguePa
 
     return Column(
       children: [
-        _stageToggle(showKnockouts: _showKnockouts),
+        if (!isPointsLeague) _stageToggle(showKnockouts: showKnockouts),
         Expanded(child: body),
       ],
     );

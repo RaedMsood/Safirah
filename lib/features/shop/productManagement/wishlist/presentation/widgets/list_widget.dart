@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../riverpod/wishlist_riverpod.dart';
 import 'design_create_a_new_list_widget.dart';
 import 'empty_list_widget.dart';
@@ -15,9 +16,10 @@ class ListWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     var state = ref.watch(getAllListProvider);
+    final colors = context.appColors;
     return RefreshIndicator(
       color: AppColors.primaryColor,
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       onRefresh: () async {
         ref.invalidate(getAllListProvider);
       },
@@ -30,7 +32,7 @@ class ListWidget extends ConsumerWidget {
             children: [
               state.data.isEmpty
                   ? Container(
-                      color: Colors.white,
+                      color: colors.surface,
                       margin: EdgeInsets.symmetric(vertical: 4.h),
                       padding:
                           EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),

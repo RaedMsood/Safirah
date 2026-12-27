@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/online_images_widget.dart';
 import '../../data/model/league_for_prediction_model.dart';
@@ -25,9 +26,11 @@ class MatchCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const statusHelper = MatchStatusHelper();
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Card(
-      color: Colors.white,
+      color: colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
       elevation: 0,
       child: Column(
@@ -48,13 +51,16 @@ class MatchCardWidget extends StatelessWidget {
                     text: data.name,
                     fontSize: 10.6.sp,
                     fontWeight: FontWeight.w600,
+                    colorText: colors.textPrimary,
                   ),
                 ],
               ),
             ),
             Divider(
               height: 6.h,
-              color: AppColors.fontColor2.withValues(alpha: .15),
+              color: isDark
+                  ? colors.borderSubtle
+                  : AppColors.fontColor2.withValues(alpha: .15),
             ),
           ],
           Column(
@@ -76,7 +82,9 @@ class MatchCardWidget extends StatelessWidget {
                   if (i != data.matches.length - 1)
                     Divider(
                       height: 4.h,
-                      color: AppColors.fontColor2.withValues(alpha: .14),
+                      color: isDark
+                          ? colors.borderSubtle
+                          : AppColors.fontColor2.withValues(alpha: .14),
                     ),
                 ],
               );

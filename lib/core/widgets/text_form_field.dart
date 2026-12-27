@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../helpers/localized_number_helper.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class TextFormFieldWidget extends StatefulWidget {
   final TextEditingController controller;
@@ -157,6 +158,25 @@ class _TextFormFieldWidgetState extends State<TextFormFieldWidget>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final effectiveFillColor = widget.fillColor == null
+        ? colors.inputFill
+        : (isDark &&
+                (widget.fillColor == Colors.white ||
+                    widget.fillColor == AppColors.whiteColor ||
+                    widget.fillColor == AppColors.scaffoldColor ||
+                    widget.fillColor == AppColors.greySwatch.shade50)
+            ? colors.inputFill
+            : widget.fillColor);
+    final effectiveUnderlineBorderColor =
+        isDark ? colors.primary : AppColors.secondaryColor;
+    final effectiveFocusedBorderSide = widget.borderSide ??
+        (isDark
+            ? BorderSide(color: colors.primary, width: 1)
+            : BorderSide.none);
+    final effectiveEnabledBorderSide = widget.borderSide ?? BorderSide.none;
+
     return TextFormField(
       focusNode: _focus,
       maxLines: widget.maxLine ?? 1,
@@ -183,32 +203,33 @@ class _TextFormFieldWidgetState extends State<TextFormFieldWidget>
       cursorColor: widget.cursorColor ?? AppColors.primaryColor,
       style: TextStyle(
         fontSize: widget.fontSizeText ?? 12.5.sp,
+        color: colors.textTitle,
         fontFamily: "IBMPlexSansArabic",
       ),
       decoration: InputDecoration(
-        fillColor: widget.fillColor ?? Colors.white,
+        fillColor: effectiveFillColor,
         filled: true,
         hintText: widget.hintText,
         labelText: widget.label,
         counterStyle: TextStyle(
-            color: widget.counterColor ?? Colors.white,
+            color: widget.counterColor ?? colors.textMuted,
             fontWeight: FontWeight.w400,
             fontFamily: "IBMPlexSansArabic"),
         hintStyle: TextStyle(
           fontSize: widget.hintFontSize ?? 10.8.sp,
-          color: widget.hintTextColor ?? AppColors.fontColor2,
+          color: widget.hintTextColor ?? colors.inputHint,
           fontWeight: FontWeight.w400,
           fontFamily: "IBMPlexSansArabic",
         ),
         labelStyle: TextStyle(
           fontSize: widget.labelFontSize ?? 10.8.sp,
-          color: widget.labelTextColor ?? AppColors.fontColor2,
+          color: widget.labelTextColor ?? colors.inputHint,
           fontWeight: FontWeight.w400,
           fontFamily: "IBMPlexSansArabic",
         ),
         border: widget.underlineInputBorder
             ? UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.secondaryColor),
+                borderSide: BorderSide(color: effectiveUnderlineBorderColor),
               )
             : InputBorder.none,
         errorBorder: widget.underlineInputBorder
@@ -217,7 +238,7 @@ class _TextFormFieldWidgetState extends State<TextFormFieldWidget>
               )
             : OutlineInputBorder(
                 borderSide: widget.borderSideError ?? BorderSide.none,
-                borderRadius: BorderRadius.circular(8.r),
+                borderRadius: BorderRadius.circular(isDark ? 12.r : 8.r),
               ),
         focusedErrorBorder: widget.underlineInputBorder
             ? UnderlineInputBorder(
@@ -225,23 +246,23 @@ class _TextFormFieldWidgetState extends State<TextFormFieldWidget>
               )
             : OutlineInputBorder(
                 borderSide: widget.borderSideError ?? BorderSide.none,
-                borderRadius: BorderRadius.circular(8.r),
+                borderRadius: BorderRadius.circular(isDark ? 12.r : 8.r),
               ),
         focusedBorder: widget.underlineInputBorder
             ? UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.secondaryColor),
+                borderSide: BorderSide(color: effectiveUnderlineBorderColor),
               )
             : OutlineInputBorder(
-                borderSide: widget.borderSide ?? BorderSide.none,
-                borderRadius: BorderRadius.circular(8.r),
+                borderSide: effectiveFocusedBorderSide,
+                borderRadius: BorderRadius.circular(isDark ? 12.r : 8.r),
               ),
         enabledBorder: widget.underlineInputBorder
             ? UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.secondaryColor),
+                borderSide: BorderSide(color: effectiveUnderlineBorderColor),
               )
             : OutlineInputBorder(
-                borderSide: widget.borderSide ?? BorderSide.none,
-                borderRadius: BorderRadius.circular(8.r),
+                borderSide: effectiveEnabledBorderSide,
+                borderRadius: BorderRadius.circular(isDark ? 12.r : 8.r),
               ),
         prefixIcon: widget.prefix,
         suffixIcon: widget.suffixIcon,

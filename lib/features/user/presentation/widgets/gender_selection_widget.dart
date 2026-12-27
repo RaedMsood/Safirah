@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/radio_widget.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -16,6 +16,7 @@ class GenderPickerWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedGender = ref.watch(genderProvider);
+    final colors = context.appColors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -23,7 +24,7 @@ class GenderPickerWidget extends ConsumerWidget {
         AutoSizeTextWidget(
           text: S.of(context).gender,
           fontSize: 11.5.sp,
-          colorText: Colors.black87,
+          colorText: context.adaptiveColor(Colors.black87, colors.textPrimary),
         ),
         6.h.verticalSpace,
         InkWell(
@@ -42,7 +43,7 @@ class GenderPickerWidget extends ConsumerWidget {
             height: 42.h,
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.inputFill,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
@@ -50,7 +51,7 @@ class GenderPickerWidget extends ConsumerWidget {
                 Icon(
                   selectedGender == 'male' ? Icons.male : Icons.female,
                   size: 20.sp,
-                  color: AppColors.primaryColor,
+                  color: colors.primary,
                 ),
                 8.w.horizontalSpace,
                 AutoSizeTextWidget(
@@ -58,13 +59,19 @@ class GenderPickerWidget extends ConsumerWidget {
                       ? S.of(context).male
                       : S.of(context).female,
                   fontSize: 11.sp,
-                  colorText: Colors.black87,
+                  colorText: context.adaptiveColor(
+                    Colors.black87,
+                    colors.textPrimary,
+                  ),
                 ),
                 const Spacer(),
                 SvgPicture.asset(
                   AppIcons.arrowBottom,
                   height: 18.h,
-                  color: AppColors.primaryColor,
+                  colorFilter: ColorFilter.mode(
+                    colors.primary,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ],
             ),
@@ -82,6 +89,7 @@ class GenderBottomSheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final genders = {
       'male': S.of(context).male,
       'female': S.of(context).female
@@ -101,8 +109,15 @@ class GenderBottomSheetWidget extends StatelessWidget {
               child: Container(
                 height: 46.h,
                 decoration: BoxDecoration(
-                  color: AppColors.scaffoldColor,
+                  color: colors.nestedSurface,
                   borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(
+                    color: isSelected && context.isDarkMode
+                        ? colors.primary
+                        : (context.isDarkMode
+                            ? colors.border.withValues(alpha: 0.45)
+                            : Colors.transparent),
+                  ),
                 ),
                 padding: EdgeInsets.symmetric(horizontal: 12.w),
                 margin: EdgeInsets.symmetric(horizontal: 12.w)
@@ -117,14 +132,17 @@ class GenderBottomSheetWidget extends StatelessWidget {
                             entry.key == 'male' ? Icons.male : Icons.female,
                             size: 22.sp,
                             color: isSelected
-                                ? AppColors.primaryColor
-                                : AppColors.fontColor2,
+                                ? colors.primary
+                                : colors.iconMuted,
                           ),
                           6.w.horizontalSpace,
                           AutoSizeTextWidget(
                             text: entry.value,
                             fontSize: 13.sp,
-                            colorText: const Color(0xFF4F4A59),
+                            colorText: context.adaptiveColor(
+                              const Color(0xFF4F4A59),
+                              colors.textTitle,
+                            ),
                           ),
                         ],
                       ),

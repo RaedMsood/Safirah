@@ -51,6 +51,7 @@ class ScheduleGroupStageMatchesRRNotifier
     state = state.copyWith(state: States.loading);
     final res = await _repo.scheduleGroupStageMatchesRR(
       leagueSyncId,
+      homeAway: homeAway,
     );
     res.fold(
       (e) => state = state.copyWith(state: States.error, exception: e),

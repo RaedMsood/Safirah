@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../group/data/model/model.dart';
@@ -12,14 +13,17 @@ class GroupCardWidget extends StatelessWidget {
   final RoundModel round;
   final String matchFilter;
   final String role;
+  final bool showGroupHeader;
 
-  const GroupCardWidget(
-      {super.key,
-        required this.groupWithMatches,
-        required this.leagueSyncId,
-        required this.round,
-        required this.role,
-        required this.matchFilter});
+  const GroupCardWidget({
+    super.key,
+    required this.groupWithMatches,
+    required this.leagueSyncId,
+    required this.round,
+    required this.role,
+    required this.matchFilter,
+    this.showGroupHeader = true,
+  });
 
   String _groupHeaderDate() {
     if (matchFilter == 'unscheduled' || groupWithMatches.matches.isEmpty) {
@@ -31,25 +35,30 @@ class GroupCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final dividerColor =
+        context.isDarkMode ? colors.borderSubtle : const Color(0xffF2F0FB);
     final matches = groupWithMatches.matches;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: AutoSizeTextWidget(
-              text: matches.isNotEmpty
-                  ? "المجموعة ${groupWithMatches.groupName} "
-                  : "",
+          if (showGroupHeader) ...[
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: AutoSizeTextWidget(
+                text: matches.isNotEmpty
+                    ? "المجموعة ${groupWithMatches.groupName} "
+                    : "",
+              ),
             ),
-          ),
-          const Divider(height: 1, color: Color(0xffF2F0FB)),
+            Divider(height: 1, color: dividerColor),
+          ],
           ...List.generate(matches.length, (i) {
             final match = matches[i];
             return Column(
@@ -62,7 +71,7 @@ class GroupCardWidget extends StatelessWidget {
                   matchFilter: matchFilter,
                 ),
                 if (i != matches.length - 1)
-                  const Divider(height: 1, color: Color(0xffF2F0FB))
+                  Divider(height: 1, color: dividerColor)
               ],
             );
           }),

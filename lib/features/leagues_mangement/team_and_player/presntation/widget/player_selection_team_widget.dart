@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../state_mangment/riverpod.dart';
 import 'player_avatar_widget.dart';
@@ -29,8 +29,11 @@ class PlayersSelectionTeamWidget extends ConsumerWidget {
   final String listTitle;
   final String leagueSyncId;
   @override
-  Widget build(BuildContext context,ref) {
-    final playerWithOutTeamState= ref.watch(leaguePlayersWithoutTeamProvider(leagueSyncId));
+  Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final playerWithOutTeamState =
+        ref.watch(leaguePlayersWithoutTeamProvider(leagueSyncId));
     return Column(
       children: [
         // قائمة اللاعبين
@@ -39,7 +42,7 @@ class PlayersSelectionTeamWidget extends ConsumerWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.r),
-              color: Colors.white,
+              color: colors.surface,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +51,7 @@ class PlayersSelectionTeamWidget extends ConsumerWidget {
                 8.h.verticalSpace,
                 Expanded(
                   child: CheckStateInGetApiDataWidget(
-                    state:playerWithOutTeamState ,
+                    state: playerWithOutTeamState,
                     widgetOfData: ListView.separated(
                       itemCount: playerWithOutTeamState.data.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -63,8 +66,13 @@ class PlayersSelectionTeamWidget extends ConsumerWidget {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? const Color(0xFFEFF3FF)
-                                    : AppColors.scaffoldColor,
+                                    ? (isDark
+                                        ? colors.primary.withValues(alpha: 0.16)
+                                        : const Color(0xFFEFF3FF))
+                                    : colors.nestedSurface,
+                                border: selected && isDark
+                                    ? Border.all(color: colors.primary)
+                                    : null,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Row(
@@ -75,14 +83,22 @@ class PlayersSelectionTeamWidget extends ConsumerWidget {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        AutoSizeTextWidget( text: p.name??'',),
+                                        AutoSizeTextWidget(text: p.name??'',),
                                       ],
                                     ),
                                   ),
                                   Icon(
-                                    selected ? Icons.check_circle : Icons.circle_outlined,
+                                    selected
+                                        ? Icons.check_circle
+                                        : Icons.circle_outlined,
                                     size: 18,
-                                    color: selected ? Theme.of(context).colorScheme.primary : null,
+                                    color: selected
+                                        ? (isDark
+                                            ? colors.primary
+                                            : Theme.of(context)
+                                                .colorScheme
+                                                .primary)
+                                        : colors.iconMuted,
                                   ),
                                 ],
                               ),

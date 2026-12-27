@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:safirah/core/constants/app_icons.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import 'match_events_list_widget.dart'; // For MatchEventType
 
 class MatchEventIconWidget extends StatelessWidget {
@@ -12,9 +13,10 @@ class MatchEventIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     switch (type) {
       case MatchEventType.goal:
-        return Icon(Icons.sports_soccer, size: 14.sp, color: AppColors.mainColorFont);
+        return Icon(Icons.sports_soccer, size: 14.sp, color: colors.textPrimary);
       case MatchEventType.penaltyGoal:
         return Container(
           width: 15.sp,
@@ -112,8 +114,8 @@ class MatchEventIconWidget extends StatelessWidget {
               right: -3,
               child: Container(
                 padding: EdgeInsets.all(0.5.r),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: colors.surface,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.close_rounded, size: 8.sp, color: AppColors.dangerColor),
@@ -126,7 +128,7 @@ class MatchEventIconWidget extends StatelessWidget {
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
-            Icon(Icons.sports_soccer, size: 14.sp, color: AppColors.mainColorFont.withOpacity(0.3)),
+            Icon(Icons.sports_soccer, size: 14.sp, color: colors.textPrimary.withValues(alpha: 0.35)),
             Positioned(
               bottom: -3,
               child: Container(
@@ -134,7 +136,7 @@ class MatchEventIconWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.dangerColor,
                   borderRadius: BorderRadius.circular(4.r),
-                  border: Border.all(color: Colors.white, width: 1),
+                  border: Border.all(color: colors.surface, width: 1),
                 ),
                 child: Text(
                   'VAR',

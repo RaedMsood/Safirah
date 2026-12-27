@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../data/model/category_data.dart';
 import 'category_row_card_widget.dart';
 
@@ -21,7 +21,7 @@ class SubcategoryRowListWidget extends StatelessWidget {
     return category.isNotEmpty
         ? Container(
             height: 36.h,
-            color: AppColors.scaffoldColor,
+            color: context.appColors.background,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: 12.w),

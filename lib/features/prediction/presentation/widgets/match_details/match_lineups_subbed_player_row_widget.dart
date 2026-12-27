@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../core/constants/app_icons.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_lineups_model.dart';
@@ -32,6 +32,8 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
       child: Row(
@@ -42,7 +44,7 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
             height: 38.r,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.greySwatch.shade100,
+              color: colors.surfaceElevated,
               border: Border.all(color: const Color(0xff5BB849), width: 1.5),
             ),
             clipBehavior: Clip.antiAlias,
@@ -53,7 +55,7 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                     size: Size(38.r, 38.r),
                     fit: BoxFit.cover,
                   )
-                : Icon(Icons.person, size: 24.r, color: AppColors.fontColor3),
+                : Icon(Icons.person, size: 24.r, color: colors.textMuted),
           ),
           16.w.horizontalSpace,
 
@@ -70,7 +72,7 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                         text: '${playerIn.jerseyNumber}',
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        colorText: AppColors.mainColorFont,
+                        colorText: colors.textPrimary,
                       ),
                       if (playerIn.captain) ...[
                         4.w.horizontalSpace,
@@ -103,14 +105,14 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                     ),
                     if (playerIn.goalsCount > 0) ...[
                       4.w.horizontalSpace,
-                      Icon(Icons.sports_soccer, size: 13.sp, color: Colors.black87),
+                      Icon(Icons.sports_soccer, size: 13.sp, color: colors.textPrimary),
                       if (playerIn.goalsCount > 1) ...[
                         2.w.horizontalSpace,
                         AutoSizeTextWidget(
                           text: '${playerIn.goalsCount}',
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w700,
-                          colorText: Colors.black87,
+                          colorText: colors.textPrimary,
                         ),
                       ],
                     ],
@@ -120,6 +122,9 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                         AppIcons.assist,
                         width: 12.r,
                         height: 12.r,
+                        colorFilter: isDark
+                            ? ColorFilter.mode(colors.textPrimary, BlendMode.srcIn)
+                            : null,
                       ),
                       if (playerIn.assistsCount > 1) ...[
                         2.w.horizontalSpace,
@@ -127,7 +132,7 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                           text: '${playerIn.assistsCount}',
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w700,
-                          colorText: Colors.black87,
+                          colorText: colors.textPrimary,
                         ),
                       ],
                     ],
@@ -170,7 +175,7 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                           text: '$outNumber',
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
-                          colorText: AppColors.mainColorFont,
+                          colorText: colors.textPrimary,
                         ),
                         10.w.horizontalSpace,
                       ],
@@ -207,7 +212,7 @@ class MatchLineupsSubbedPlayerRowWidget extends StatelessWidget {
                 text: "$minute'",
                 fontSize: 10.5.sp,
                 fontWeight: FontWeight.w800,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
               ),
             ],
           ),

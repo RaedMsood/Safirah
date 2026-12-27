@@ -4,6 +4,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../../core/constants/app_icons.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/shimmer_widget.dart';
 
 class ShimmerWishProductsWidget extends StatelessWidget {
@@ -11,6 +12,8 @@ class ShimmerWishProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return MasonryGridView.builder(
       shrinkWrap: true,
       scrollDirection: Axis.vertical,
@@ -23,13 +26,15 @@ class ShimmerWishProductsWidget extends StatelessWidget {
       itemBuilder: (context, index) {
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .0),
-                blurRadius: 1.r,
-              ),
-            ],
+            color: colors.surface,
+            boxShadow: isDark
+                ? []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .0),
+                      blurRadius: 1.r,
+                    ),
+                  ],
             borderRadius: BorderRadius.circular(4.r),
           ),
           child: Column(
@@ -51,7 +56,9 @@ class ShimmerWishProductsWidget extends StatelessWidget {
                             width: 90.w,
                           ),
                           ShimmerWidget(
-                            baseColor: Colors.grey[300]!,
+                            baseColor: isDark
+                                ? colors.shimmerBase
+                                : Colors.grey[300]!,
                             child: SvgPicture.asset(AppIcons.cart),
                           ),
                         ],
@@ -65,7 +72,9 @@ class ShimmerWishProductsWidget extends StatelessWidget {
                             width: 110.w,
                           ),
                           ShimmerWidget(
-                            baseColor: Colors.grey[300]!,
+                            baseColor: isDark
+                                ? colors.shimmerBase
+                                : Colors.grey[300]!,
                             child: Icon(
                               Icons.more_horiz,
                               size: 18.r,

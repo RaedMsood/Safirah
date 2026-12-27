@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../../core/constants/app_icons.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../../core/widgets/cart_badge_icon_widget.dart';
 
@@ -31,8 +32,9 @@ class AppBarOfDetailsWidget extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: context.isDarkMode ? colors.background : Colors.white,
       surfaceTintColor: Colors.transparent,
       leading: const IconButtonWidget(),
       leadingWidth: 54.w,

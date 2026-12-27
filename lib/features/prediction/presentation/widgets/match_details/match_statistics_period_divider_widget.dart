@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class MatchStatisticsPeriodDividerWidget extends StatelessWidget {
   const MatchStatisticsPeriodDividerWidget({super.key});
@@ -11,7 +12,9 @@ class MatchStatisticsPeriodDividerWidget extends StatelessWidget {
     return Container(
       height: 16.h,
       width: 1.w,
-      color: AppColors.greySwatch.shade200,
+      color: context.isDarkMode
+          ? context.appColors.borderSubtle
+          : AppColors.greySwatch.shade200,
     );
   }
 }

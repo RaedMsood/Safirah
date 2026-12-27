@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:safirah/core/widgets/price_and_currency_widget.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../../../services/auth/auth.dart';
@@ -26,23 +27,35 @@ class PrintingOnTheProductWidget extends ConsumerWidget {
   Widget build(BuildContext context,WidgetRef ref) {
     final isActivePrintable =
         ref.watch(activatePrintingOnTheProductProvider(stateKey));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final resolvedBg = !isDark
+        ? color
+        : (color == Colors.white
+            ? colors.surface
+            : (color == AppColors.scaffoldColor ? colors.nestedSurface : color));
 
     return Container(
       decoration: BoxDecoration(
-        color: color,
+        color: resolvedBg,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Row(
         children: [
           8.w.horizontalSpace,
-          SvgPicture.asset(AppIcons.printing),
+          SvgPicture.asset(
+            AppIcons.printing,
+            colorFilter: isDark
+                ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                : null,
+          ),
           8.w.horizontalSpace,
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               AutoSizeTextWidget(
                 text: S.of(context).printingOnTheProduct,
-                colorText: Colors.black87,
+                colorText: isDark ? colors.textPrimary : Colors.black87,
                 fontSize: 11.6.sp,
                 fontWeight: FontWeight.w400,
               ),
@@ -59,7 +72,9 @@ class PrintingOnTheProductWidget extends ConsumerWidget {
               value: isActivePrintable,
               padding: EdgeInsets.zero,
               inactiveThumbColor: AppColors.whiteColor,
-              inactiveTrackColor: AppColors.fontColor2.withValues(alpha: 0.28),
+              inactiveTrackColor: isDark
+                  ? colors.nestedSurface
+                  : AppColors.fontColor2.withValues(alpha: 0.28),
               activeThumbColor: AppColors.whiteColor,
               activeTrackColor: AppColors.primaryColor,
               onChanged: (value) async {
@@ -103,67 +118,82 @@ class PrintingOnTheProductWidget extends ConsumerWidget {
 
     return showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: [
-            SvgPicture.asset(
-              AppIcons.printing,
-              height: 24.h,
-            ),
-            4.w.horizontalSpace,
-            Text(
-              S.of(context).printingOnTheProduct,
-              style: TextStyle(
-                color: AppColors.mainColorFont,
-                fontSize: 16.4.sp,
-                fontWeight: FontWeight.w500,
+      builder: (ctx) {
+        final colors = ctx.appColors;
+        final isDark = ctx.isDarkMode;
+        return AlertDialog(
+          title: Row(
+            children: [
+              SvgPicture.asset(
+                AppIcons.printing,
+                height: 24.h,
+                colorFilter: isDark
+                    ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                    : null,
+              ),
+              4.w.horizontalSpace,
+              Text(
+                S.of(context).printingOnTheProduct,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: 16.4.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: items
+                .map(
+                  (e) => Padding(
+                    padding: EdgeInsets.only(bottom: 4.h),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '• ',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            e,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          backgroundColor: colors.surface,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                S.of(context).cancel,
+                style: TextStyle(color: colors.secondaryButtonFg),
               ),
             ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.primaryButtonBg,
+                foregroundColor: colors.primaryButtonFg,
+              ),
+              child: Text(S.of(context).understood),
+            ),
           ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: items
-              .map(
-                (e) => Padding(
-                  padding: EdgeInsets.only(bottom: 4.h),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('• ', style: TextStyle(fontSize: 13.sp)),
-                      Expanded(
-                        child: Text(
-                          e,
-                          style: TextStyle(
-                              fontSize: 12.sp, color: AppColors.fontColor),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-        backgroundColor: Colors.white,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(
-              S.of(context).cancel,
-              style: TextStyle(color: AppColors.secondaryColor),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.secondaryColor,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(S.of(context).understood),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

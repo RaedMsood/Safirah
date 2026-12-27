@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_lineups_model.dart';
@@ -31,19 +32,27 @@ class MatchLineupsPlayersListWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: borderColor, width: 1),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,16 +63,19 @@ class MatchLineupsPlayersListWidget extends StatelessWidget {
               text: title,
               fontSize: 13.sp,
               fontWeight: FontWeight.w800,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
           ),
-          const Divider(height: 1, color: Color(0xfff0eef6)),
+          Divider(
+            height: 1,
+            color: isDark ? colors.borderSubtle : const Color(0xfff0eef6),
+          ),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: players.length,
             separatorBuilder: (context, index) =>
-                const Divider(height: 1, color: Color(0xfff5f3f9)),
+                Divider(height: 1, color: dividerColor),
             itemBuilder: (context, index) {
               final player = players[index];
               final double ratingVal = player.rating ?? 0.0;
@@ -81,9 +93,8 @@ class MatchLineupsPlayersListWidget extends StatelessWidget {
                           height: 32.r,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.greySwatch.shade100,
-                            border: Border.all(
-                                color: AppColors.greySwatch.shade200, width: 1),
+                            color: colors.surfaceElevated,
+                            border: Border.all(color: borderColor, width: 1),
                           ),
                           clipBehavior: Clip.antiAlias,
                           alignment: Alignment.center,
@@ -97,7 +108,7 @@ class MatchLineupsPlayersListWidget extends StatelessWidget {
                                   text: '${player.jerseyNumber}',
                                   fontSize: 11.sp,
                                   fontWeight: FontWeight.w800,
-                                  colorText: AppColors.mainColorFont,
+                                  colorText: colors.textPrimary,
                                 ),
                         ),
                         10.w.horizontalSpace,
@@ -113,7 +124,7 @@ class MatchLineupsPlayersListWidget extends StatelessWidget {
                                       : player.name,
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w600,
-                                  colorText: AppColors.mainColorFont,
+                                  colorText: colors.textPrimary,
                                 ),
                                 if (player.captain) ...[
                                   4.w.horizontalSpace,
@@ -141,7 +152,7 @@ class MatchLineupsPlayersListWidget extends StatelessWidget {
                                   : player.shortPositionCategory,
                               fontSize: 9.5.sp,
                               fontWeight: FontWeight.w500,
-                              colorText: AppColors.fontColor3,
+                              colorText: colors.textMuted,
                             ),
                           ],
                         ),

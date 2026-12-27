@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
@@ -18,9 +19,10 @@ class CancelPrintingWidget extends StatelessWidget {
           useSafeArea: true,
           context: context,
           builder: (context) {
+            final colors = context.appColors;
             return Dialog(
               alignment: Alignment.center,
-              backgroundColor: Colors.white,
+              backgroundColor: colors.surface,
               child: Padding(
                 padding: EdgeInsets.all(12.sp),
                 child: Column(
@@ -30,7 +32,7 @@ class CancelPrintingWidget extends StatelessWidget {
                       text:
                           "هل أنت متأكد من انك تريد إلغاء الطباعة على هذا المنتج!",
                       maxLines: 2,
-                      colorText: AppColors.fontColor,
+                      colorText: colors.textSecondary,
                       fontSize: 13.sp,
                       textAlign: TextAlign.center,
                     ),
@@ -43,10 +45,10 @@ class CancelPrintingWidget extends StatelessWidget {
                             height: 32.h,
                             borderRadius: 12.r,
                             textSize: 12.sp,
-                            background: AppColors.whiteColor,
-                            textColor: AppColors.secondaryColor,
+                            background: colors.secondaryButtonBg,
+                            textColor: colors.secondaryButtonFg,
                             border: Border.all(
-                              color: AppColors.secondaryColor,
+                              color: colors.secondaryButtonFg,
                             ),
                             onPressed: () {
                               Navigator.of(context).pop();

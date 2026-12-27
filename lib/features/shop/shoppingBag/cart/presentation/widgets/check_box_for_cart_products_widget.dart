@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 
 
 class CheckBoxForCartProductsWidget extends StatelessWidget {
@@ -11,6 +12,7 @@ class CheckBoxForCartProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Checkbox(
       value: value,
       onChanged: onChanged,
@@ -26,7 +28,7 @@ class CheckBoxForCartProductsWidget extends StatelessWidget {
             );
           }
           return BorderSide(
-            color: AppColors.fontColor2.withOpacity(.6),
+            color: colors.textMuted.withValues(alpha: .6),
             width: 1.2,
           );
         },
@@ -39,7 +41,7 @@ class CheckBoxForCartProductsWidget extends StatelessWidget {
           if (states.contains(WidgetState.selected)) {
             return AppColors.primaryColor;
           }
-          return Colors.white;
+          return colors.surface;
         },
       ),
     );

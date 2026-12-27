@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class SelectorFieldWidget extends StatelessWidget {
@@ -17,13 +18,14 @@ class SelectorFieldWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AutoSizeTextWidget(
           text: label,
           fontSize: 12.sp,
-          colorText: Colors.black,
+          colorText: colors.textTitle,
         ),
         SizedBox(height: 6.h),
         InkWell(
@@ -32,7 +34,7 @@ class SelectorFieldWidget extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Row(
@@ -42,12 +44,17 @@ class SelectorFieldWidget extends StatelessWidget {
                     text: value,
                     textAlign: TextAlign.start,
                     fontSize: 13.sp,
-                    // colorText: Colors.black87,
-                    colorText: Colors.grey[600],
+                    colorText: context.isDarkMode
+                        ? colors.textSecondary
+                        : Colors.grey[600],
                     fontWeight: FontWeight.w400,
                   ),
                 ),
-                const Icon(Icons.expand_more, color: Colors.black54, size: 20),
+                Icon(
+                  Icons.expand_more,
+                  color: context.isDarkMode ? colors.iconMuted : Colors.black54,
+                  size: 20,
+                ),
               ],
             ),
           ),

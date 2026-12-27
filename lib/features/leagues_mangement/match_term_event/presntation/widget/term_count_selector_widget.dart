@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 
 class TermCountSelectorWidget extends StatelessWidget {
@@ -18,13 +19,15 @@ class TermCountSelectorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AutoSizeTextWidget(
           text: 'عدد الأشواط',
           fontSize: 12.sp,
-          colorText: AppColors.secondaryColor,
+          colorText: isDark ? colors.textTitle : AppColors.secondaryColor,
         ),
         8.h.verticalSpace,
         Row(
@@ -68,7 +71,10 @@ class _RadioOptionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final bool selected = value == groupValue;
+    final accentColor = isDark ? colors.primary : AppColors.secondaryColor;
 
     return Expanded(
       child: InkWell(
@@ -78,14 +84,16 @@ class _RadioOptionWidget extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 4.w),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.secondaryColor.withValues(
-                    alpha: enabled ? 0.1 : 0.06,
+                ? accentColor.withValues(
+                    alpha: enabled
+                        ? (isDark ? 0.16 : 0.1)
+                        : (isDark ? 0.12 : 0.06),
                   )
-                : Colors.white,
+                : colors.surface,
             border: Border.all(
               color: selected
-                  ? AppColors.secondaryColor
-                  : Colors.grey.shade300,
+                  ? accentColor
+                  : (isDark ? colors.borderSubtle : Colors.grey.shade300),
             ),
             borderRadius: BorderRadius.circular(12.r),
           ),
@@ -98,8 +106,8 @@ class _RadioOptionWidget extends StatelessWidget {
                       ? Icons.radio_button_checked
                       : Icons.radio_button_off,
                   color: selected
-                      ? AppColors.secondaryColor
-                      : Colors.grey.shade400,
+                      ? accentColor
+                      : (isDark ? colors.iconMuted : Colors.grey.shade400),
                   size: 22.sp,
                 ),
               ),
@@ -109,10 +117,10 @@ class _RadioOptionWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: selected
-                        ? AppColors.secondaryColor
+                        ? accentColor
                         : enabled
-                            ? Colors.black87
-                            : Colors.black54,
+                            ? (isDark ? colors.textPrimary : Colors.black87)
+                            : (isDark ? colors.textMuted : Colors.black54),
                   ),
                 ),
               ),

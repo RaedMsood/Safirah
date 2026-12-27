@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/features/leagues_mangement/leagues/persntaion/widget/rule_tile_widget.dart';
 import '../../data/model/rule_league_model.dart';
 
@@ -20,7 +21,7 @@ class RulesListSectionWidget extends StatelessWidget {
     return Container(
       height: (height ?? 220).h,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: ListView.builder(

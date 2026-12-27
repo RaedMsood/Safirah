@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import 'privacy_policy_bullet_text_widget.dart';
 import 'privacy_policy_models.dart';
@@ -15,10 +16,11 @@ class PrivacyPolicyGroupBlockWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: EdgeInsets.all(12.sp),
       decoration: BoxDecoration(
-        color: AppColors.scaffoldColor,
+        color: colors.nestedSurface,
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
@@ -29,7 +31,10 @@ class PrivacyPolicyGroupBlockWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.w700,
-              color: AppColors.secondaryColor,
+              color: context.adaptiveColor(
+                AppColors.secondaryColor,
+                colors.primary,
+              ),
               fontFamily: 'IBMPlexSansArabic',
             ),
           ),

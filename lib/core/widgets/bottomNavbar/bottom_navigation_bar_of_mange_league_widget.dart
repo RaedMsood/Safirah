@@ -10,6 +10,7 @@ import '../../../features/leagues_mangement/home/presntation/pages/home_page.dar
 import '../../../features/leagues_mangement/leagues/persntaion/page/show_leagues_page.dart';
 import '../../../features/prediction/presentation/pages/prediction_page.dart';
 import '../../../features/profile/presentation/pages/profile_page.dart';
+import '../../../features/sports_profile/presentation/pages/sports_profile_page.dart';
 import '../../../features/shop/home/presentation/pages/home_page.dart' as shop_home;
 import '../../../features/shop/myOrders/presentation/pages/my_orders_page.dart';
 import '../../../features/shop/shoppingBag/cart/presentation/pages/cart_page.dart';
@@ -21,6 +22,7 @@ import '../../state/app_startup_shell.dart';
 import '../../constants/app_icons.dart';
 import '../../helpers/exit_from_the_app.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 import '../auto_size_text_widget.dart';
 import 'bottom_navigation_bar_widget.dart';
 import 'design_for_bottom_navigation_bar_widget.dart';
@@ -41,7 +43,7 @@ class _BottomNavigationBarWidgetState
     const ExitFromAppWidget(child: HomePages()),
     const ExitFromAppWidget(child: PredictionPage()),
     const ExitFromAppWidget(child: ShowLeaguesPage()),
-    const ExitFromAppWidget(child: ProfilePage()),
+    const ExitFromAppWidget(child: SportsProfilePage()),
   ];
 
   @override
@@ -54,14 +56,18 @@ class _BottomNavigationBarWidgetState
   @override
   Widget build(BuildContext context) {
     final activeIndex = ref.watch(activeIndexProvider);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarDividerColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: colors.surface,
+        systemNavigationBarDividerColor: colors.surface,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
         systemNavigationBarContrastEnforced: true,
       ),
       child: Scaffold(
@@ -70,7 +76,7 @@ class _BottomNavigationBarWidgetState
           label: 'المتجر',
           tooltip: 'الذهاب إلى المتجر',
           buttonHeight: 56.h,
-          backgroundColor: AppColors.whiteColor,
+          backgroundColor: colors.surface,
           splashColor: AppColors.primaryColor,
           elevation: 0,
           iconPadding: EdgeInsets.all(14.sp),
@@ -86,11 +92,16 @@ class _BottomNavigationBarWidgetState
           child: Container(
             padding: EdgeInsets.only(bottom: 4.h, top: 6.h),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: colors.surface,
               borderRadius: BorderRadius.only(
                 topRight: Radius.circular(8.r),
                 topLeft: Radius.circular(8.r),
               ),
+              border: isDark
+                  ? Border(
+                      top: BorderSide(color: colors.borderSubtle, width: 1),
+                    )
+                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -167,7 +178,7 @@ class MainShellPage extends ConsumerWidget {
       const ExitFromAppWidget(child: league_home.HomePages()),
       const ExitFromAppWidget(child: PredictionPage()),
       const ExitFromAppWidget(child: ShowLeaguesPage()),
-      const ExitFromAppWidget(child: ProfilePage()),
+      const ExitFromAppWidget(child: SportsProfilePage()),
     ];
 
     final shopPages =  [
@@ -181,15 +192,20 @@ class MainShellPage extends ConsumerWidget {
     final activeBody = isLeagues
         ? leaguePages[leaguesIndex]
         : shopPages[shopIndex];
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness:
-        isLeagues ? Brightness.light : Brightness.dark,
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarDividerColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
+            (isLeagues || isDark) ? Brightness.light : Brightness.dark,
+        statusBarBrightness:
+            (isLeagues || isDark) ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: colors.surface,
+        systemNavigationBarDividerColor: colors.surface,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
         systemNavigationBarContrastEnforced: true,
       ),
       child: Scaffold(
@@ -205,7 +221,7 @@ class MainShellPage extends ConsumerWidget {
                   ? AppShellMode.shop
                   : AppShellMode.leagues;
             },
-            backgroundColor: AppColors.whiteColor,
+            backgroundColor: colors.surface,
             splashColor: AppColors.primaryColor,
             elevation: 0,
             shape: const CircleBorder(),
@@ -230,11 +246,16 @@ class MainShellPage extends ConsumerWidget {
               top: isLeagues ? 6.h : 8.h,
             ),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: colors.surface,
               borderRadius: BorderRadius.only(
                 topRight: Radius.circular(8.r),
                 topLeft: Radius.circular(8.r),
               ),
+              border: isDark
+                  ? Border(
+                      top: BorderSide(color: colors.borderSubtle, width: 1),
+                    )
+                  : null,
             ),
             child: isLeagues
                 ? _LeaguesBottomBar(

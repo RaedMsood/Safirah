@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../provider/match_details_providers.dart';
 import '../../riverpod/match_details_riverpod.dart';
 import 'match_events_content_widget.dart';
@@ -46,6 +47,7 @@ class MatchEventsWidget extends ConsumerWidget {
       },
       widgetOfLoading: const MatchEventsShimmerWidget(),
       widgetOfData: RefreshIndicator(
+        backgroundColor: context.appColors.surface,
         onRefresh: () async {
           ref.read(matchDetailsProvider(matchId).notifier).getMatchDetails(isRefresh: true);
           await ref.read(matchEventsProvider(matchId).notifier).getMatchEvents(isRefresh: true);

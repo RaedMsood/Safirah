@@ -6,6 +6,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../generated/l10n.dart';
@@ -27,6 +28,7 @@ class LogoutOrDeleteAccountBottomSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     var state = ref.watch(logoutProvider);
+    final colors = context.appColors;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -34,17 +36,23 @@ class LogoutOrDeleteAccountBottomSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           20.h.verticalSpace,
-          SvgPicture.asset(
-            AppIcons.warning,
-            width: 80.w,
-          ),
+          context.isDarkMode
+              ? Icon(
+                  Icons.warning_rounded,
+                  size: 76.sp,
+                  color: colors.primary,
+                )
+              : SvgPicture.asset(
+                  AppIcons.warning,
+                  width: 80.w,
+                ),
           20.h.verticalSpace,
           AutoSizeTextWidget(
             text: deleteAccount
                 ? S.of(context).deleteAccount
                 : S.of(context).signOut,
             fontSize: 16.sp,
-            colorText: AppColors.secondaryColor,
+            colorText: colors.iconPrimary,
             fontWeight: FontWeight.w600,
             textAlign: TextAlign.center,
           ),
@@ -53,7 +61,7 @@ class LogoutOrDeleteAccountBottomSheet extends ConsumerWidget {
             text: deleteAccount
                 ? S.of(context).deleteAccountConfirmation
                 : S.of(context).doYouReallyWantToSignOut,
-            colorText: AppColors.fontColor2,
+            colorText: colors.textMuted,
             fontSize: 12.5.sp,
             textAlign: TextAlign.center,
             maxLines: 2,
@@ -82,9 +90,15 @@ class LogoutOrDeleteAccountBottomSheet extends ConsumerWidget {
                     height: 38.h,
                     borderRadius: 12.sp,
                     textSize: 12.sp,
-                    background: Colors.transparent,
-                    textColor: AppColors.secondaryColor,
-                    border: Border.all(color: AppColors.secondaryColor),
+                    background: context.isDarkMode
+                        ? colors.nestedSurface
+                        : Colors.transparent,
+                    textColor: colors.cardActionFg,
+                    border: Border.all(
+                      color: context.isDarkMode
+                          ? colors.border
+                          : AppColors.secondaryColor,
+                    ),
                     isLoading: state.stateData == States.loading,
                     onPressed: () {
                       if (deleteAccount) {

@@ -19,6 +19,7 @@ import '../../state/app_startup_shell.dart';
 import '../../constants/app_icons.dart';
 import '../../helpers/exit_from_the_app.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 import '../auto_size_text_widget.dart';
 import 'bottom_navigation_bar_of_mange_league_widget.dart';
 import 'design_for_bottom_navigation_bar_widget.dart';
@@ -79,14 +80,18 @@ class _BottomNavigationBarWidgetState
   @override
   Widget build(BuildContext context) {
     final activeIndex = ref.watch(activeIndexShopProvider);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarDividerColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: colors.surface,
+        systemNavigationBarDividerColor: colors.surface,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
         systemNavigationBarContrastEnforced: true,
       ),
       child: Scaffold(
@@ -95,7 +100,7 @@ class _BottomNavigationBarWidgetState
           label: 'المسابقات',
           tooltip: 'الذهاب إلى المسابقات',
           buttonHeight: 57.h,
-          backgroundColor: AppColors.whiteColor,
+          backgroundColor: colors.surface,
           splashColor: AppColors.primaryColor,
           elevation: 0,
           iconPadding: EdgeInsets.all(11.sp),
@@ -109,11 +114,16 @@ class _BottomNavigationBarWidgetState
           child: Container(
             padding: EdgeInsets.only(bottom: 4.h, top: 8.h),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: colors.surface,
               borderRadius: BorderRadius.only(
                 topRight: Radius.circular(8.r),
                 topLeft: Radius.circular(8.r),
               ),
+              border: isDark
+                  ? Border(
+                      top: BorderSide(color: colors.borderSubtle, width: 1),
+                    )
+                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,

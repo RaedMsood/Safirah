@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../pages/video_player_page.dart';
 import 'video_thumb_widget.dart';
@@ -51,7 +52,9 @@ class _NewsDetailsMediaSliderWidgetState
     final items = _items;
 
     if (items.isEmpty) {
-      return Container(color: Colors.black12);
+      return Container(
+        color: context.isDarkMode ? context.appColors.surface : Colors.black12,
+      );
     }
 
     return Stack(

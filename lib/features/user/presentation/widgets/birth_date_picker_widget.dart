@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../generated/l10n.dart';
 
@@ -16,6 +17,8 @@ class BirthDatePickerWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final birthDate = ref.watch(birthDateProvider);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -23,7 +26,7 @@ class BirthDatePickerWidget extends ConsumerWidget {
         AutoSizeTextWidget(
           text: "${S.of(context).birthDate} ${S.of(context).optional}",
           fontSize: 11.sp,
-          colorText: Colors.black87,
+          colorText: context.adaptiveColor(Colors.black87, colors.textPrimary),
         ),
         6.h.verticalSpace,
         InkWell(
@@ -36,16 +39,28 @@ class BirthDatePickerWidget extends ConsumerWidget {
               builder: (context, child) {
                 return Theme(
                   data: Theme.of(context).copyWith(
-                    colorScheme: const ColorScheme.light(
-                      primary: AppColors.primaryColor,
-                      onPrimary: Colors.white,
-                      onSurface: Color(0xff032545),
-                    ),
+                    colorScheme: isDark
+                        ? ColorScheme.dark(
+                            primary: colors.primary,
+                            onPrimary: Colors.white,
+                            surface: colors.surface,
+                            onSurface: colors.textPrimary,
+                          )
+                        : const ColorScheme.light(
+                            primary: AppColors.primaryColor,
+                            onPrimary: Colors.white,
+                            onSurface: Color(0xff032545),
+                          ),
                     textButtonTheme: TextButtonThemeData(
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.secondaryColor,
+                        foregroundColor: isDark
+                            ? colors.primary
+                            : AppColors.secondaryColor,
                       ),
-                    ), dialogTheme: DialogThemeData(backgroundColor: Colors.white),
+                    ),
+                    dialogTheme: DialogThemeData(
+                      backgroundColor: colors.surface,
+                    ),
                   ),
                   child: child!,
                 );
@@ -60,7 +75,7 @@ class BirthDatePickerWidget extends ConsumerWidget {
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 11.w),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.inputFill,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
@@ -68,6 +83,9 @@ class BirthDatePickerWidget extends ConsumerWidget {
                 SvgPicture.asset(
                   AppIcons.date,
                   height: 18.6.h,
+                  colorFilter: isDark
+                      ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                      : null,
                 ),
                 10.w.horizontalSpace,
                 AutoSizeTextWidget(
@@ -75,8 +93,12 @@ class BirthDatePickerWidget extends ConsumerWidget {
                       ? "${S.of(context).enter} ${S.of(context).birthDate}"
                       : "${birthDate.year}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}",
                   fontSize: 10.8.sp,
-                  colorText:
-                      birthDate == null ? AppColors.fontColor2 : Colors.black87,
+                  colorText: birthDate == null
+                      ? colors.inputHint
+                      : context.adaptiveColor(
+                          Colors.black87,
+                          colors.textPrimary,
+                        ),
                   fontWeight: FontWeight.w400,
                 ),
               ],

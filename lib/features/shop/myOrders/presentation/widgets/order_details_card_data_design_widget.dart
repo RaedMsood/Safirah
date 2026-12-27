@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/price_and_currency_widget.dart';
 
@@ -23,6 +24,7 @@ class OrderDetailsCardDataDesignWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Row(
       // mainAxisSize: MainAxisSize.min,
       children: [
@@ -31,7 +33,7 @@ class OrderDetailsCardDataDesignWidget extends StatelessWidget {
           child: AutoSizeTextWidget(
             text: title.toString(),
             fontSize: 11.5.sp,
-            colorText: colorTitleAndPrice ?? AppColors.fontColor,
+            colorText: colorTitleAndPrice ?? colors.textSecondary,
           ),
         ),
         Visibility(
@@ -60,7 +62,7 @@ class OrderDetailsCardDataDesignWidget extends StatelessWidget {
             child: AutoSizeTextWidget(
               text: subTitle,
               fontSize: 11.5.sp,
-              colorText: AppColors.fontColor,
+              colorText: colors.textSecondary,
             ),
           ),
         ),

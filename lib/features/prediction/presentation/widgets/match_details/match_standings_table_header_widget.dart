@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchStandingsTableHeaderWidget extends StatelessWidget {
@@ -9,6 +9,7 @@ class MatchStandingsTableHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mutedColor = context.appColors.textMuted;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: Row(
@@ -20,7 +21,7 @@ class MatchStandingsTableHeaderWidget extends StatelessWidget {
               text: '#',
               fontSize: 11.sp,
               fontWeight: FontWeight.w700,
-              colorText: AppColors.fontColor2,
+              colorText: mutedColor,
               textAlign: TextAlign.center,
             ),
           ),
@@ -38,7 +39,7 @@ class MatchStandingsTableHeaderWidget extends StatelessWidget {
                   text: 'م',
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor2,
+                  colorText: mutedColor,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -48,7 +49,7 @@ class MatchStandingsTableHeaderWidget extends StatelessWidget {
                   text: '=',
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor2,
+                  colorText: mutedColor,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -59,7 +60,7 @@ class MatchStandingsTableHeaderWidget extends StatelessWidget {
                   text: 'ن',
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor2,
+                  colorText: mutedColor,
                   textAlign: TextAlign.center,
                 ),
               ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../data/model/product_data.dart';
@@ -30,6 +31,8 @@ class WaresPartInDetailsWidget extends ConsumerWidget {
 
     String formattedDescription =
         productData.description!.replaceAll('\n', ' ');
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       children: [
         ImageSliderWidget(
@@ -54,7 +57,7 @@ class WaresPartInDetailsWidget extends ConsumerWidget {
           margin: EdgeInsets.all(12.sp),
           padding: EdgeInsets.all(8.sp),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(8.r),
           ),
           child: Column(
@@ -63,7 +66,7 @@ class WaresPartInDetailsWidget extends ConsumerWidget {
             children: [
               AutoSizeTextWidget(
                 text: productData.name!,
-                colorText: AppColors.fontColor,
+                colorText: isDark ? colors.textTitle : AppColors.fontColor,
                 fontWeight: FontWeight.w400,
                 fontSize: 15.sp,
                 maxLines: 2,
@@ -77,7 +80,7 @@ class WaresPartInDetailsWidget extends ConsumerWidget {
                   children: [
                     AutoSizeTextWidget(
                       text: formattedDescription,
-                      colorText: AppColors.fontColor,
+                      colorText: colors.textSecondary,
                       fontWeight: FontWeight.w400,
                       fontSize: 12.sp,
                       maxLines: 15,

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../helpers/localized_number_helper.dart';
 import '../../features/profile/presentation/riverpod/currency_riverpod.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 
 class PriceAndCurrencyWidget extends ConsumerWidget {
@@ -47,6 +48,22 @@ class PriceAndCurrencyWidget extends ConsumerWidget {
     return parsedPrice ?? 0;
   }
 
+  Color _resolveTextColor(BuildContext context, Color? color) {
+    if (color == null) return AppColors.primaryColor;
+    if (!context.isDarkMode) return color;
+    final colors = context.appColors;
+    if (color == Colors.black ||
+        color == AppColors.secondaryColor ||
+        color == AppColors.mainColorFont) {
+      return colors.textTitle;
+    }
+    if (color == AppColors.fontColor) return colors.textSecondary;
+    if (color == AppColors.fontColor2 || color == AppColors.fontColor3) {
+      return colors.textMuted;
+    }
+    return color;
+  }
+
   @override
   Widget build(BuildContext context, ref) {
     var currencyState = ref.watch(currencyProvider);
@@ -61,7 +78,7 @@ class PriceAndCurrencyWidget extends ConsumerWidget {
         Flexible(
           child: AutoSizeTextWidget(
             text: formatter.format(normalizedPrice),
-            colorText: colorText1 ?? AppColors.primaryColor,
+            colorText: _resolveTextColor(context, colorText1),
             fontSize: fontSize1 ?? 11.4.sp,
             fontWeight: textWeight1 ?? FontWeight.w500,
             textAlign: textAlign1 ?? TextAlign.start,
@@ -74,7 +91,7 @@ class PriceAndCurrencyWidget extends ConsumerWidget {
           padding: EdgeInsets.only(top: 2.h),
           child: AutoSizeTextWidget(
             text: currencyState.toString(),
-            colorText: colorText2 ?? AppColors.primaryColor,
+            colorText: _resolveTextColor(context, colorText2),
             fontSize: fontSize2 ?? 8.5.sp,
             fontWeight: textWeight2 ?? FontWeight.w500,
             minFontSize: 8,

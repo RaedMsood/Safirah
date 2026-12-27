@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/extension/string.dart';
+import '../../theme/app_theme_colors.dart';
 import '../auto_size_text_widget.dart';
 import '../online_images_widget.dart';
 import '../../../features/shop/productManagement/detailsProducts/data/model/color_data.dart';
@@ -71,6 +72,8 @@ class _ProductPhotosWidgetState extends State<ProductPhotosWidget> {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final darkImageBg =
+        context.isDarkMode ? context.appColors.nestedSurface : null;
 
     return Stack(
       alignment: rtl ? Alignment.bottomLeft : Alignment.bottomRight,
@@ -94,6 +97,7 @@ class _ProductPhotosWidgetState extends State<ProductPhotosWidget> {
                   imageUrl: url,
                   size: Size(double.infinity, widget.height),
                   borderRadius: 0,
+                  backgroundColor: darkImageBg,
                 ),
               );
             },

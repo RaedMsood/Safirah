@@ -5,6 +5,7 @@ import 'package:safirah/core/state/check_state_in_get_api_data_widget.dart';
 import 'package:safirah/features/leagues_mangement/team_and_player/presntation/widget/all_players_of_league_widget.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -36,6 +37,7 @@ class _SelectUserForAuthorizationPageState
   Widget build(BuildContext context) {
     final query = searchController.text.trim();
     final searchState = ref.watch(searchUserProvider(query));
+    final colors = context.appColors;
 
     return Scaffold(
       appBar: const SecondaryAppBarWidget(
@@ -48,7 +50,7 @@ class _SelectUserForAuthorizationPageState
             TextFormFieldWidget(
               controller: searchController,
               hintText: 'ابحث عن منظم',
-              prefix: const Icon(Icons.search),
+              prefix: Icon(Icons.search, color: colors.iconMuted),
               onChanged: (value) {
                 setState(() {
                   // يكفي إعادة البناء ليتم تمرير القيمة الجديدة لـ provider
@@ -61,7 +63,10 @@ class _SelectUserForAuthorizationPageState
                   ? Center(
                       child: AutoSizeTextWidget(
                         text: 'قم بالبحث عن مستخدمين لإضافتهم كمنظمين',
-                        colorText: AppColors.secondaryColor,
+                        colorText: context.adaptiveColor(
+                          AppColors.secondaryColor,
+                          colors.textSecondary,
+                        ),
                         fontSize: 16,
                       ),
                     )

@@ -5,6 +5,7 @@ import '../helpers/flash_bar_helper.dart';
 import '../network/errors/app_exception_message.dart';
 import '../state/state.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import '../widgets/error_widget.dart';
 import '../widgets/logo_shimmer_widget.dart';
 import 'data_state.dart';
@@ -196,17 +197,27 @@ class _CheckStateInStreamWidgetState<T>
   }
 
   Widget _buildDataOrEmpty(T data) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     if (widget.isEmpty(data)) {
       if (widget.emptyBuilder != null) return widget.emptyBuilder!.call();
 
-      const content = Center(child: Text('لا توجد بيانات'));
+      final content = Center(
+        child: Text(
+          'لا توجد بيانات',
+          style: TextStyle(color: colors.textSecondary),
+        ),
+      );
 
       if (widget.onRefresh != null) {
         return RefreshIndicator(
+          color: colors.primary,
+          backgroundColor: isDark ? colors.surface : null,
           onRefresh: widget.onRefresh!,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            children: const [SizedBox(height: 280), content],
+            children: [const SizedBox(height: 280), content],
           ),
         );
       }
@@ -216,6 +227,8 @@ class _CheckStateInStreamWidgetState<T>
 
     if (widget.onRefresh != null) {
       return RefreshIndicator(
+        color: colors.primary,
+        backgroundColor: isDark ? colors.surface : null,
         onRefresh: widget.onRefresh!,
         child: widget.dataBuilder(data),
       );

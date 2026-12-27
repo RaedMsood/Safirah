@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
@@ -29,10 +30,12 @@ class DesignOfTheDeleteWishlistDialogWidget extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     var wishlistState = ref.watch(wishlistProvider);
     ref.watch(wishlistProvider.notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
@@ -55,11 +58,13 @@ class DesignOfTheDeleteWishlistDialogWidget extends ConsumerWidget {
                   height: 32.h,
                   textSize: 11.2.sp,
                   borderRadius: 8.r,
-                  background: Colors.white,
-                  textColor: Colors.black,
+                  background: isDark ? colors.cardActionBg : Colors.white,
+                  textColor: isDark ? colors.cardActionFg : Colors.black,
                   border: Border.all(
-                    color: AppColors.secondaryColor,
-                    width: 0.2.w,
+                    color: isDark
+                        ? colors.cardActionBorder
+                        : AppColors.secondaryColor,
+                    width: isDark ? 0.8.w : 0.2.w,
                   ),
                   onPressed: () {
                     Navigator.of(context).pop();

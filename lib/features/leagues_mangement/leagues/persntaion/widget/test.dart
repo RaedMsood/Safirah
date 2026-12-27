@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 class testpage extends StatefulWidget {
   const testpage({super.key});
@@ -36,20 +37,23 @@ class _testpageState extends State<testpage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(80.h),
           child: AppBar(
-            backgroundColor: AppColors.secondaryColor,
+            backgroundColor: context.isDarkMode
+                ? colors.background
+                : AppColors.secondaryColor,
             elevation: 0,
             centerTitle: true,
             title: AutoSizeTextWidget(
               text: 'إنشاء الدوري',
               fontSize: 18.sp,
               fontWeight: FontWeight.w700,
-              colorText: AppColors.whiteColor,
+              colorText: Colors.white,
               maxLines: 1,
               textAlign: TextAlign.center,
             ),
@@ -59,14 +63,14 @@ class _testpageState extends State<testpage> {
                 padding: EdgeInsets.only(right: 12.w),
                 child: Icon(
                   Icons.arrow_forward_ios,
-                  color: AppColors.whiteColor,
+                  color: Colors.white,
                   size: 18.w,
                 ),
               ),
             ],
           ),
         ),
-        backgroundColor: AppColors.scaffoldColor,
+        backgroundColor: colors.background,
         body: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -79,7 +83,7 @@ class _testpageState extends State<testpage> {
                 Container(
                   padding: EdgeInsets.all(12.w),
                   decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Column(
@@ -99,7 +103,7 @@ class _testpageState extends State<testpage> {
                           text: 'قواعد اضافية',
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
-                          colorText: AppColors.fontColor,
+                          colorText: colors.textSecondary,
                           maxLines: 1,
                           textAlign: TextAlign.right,
                         ),
@@ -112,7 +116,7 @@ class _testpageState extends State<testpage> {
                         padding: EdgeInsets.symmetric(
                             horizontal: 12.w, vertical: 4.h),
                         decoration: BoxDecoration(
-                          color: AppColors.scaffoldColor,
+                          color: colors.nestedSurface,
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: TextField(
@@ -120,7 +124,7 @@ class _testpageState extends State<testpage> {
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 14.sp,
-                            color: AppColors.fontColor,
+                            color: colors.textPrimary,
                             fontFamily: 'IBMPlexSansArabic',
                           ),
                           decoration: const InputDecoration(
@@ -145,23 +149,23 @@ class _testpageState extends State<testpage> {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.whiteColor,
-                            foregroundColor: AppColors.primaryColor,
+                            backgroundColor: colors.cardActionBg,
+                            foregroundColor: colors.primary,
                             elevation: 0,
                             padding: EdgeInsets.symmetric(
                                 horizontal: 12.w, vertical: 10.h),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10.r),
-                              side: const BorderSide(color: AppColors.primaryColor),
+                              side: BorderSide(color: colors.primary),
                             ),
                           ),
                           icon: Icon(Icons.add,
-                              color: AppColors.primaryColor, size: 18.w),
+                              color: colors.primary, size: 18.w),
                           label: AutoSizeTextWidget(
                             text: 'إضافة قاعدة جديدة',
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w600,
-                            colorText: AppColors.primaryColor,
+                            colorText: colors.primary,
                             maxLines: 1,
                             textAlign: TextAlign.center,
                           ),
@@ -178,13 +182,18 @@ class _testpageState extends State<testpage> {
                   padding:
                       EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                   decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_month,
-                          color: AppColors.fontColor2, size: 20.w),
+                      Icon(
+                        Icons.calendar_month,
+                        color: context.isDarkMode
+                            ? colors.iconAccent
+                            : colors.textMuted,
+                        size: 20.w,
+                      ),
                       SizedBox(width: 10.w),
                       Expanded(
                         child: Column(
@@ -194,7 +203,7 @@ class _testpageState extends State<testpage> {
                               text: 'بداية ونهاية الدوري',
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
-                              colorText: AppColors.fontColor,
+                              colorText: colors.textSecondary,
                               maxLines: 1,
                               textAlign: TextAlign.right,
                             ),
@@ -204,7 +213,7 @@ class _testpageState extends State<testpage> {
                                   'السبت، 15 فبراير 2025 - الاحد، 20 فبراير 2025',
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w400,
-                              colorText: AppColors.fontColor2,
+                              colorText: colors.textMuted,
                               maxLines: 1,
                               textAlign: TextAlign.right,
                             ),
@@ -263,6 +272,7 @@ class _testpageState extends State<testpage> {
   }
 
   Widget _buildRuleTile(int index) {
+    final colors = context.appColors;
     final item = _rules[index];
     return InkWell(
       onTap: () => setState(() => item.checked = !item.checked),
@@ -270,7 +280,7 @@ class _testpageState extends State<testpage> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: AppColors.scaffoldColor,
+          color: colors.nestedSurface,
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -281,12 +291,12 @@ class _testpageState extends State<testpage> {
               width: 26.w,
               height: 26.w,
               decoration: BoxDecoration(
-                color: item.checked ? AppColors.primaryColor : AppColors.whiteColor,
+                color: item.checked ? colors.primary : colors.surface,
                 borderRadius: BorderRadius.circular(6.r),
-                border: Border.all(color: AppColors.fontColor2),
+                border: Border.all(color: colors.border),
               ),
               child: item.checked
-                  ? Icon(Icons.check, color: AppColors.whiteColor, size: 18.w)
+                  ? Icon(Icons.check, color: Colors.white, size: 18.w)
                   : const SizedBox.shrink(),
             ),
             SizedBox(width: 12.w),
@@ -295,7 +305,7 @@ class _testpageState extends State<testpage> {
                 text: item.text,
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w400,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 maxLines: 5,
                 textAlign: TextAlign.right,
               ),

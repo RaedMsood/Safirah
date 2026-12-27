@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/online_images_widget.dart';
 import '../../../../core/widgets/radio_widget.dart';
@@ -40,7 +41,10 @@ class PayMethodCardWidget extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: name.toString(),
                 fontSize: 11.4.sp,
-                colorText: Colors.grey[700],
+                colorText: context.adaptiveColor(
+                  Colors.grey[700]!,
+                  context.appColors.textPrimary,
+                ),
                 maxLines: 2,
               ),
             ),

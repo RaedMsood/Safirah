@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/state/state.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
@@ -59,8 +60,11 @@ class _TeamMatchesPageState extends ConsumerState<TeamMatchesPage> {
         (state.data.previous.isNotEmpty ? state.data.previous.first.league.imagePath : null) ??
         (state.data.upcoming.isNotEmpty ? state.data.upcoming.first.league.imagePath : null);
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return Scaffold(
-      backgroundColor: AppColors.scaffoldColor,
+      backgroundColor: colors.background,
       body: NestedScrollView(
         floatHeaderSlivers: false,
         physics: const BouncingScrollPhysics(
@@ -75,7 +79,7 @@ class _TeamMatchesPageState extends ConsumerState<TeamMatchesPage> {
               floating: false,
               snap: false,
               automaticallyImplyLeading: false,
-              backgroundColor: Colors.white,
+              backgroundColor: isDark ? colors.background : Colors.white,
               elevation: 0,
               scrolledUnderElevation: 0,
               flexibleSpace: RepaintBoundary(
@@ -92,9 +96,13 @@ class _TeamMatchesPageState extends ConsumerState<TeamMatchesPage> {
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(color: AppColors.fontColor2.withValues(alpha: 0.1)),
+                      border: Border.all(
+                        color: isDark
+                            ? colors.borderSubtle
+                            : AppColors.fontColor2.withValues(alpha: 0.1),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -117,7 +125,7 @@ class _TeamMatchesPageState extends ConsumerState<TeamMatchesPage> {
                           text: resolvedLeagueName,
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w700,
-                          colorText: AppColors.mainColorFont,
+                          colorText: colors.textPrimary,
                         ),
                       ],
                     ),

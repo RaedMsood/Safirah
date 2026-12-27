@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/loading_widget.dart';
 import '../riverpod/order_riverpod.dart';
 import 'order_card_widget.dart';
@@ -23,6 +24,7 @@ class ListForOrdersWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     var state = ref.watch(getAllOrdersProvider);
     var filteredOrders = state.data.orders
         .where((order) => order.status?.id == status || all == true)
@@ -30,7 +32,7 @@ class ListForOrdersWidget extends ConsumerWidget {
 
     return RefreshIndicator(
       color: AppColors.primaryColor,
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       onRefresh: () async {
         ref.invalidate(getAllOrdersProvider);
       },
@@ -47,7 +49,7 @@ class ListForOrdersWidget extends ConsumerWidget {
                       "لا توجد طلبات متاحة لهذه الحالة",
                       style: TextStyle(
                         fontSize: 16.sp,
-                        color: AppColors.fontColor,
+                        color: colors.textSecondary,
                       ),
                     ),
                   )

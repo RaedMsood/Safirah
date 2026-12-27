@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../main.dart';
 import '../../generated/l10n.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import '../widgets/auto_size_text_widget.dart';
 
 /// مدير الإشعارات العلوية المباشرة (OverlayEntry)
@@ -300,10 +301,19 @@ void pressAgainToExit({
   required BuildContext context,
   String? text,
 }) {
+  final colors = context.appColors;
+  final isDark = context.isDarkMode;
+
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       width: 160.w,
       duration: const Duration(seconds: 2),
+      shape: isDark
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              side: BorderSide(color: colors.borderSubtle),
+            )
+          : null,
       content: Container(
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(30.sp)),
         alignment: Alignment.center,
@@ -317,7 +327,9 @@ void pressAgainToExit({
         ),
       ),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: Colors.black54.withValues(alpha: .8),
+      backgroundColor: isDark
+          ? colors.surfaceElevated
+          : Colors.black54.withValues(alpha: .8),
     ),
   );
 }

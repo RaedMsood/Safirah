@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../../../core/constants/app_icons.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../generated/l10n.dart';
 
 class ShowImageSourceWidget extends StatefulWidget {
@@ -32,13 +32,19 @@ class _ShowImageSourceWidgetState extends State<ShowImageSourceWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return AlertDialog(
       title: Text(
         S.of(context).chooseImageSource,
-        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w600,
+          color: colors.textTitle,
+        ),
         textAlign: TextAlign.center,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12.r),
       ),
@@ -55,19 +61,29 @@ class _ShowImageSourceWidgetState extends State<ShowImageSourceWidget> {
                 child: Container(
                   padding: EdgeInsets.symmetric(vertical: 6.h),
                   decoration: BoxDecoration(
-                    color: AppColors.scaffoldColor,
+                    color: colors.nestedSurface,
                     borderRadius: BorderRadius.circular(8.r),
+                    border:
+                        isDark ? Border.all(color: colors.borderSubtle) : null,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SvgPicture.asset(AppIcons.takePhoto),
+                      SvgPicture.asset(
+                        AppIcons.takePhoto,
+                        colorFilter: isDark
+                            ? ColorFilter.mode(
+                                colors.iconAccent,
+                                BlendMode.srcIn,
+                              )
+                            : null,
+                      ),
                       8.h.verticalSpace,
                       Text(
                         S.of(context).takePhoto,
                         style: TextStyle(
                           fontSize: 10.8.sp,
-                          color: AppColors.fontColor2,
+                          color: colors.textMuted,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -86,19 +102,29 @@ class _ShowImageSourceWidgetState extends State<ShowImageSourceWidget> {
                 child: Container(
                   padding: EdgeInsets.symmetric(vertical: 6.h),
                   decoration: BoxDecoration(
-                    color: AppColors.scaffoldColor,
+                    color: colors.nestedSurface,
                     borderRadius: BorderRadius.circular(8.r),
+                    border:
+                        isDark ? Border.all(color: colors.borderSubtle) : null,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SvgPicture.asset(AppIcons.gallery),
+                      SvgPicture.asset(
+                        AppIcons.gallery,
+                        colorFilter: isDark
+                            ? ColorFilter.mode(
+                                colors.iconAccent,
+                                BlendMode.srcIn,
+                              )
+                            : null,
+                      ),
                       8.h.verticalSpace,
                       Text(
                         S.of(context).gallery,
                         style: TextStyle(
                           fontSize: 10.8.sp,
-                          color: AppColors.fontColor2,
+                          color: colors.textMuted,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

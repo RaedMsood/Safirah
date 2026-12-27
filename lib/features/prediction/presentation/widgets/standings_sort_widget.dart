@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/radio_widget.dart';
 import '../../data/model/standings_model.dart';
@@ -18,6 +18,8 @@ class StandingsSortWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final currentScope = ref.watch(standingsScopeProvider);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     // final scopes = [
     //   {'scope': 'week', 'label': S.of(context).weekly},
@@ -46,7 +48,7 @@ class StandingsSortWidget extends ConsumerWidget {
           child: Container(
             height: 46.h,
             decoration: BoxDecoration(
-              color: AppColors.scaffoldColor,
+              color: colors.nestedSurface,
               borderRadius: BorderRadius.circular(8.r),
             ),
             padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -57,7 +59,9 @@ class StandingsSortWidget extends ConsumerWidget {
                   child: AutoSizeTextWidget(
                     text: label,
                     fontSize: 12.4.sp,
-                    colorText: const Color(0xFF4F4A59),
+                    colorText: isDark
+                        ? colors.textPrimary
+                        : const Color(0xFF4F4A59),
                   ),
                 ),
                 RadioWidget(selected: selected),

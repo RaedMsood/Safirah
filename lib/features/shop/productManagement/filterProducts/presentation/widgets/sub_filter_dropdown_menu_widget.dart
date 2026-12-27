@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/dropdown_helper.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../state_mangment/riverpod.dart';
 import 'clear_button_and_done.dart';
 
@@ -21,22 +22,26 @@ class SubFilterDropdownMenuWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     ref.watch(filterProductProvider(idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        6.h.verticalSpace,
-        Flexible(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(8.sp),
-            child: aMenuToDisplayTheSubFilterContentWidget,
+    return ColoredBox(
+      color: colors.surface,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          6.h.verticalSpace,
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(8.sp),
+              child: aMenuToDisplayTheSubFilterContentWidget,
+            ),
           ),
-        ),
-        Divider(
-          color: AppColors.fontColor,
-          thickness: 0.1.sp,
-          height: 4.h,
-        ),
+          Divider(
+            color: isDark ? colors.divider : AppColors.fontColor,
+            thickness: isDark ? 0.5.sp : 0.1.sp,
+            height: 4.h,
+          ),
         ClearButtonAndDone(
           idCategory: idCategory,
           doneOnTap: () {
@@ -66,6 +71,7 @@ class SubFilterDropdownMenuWidget extends ConsumerWidget {
           },
         ),
       ],
+      ),
     );
   }
 }

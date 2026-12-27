@@ -102,6 +102,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 import '../page/create_league_page.dart';
@@ -141,13 +142,15 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
   }
 
   Future<void> _showLogoSourceSheet(BuildContext context) async {
+    final colors = context.appColors;
     await showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) {
+        final sheetColors = ctx.appColors;
         return SafeArea(
           child: Padding(
             padding: EdgeInsets.all(16.w),
@@ -155,7 +158,10 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.photo_library),
+                  leading: Icon(
+                    Icons.photo_library,
+                    color: ctx.isDarkMode ? sheetColors.iconAccent : null,
+                  ),
                   title: const Text('اختيار من المعرض'),
                   onTap: () async {
                     Navigator.of(ctx).pop();
@@ -163,7 +169,10 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.camera_alt),
+                  leading: Icon(
+                    Icons.camera_alt,
+                    color: ctx.isDarkMode ? sheetColors.iconAccent : null,
+                  ),
                   title: const Text('التقاط من الكاميرا'),
                   onTap: () async {
                     Navigator.of(ctx).pop();
@@ -180,6 +189,7 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final path = (logoLocalPath ?? '').trim();
 
     return Column(
@@ -188,7 +198,7 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
         AutoSizeTextWidget(
           text: 'شعار الدوري',
           fontSize: 12.sp,
-          colorText: Colors.black,
+          colorText: colors.textTitle,
         ),
         SizedBox(height: 6.h),
         GestureDetector(
@@ -197,7 +207,7 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
             height: 90.h,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: ClipRRect(
@@ -208,10 +218,19 @@ class CreateLeagueLogoPickerWidget extends StatelessWidget {
                       width: double.infinity,
                       height: 90.h,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          const Icon(Icons.upload, color: Colors.grey),
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.upload,
+                        color: context.isDarkMode
+                            ? colors.iconAccent
+                            : Colors.grey,
+                      ),
                     )
-                  : const Icon(Icons.upload, color: Colors.grey),
+                  : Icon(
+                      Icons.upload,
+                      color: context.isDarkMode
+                          ? colors.iconAccent
+                          : Colors.grey,
+                    ),
             ),
           ),
         ),

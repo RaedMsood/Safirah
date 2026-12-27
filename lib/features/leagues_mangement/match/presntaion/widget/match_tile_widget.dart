@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../match_term_event/presntation/page/add_event_match_page.dart';
@@ -114,6 +115,11 @@ class MatchTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor =
+        isDark ? colors.borderSubtle : const Color(0xffF2F0FB);
+    final penaltyAccent = isDark ? colors.primary : AppColors.secondaryColor;
     final dt = match.matchDate;
     final scorePresentation = buildMatchScorePresentation(
       match,
@@ -139,7 +145,7 @@ class MatchTileWidget extends StatelessWidget {
               text: dateText,
             ),
           ),
-          const Divider(height: 1, color: Color(0xffF2F0FB)),
+          Divider(height: 1, color: dividerColor),
           ListTile(
             title: Row(
 
@@ -177,16 +183,18 @@ class MatchTileWidget extends StatelessWidget {
                           vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.secondaryColor.withValues(alpha: .08),
+                          color: penaltyAccent.withValues(
+                              alpha: isDark ? 0.14 : .08),
                           borderRadius: BorderRadius.circular(20.r),
                           border: Border.all(
-                            color: AppColors.secondaryColor.withValues(alpha: .28),
+                            color: penaltyAccent.withValues(
+                                alpha: isDark ? 0.45 : .28),
                           ),
                         ),
                         child: AutoSizeTextWidget(
                           text: penaltyDisplayText,
                           fontSize: 9.5.sp,
-                          colorText: AppColors.secondaryColor,
+                          colorText: penaltyAccent,
                         ),
                       ),
                     ],

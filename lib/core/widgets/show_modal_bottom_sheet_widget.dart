@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../features/leagues_mangement/leagues/persntaion/widget/radio_dot_widget.dart';
 import '../constants/app_icons.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 import 'buttons/icon_button_widget.dart';
 
@@ -70,12 +71,14 @@ Future<T?> showModalBottomSheetWidget<T>({
   Color? backgroundColor,
   bool dismissOnOuterTap = false,
 }) {
+  final colors = context.appColors;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: false,
-    backgroundColor:
-        dismissOnOuterTap ? Colors.transparent : backgroundColor ?? Colors.white,
+    backgroundColor: dismissOnOuterTap
+        ? Colors.transparent
+        : backgroundColor ?? colors.surface,
     shape: dismissOnOuterTap
         ? null
         : RoundedRectangleBorder(
@@ -107,11 +110,12 @@ Future<T?> scrollShowModalBottomSheetWidget<T>({
   Color? backgroundColor,
   double? fontSize,
 }) {
+  final colors = context.appColors;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: false,
-    backgroundColor: backgroundColor ?? Colors.white,
+    backgroundColor: backgroundColor ?? colors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(16.r),
@@ -119,6 +123,7 @@ Future<T?> scrollShowModalBottomSheetWidget<T>({
       ),
     ),
     builder: (sheetContext) {
+      final sheetColors = sheetContext.appColors;
       return KeyboardAwareBottomSheet(
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -135,7 +140,9 @@ Future<T?> scrollShowModalBottomSheetWidget<T>({
                   top: 8.h,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE9E6F3),
+                  color: sheetContext.isDarkMode
+                      ? sheetColors.border.withValues(alpha: 0.6)
+                      : const Color(0xFFE9E6F3),
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -144,7 +151,7 @@ Future<T?> scrollShowModalBottomSheetWidget<T>({
                   12.w.horizontalSpace,
                   AutoSizeTextWidget(
                     text: title,
-                    colorText: AppColors.fontColor,
+                    colorText: sheetColors.textSecondary,
                     fontSize: fontSize ?? 14.sp,
                   ),
                   const Spacer(),
@@ -185,6 +192,8 @@ Future<void> showSelectorSheet<T>({
     useSafeArea: false,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
+      final sheetColors = sheetContext.appColors;
+      final isDark = sheetContext.isDarkMode;
       return KeyboardAwareBottomSheet(
         topSafeArea: false,
         child: Container(
@@ -193,7 +202,7 @@ Future<void> showSelectorSheet<T>({
             maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
           ),
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: isDark ? sheetColors.surface : Colors.grey.shade200,
             borderRadius: BorderRadius.only(
               topRight: Radius.circular(16.r),
               topLeft: Radius.circular(16.r),
@@ -208,7 +217,7 @@ Future<void> showSelectorSheet<T>({
                   AutoSizeTextWidget(
                     text: title,
                     fontSize: 12.sp,
-                    colorText: Colors.grey[600],
+                    colorText: isDark ? sheetColors.textMuted : Colors.grey[600],
                   ),
                   SizedBox(height: 10.h),
                   Flexible(
@@ -229,9 +238,22 @@ Future<void> showSelectorSheet<T>({
                               ),
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? const Color(0xFFEFF3FF)
-                                    : Colors.white,
+                                    ? (isDark
+                                        ? sheetColors.primary
+                                            .withValues(alpha: 0.16)
+                                        : const Color(0xFFEFF3FF))
+                                    : (isDark
+                                        ? sheetColors.nestedSurface
+                                        : Colors.white),
                                 borderRadius: BorderRadius.circular(12.r),
+                                border: isDark
+                                    ? Border.all(
+                                        color: selected
+                                            ? sheetColors.primary
+                                            : sheetColors.border
+                                                .withValues(alpha: 0.45),
+                                      )
+                                    : null,
                               ),
                               child: Row(
                                 mainAxisAlignment:
@@ -239,6 +261,7 @@ Future<void> showSelectorSheet<T>({
                                 children: [
                                   AutoSizeTextWidget(
                                     text: labelOf(opt),
+                                    colorText: sheetColors.textTitle,
                                   ),
                                   RadioDotWidget(
                                     selected: selected,
@@ -256,7 +279,9 @@ Future<void> showSelectorSheet<T>({
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E1846),
+                        backgroundColor: isDark
+                            ? sheetColors.primaryButtonBg
+                            : const Color(0xFF1E1846),
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14.r),
@@ -294,11 +319,12 @@ Future<T?> showTitledBottomSheet<T>({
   Color? backgroundColor,
   double? fontSize,
 }) {
+  final colors = context.appColors;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: false,
-    backgroundColor: backgroundColor ?? Colors.white,
+    backgroundColor: backgroundColor ?? colors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(16.r),
@@ -306,6 +332,7 @@ Future<T?> showTitledBottomSheet<T>({
       ),
     ),
     builder: (sheetContext) {
+      final sheetColors = sheetContext.appColors;
       return KeyboardAwareBottomSheet(
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -322,7 +349,9 @@ Future<T?> showTitledBottomSheet<T>({
                   top: 8.h,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.fontColor2.withValues(alpha: 0.2),
+                  color: sheetContext.isDarkMode
+                      ? sheetColors.border.withValues(alpha: 0.6)
+                      : AppColors.fontColor2.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -331,7 +360,7 @@ Future<T?> showTitledBottomSheet<T>({
                   12.w.horizontalSpace,
                   AutoSizeTextWidget(
                     text: title,
-                    colorText: AppColors.mainColorFont,
+                    colorText: sheetColors.textPrimary,
                     fontSize: fontSize ?? 14.sp,
                   ),
                   const Spacer(),

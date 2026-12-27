@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../match/data/model/match_model.dart';
@@ -34,6 +35,8 @@ class MatchAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final termState = ref.watch(matchTermCounterProvider(matchSyncId));
     final matchState = ref.watch(getFullMatchDataProvider(matchSyncId));
     final scoreLabel = buildMatchScoreLabel(
@@ -41,9 +44,7 @@ class MatchAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
     );
 
     return SecondaryAppBarWidget(
-
       title: 'احداث المباراة',
-
       actions: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 4.w),
@@ -51,10 +52,15 @@ class MatchAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
             constraints: BoxConstraints(maxWidth: 170.w),
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12.r),
-              border:
-                  const Border.fromBorderSide(BorderSide(color: Color(0x2E1D1750))),
+              border: Border.fromBorderSide(
+                BorderSide(
+                  color: isDark
+                      ? colors.borderSubtle
+                      : const Color(0x2E1D1750),
+                ),
+              ),
             ),
             child: AutoSizeTextWidget(
               text: scoreLabel,
@@ -62,7 +68,7 @@ class MatchAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
               maxFontSize: 12,
               minFontSize: 8,
               fontWeight: FontWeight.w700,
-              colorText: AppColors.secondaryColor,
+              colorText: isDark ? colors.textTitle : AppColors.secondaryColor,
             ),
           ),
         ),
@@ -71,7 +77,7 @@ class MatchAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: AppColors.secondaryColor,
+              color: colors.primaryButtonBg,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: AutoSizeTextWidget(

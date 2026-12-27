@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
+
 class GeneralDesignForOrderDetailsWidget extends StatelessWidget {
   final String title;
   final double? fontSize;
@@ -16,6 +17,9 @@ class GeneralDesignForOrderDetailsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -25,21 +29,23 @@ class GeneralDesignForOrderDetailsWidget extends StatelessWidget {
             text: title,
             fontSize: fontSize ?? 11.6.sp,
             fontWeight: FontWeight.w400,
-            colorText: AppColors.mainColorFont,
+            colorText: colors.textPrimary,
           ),
         ),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all( 8.sp),
+          padding: EdgeInsets.all(8.sp),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(8.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.015),
-                blurRadius: 1.r,
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.015),
+                      blurRadius: 1.r,
+                    ),
+                  ],
           ),
           child: child,
         ),

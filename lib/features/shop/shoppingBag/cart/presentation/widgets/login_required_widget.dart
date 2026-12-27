@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
@@ -26,7 +26,7 @@ class LoginRequiredWidget extends StatelessWidget {
           AutoSizeTextWidget(
             text: S.of(context).pleaseLoginToContinue,
             fontSize: 12.5.sp,
-            colorText: AppColors.fontColor,
+            colorText: context.appColors.textSecondary,
           ),
           12.h.verticalSpace,
           DefaultButtonWidget(

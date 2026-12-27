@@ -5,6 +5,7 @@ import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/logo_shimmer_widget.dart';
 import '../riverpod/wishlist_riverpod.dart';
 import '../widgets/add_goods_widget.dart';
@@ -30,9 +31,11 @@ class ProductsByListPage extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     var state = ref.watch(getProductsByListProvider(listId));
     var wishlistStateNotifier = ref.watch(wishlistProvider.notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? colors.background : Colors.white,
       appBar: AppBarForWishlistWidget(
         title: listName,
         centerTitle: false,
@@ -47,6 +50,7 @@ class ProductsByListPage extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         color: AppColors.primaryColor,
+        backgroundColor: colors.surface,
         onRefresh: () async {
           ref.invalidate(getProductsByListProvider(listId));
         },
@@ -58,7 +62,7 @@ class ProductsByListPage extends ConsumerWidget {
             widgetOfData: Column(
               children: [
                 Divider(
-                  color: AppColors.greySwatch.shade200,
+                  color: isDark ? colors.divider : AppColors.greySwatch.shade200,
                   height: 0.6.h,
                 ),
                 8.h.verticalSpace,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/bottomNavbar/bottom_navigation_bar_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
@@ -13,11 +14,14 @@ class OrderSuccessDialogWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24.sp),
+        border: isDark ? Border.all(color: colors.borderSubtle) : null,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -29,12 +33,19 @@ class OrderSuccessDialogWidget extends ConsumerWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
-                colors: [
-                  AppColors.secondaryColor,
-                  AppColors.secondarySwatch.shade900,
-                  AppColors.secondarySwatch.shade700,
-                  AppColors.secondarySwatch.shade600.withValues(alpha: .92),
-                ],
+                colors: isDark
+                    ? [
+                        AppColors.primaryColor,
+                        AppColors.primarySwatch.shade600,
+                        AppColors.primarySwatch.shade700,
+                      ]
+                    : [
+                        AppColors.secondaryColor,
+                        AppColors.secondarySwatch.shade900,
+                        AppColors.secondarySwatch.shade700,
+                        AppColors.secondarySwatch.shade600
+                            .withValues(alpha: .92),
+                      ],
               ),
             ),
             child: Icon(
@@ -56,7 +67,7 @@ class OrderSuccessDialogWidget extends ConsumerWidget {
                 .of(context)
                 .yourOrderHasBeenSuccessfulPlacedThankYouForShoppingWithUs,
             fontSize: 12.sp,
-            colorText: AppColors.fontColor,
+            colorText: colors.textSecondary,
             maxLines: 3,
             textAlign: TextAlign.center,
           ),

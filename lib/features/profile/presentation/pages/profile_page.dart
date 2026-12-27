@@ -8,10 +8,12 @@ import '../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../generated/l10n.dart';
 import '../../../../../services/auth/auth.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/main_app_bar_widget.dart';
 import '../../../shop/address/presentation/pages/view_all_address_page.dart';
 import '../../../shop/productManagement/wishlist/presentation/pages/wishlist_page.dart';
 import '../../../shop/productManagement/wishlist/presentation/riverpod/wishlist_riverpod.dart';
+import '../../../user_teams/presentation/pages/my_user_teams_page.dart';
 import 'privacy_policy_page.dart';
 import 'settings_page.dart';
 import 'terms_and_conditions_page.dart';
@@ -49,6 +51,13 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 spacing: 12.h,
                 children: [
+                  ListTileProfileWidget(
+                    title: 'فرقي الخاصة',
+                    icon: AppIcons.myLeagues,
+                    onTap: () {
+                      navigateTo(context, const MyUserTeamsPage());
+                    },
+                  ),
                   ListTileProfileWidget(
                     title: S.of(context).personalInfo,
                     icon: AppIcons.personalInfo,
@@ -126,8 +135,17 @@ class _ProfilePageState extends State<ProfilePage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
 
-                AutoSizeTextWidget(text:  '  تم التطوير بواسطة ',colorText: AppColors.secondaryColor,),
-                AutoSizeTextWidget(text:  'Algonest ',colorText: AppColors.primaryColor),
+                AutoSizeTextWidget(
+                  text: '  تم التطوير بواسطة ',
+                  colorText: context.adaptiveColor(
+                    AppColors.secondaryColor,
+                    context.appColors.textSecondary,
+                  ),
+                ),
+                AutoSizeTextWidget(
+                  text: 'Algonest ',
+                  colorText: context.appColors.primary,
+                ),
 
               ],
             ),        20.h.verticalSpace,

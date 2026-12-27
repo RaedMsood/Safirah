@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_statistics_model.dart';
 import 'match_statistics_row_widget.dart';
@@ -21,11 +22,17 @@ class MatchStatisticsCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
+          width: 1,
+        ),
       ),
       child: Column(
         children: [
@@ -36,10 +43,10 @@ class MatchStatisticsCardWidget extends StatelessWidget {
               text: title,
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
-              colorText: AppColors.fontColor,
+              colorText: isDark ? colors.textPrimary : AppColors.fontColor,
             ),
           ),
-          const Divider(height: 1, color: Color(0xfff5f3f9)),
+          Divider(height: 1, color: dividerColor),
 
           // Stat Rows
           ListView.separated(
@@ -48,7 +55,7 @@ class MatchStatisticsCardWidget extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: statsList.length,
             separatorBuilder: (context, index) =>
-                const Divider(height: 1, color: Color(0xfff5f3f9)),
+                Divider(height: 1, color: dividerColor),
             itemBuilder: (context, index) {
               return MatchStatisticsRowWidget(
                 stat: statsList[index],

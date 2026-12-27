@@ -36,6 +36,59 @@ class LanguageController extends StateNotifier<Locale> {
   }
 }
 
+final themeModeProvider =
+    StateNotifierProvider<ThemeModeController, ThemeMode>((ref) {
+  return ThemeModeController();
+});
+
+class ThemeModeController extends StateNotifier<ThemeMode> {
+  ThemeModeController() : super(ThemeMode.system) {
+    _loadSavedThemeMode();
+  }
+
+  Future<void> _loadSavedThemeMode() async {
+    try {
+      final savedMode = await Auth().getThemeMode();
+      state = _parseMode(savedMode);
+    } catch (e) {
+      state = ThemeMode.system;
+      debugPrint("Error loading theme mode: $e");
+    }
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    state = mode;
+    try {
+      await Auth().setThemeMode(_serializeMode(mode));
+    } catch (e) {
+      debugPrint("Error saving theme mode: $e");
+    }
+  }
+
+  static ThemeMode _parseMode(String value) {
+    switch (value) {
+      case 'dark':
+        return ThemeMode.dark;
+      case 'light':
+        return ThemeMode.light;
+      case 'system':
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  static String _serializeMode(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.dark:
+        return 'dark';
+      case ThemeMode.light:
+        return 'light';
+      case ThemeMode.system:
+        return 'system';
+    }
+  }
+}
+
 final changePhoneNumberProvider = StateNotifierProvider.autoDispose<
     ChangePhoneNumberController, DataState<AuthModel>>(
   (ref) {

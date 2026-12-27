@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../myOrders/data/model/product_order_details_model.dart';
@@ -17,6 +17,7 @@ class ProductReviewsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       child: Column(
@@ -30,7 +31,7 @@ class ProductReviewsWidget extends StatelessWidget {
             margin: EdgeInsets.symmetric(vertical: 14.h),
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 14.h),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Column(
@@ -43,7 +44,7 @@ class ProductReviewsWidget extends StatelessWidget {
                       child: AutoSizeTextWidget(
                         text: S.of(context).comments,
                         fontSize: 13.sp,
-                        colorText: AppColors.mainColorFont,
+                        colorText: colors.textPrimary,
                       ),
                     ),
                     InkWell(
@@ -64,13 +65,13 @@ class ProductReviewsWidget extends StatelessWidget {
                           AutoSizeTextWidget(
                             text: S.of(context).viewAll,
                             fontSize: 9.4.sp,
-                            colorText: AppColors.fontColor,
+                            colorText: colors.textSecondary,
                           ),
                           Icon(
                             Localizations.localeOf(context).languageCode == "ar"
                                 ? Icons.keyboard_arrow_left
                                 : Icons.keyboard_arrow_right,
-                            color: AppColors.fontColor,
+                            color: colors.textSecondary,
                             size: 15.r,
                           ),
                         ],

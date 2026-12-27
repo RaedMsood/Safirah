@@ -15,6 +15,10 @@ class Leagues extends Table {
 
   TextColumn get type => text().nullable()();
 
+  TextColumn get registrationMode => text()
+      .named('registration_mode')
+      .withDefault(const Constant('individual'))();
+
   IntColumn get organizerId => integer().nullable()();
 
   TextColumn get scope => text().nullable()();
@@ -33,7 +37,18 @@ class Leagues extends Table {
 
   BoolColumn get isPrivate => boolean().withDefault(const Constant(false))();
 
+  TextColumn get visibility =>
+      text().withDefault(const Constant('invite_only'))();
+
   TextColumn get status => text().withDefault(const Constant('active'))();
+
+  TextColumn get suspendedReason =>
+      text().named('suspended_reason').nullable()();
+
+  BoolColumn get hasGroups =>
+      boolean().named('has_groups').withDefault(const Constant(false))();
+
+  TextColumn get accessType => text().named('access_type').nullable()();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

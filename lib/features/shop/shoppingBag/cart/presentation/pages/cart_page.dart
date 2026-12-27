@@ -6,6 +6,7 @@ import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -19,16 +20,18 @@ class CartPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     var state = ref.watch(getAllCartProvider);
     ref.watch(cartProvider);
 
     return RefreshIndicator(
       color: AppColors.primaryColor,
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       onRefresh: () async {
         ref.invalidate(getAllCartProvider);
       },
       child: Scaffold(
+        backgroundColor: colors.background,
         appBar: SecondaryAppBarWidget(
           title: S.of(context).cart,
         ),
@@ -58,7 +61,7 @@ class CartPage extends ConsumerWidget {
                       ),
                       AutoSizeTextWidget(
                         text: "${S.of(context).cart} ${S.of(context).empty}",
-                        colorText: Colors.black87,
+                        colorText: colors.textTitle,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),

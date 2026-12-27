@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 
 class KnockoutRuleSelectorWidget extends StatelessWidget {
@@ -15,13 +16,15 @@ class KnockoutRuleSelectorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AutoSizeTextWidget(
           text: 'في دور خروج المغلوب',
           fontSize: 12.sp,
-          colorText: AppColors.secondaryColor,
+          colorText: isDark ? colors.textTitle : AppColors.secondaryColor,
         ),
         8.h.verticalSpace,
         Row(
@@ -61,7 +64,10 @@ class _RadioOptionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final bool selected = value == groupValue;
+    final accentColor = isDark ? colors.primary : AppColors.secondaryColor;
 
     return Expanded(
       child: InkWell(
@@ -70,11 +76,13 @@ class _RadioOptionWidget extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 4.w),
           decoration: BoxDecoration(
-            color:
-                selected ? AppColors.secondaryColor.withOpacity(0.1) : Colors.white,
+            color: selected
+                ? accentColor.withValues(alpha: isDark ? 0.16 : 0.1)
+                : colors.surface,
             border: Border.all(
-              color:
-                  selected ? AppColors.secondaryColor : Colors.grey.shade300,
+              color: selected
+                  ? accentColor
+                  : (isDark ? colors.borderSubtle : Colors.grey.shade300),
             ),
             borderRadius: BorderRadius.circular(12.r),
           ),
@@ -84,7 +92,7 @@ class _RadioOptionWidget extends StatelessWidget {
                 value: value,
                 groupValue: groupValue,
                 onChanged: (_) => onChanged(value),
-                activeColor: AppColors.secondaryColor,
+                activeColor: accentColor,
               ),
               Expanded(
                 child: Text(
@@ -92,8 +100,8 @@ class _RadioOptionWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: selected
-                        ? AppColors.secondaryColor
-                        : Colors.black87,
+                        ? accentColor
+                        : (isDark ? colors.textPrimary : Colors.black87),
                   ),
                 ),
               ),

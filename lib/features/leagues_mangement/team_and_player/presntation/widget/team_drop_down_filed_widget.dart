@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../data/model/team_model.dart';
 import '../state_mangment/riverpod.dart';
@@ -38,11 +38,13 @@ class TeamDropdownFieldWidget extends ConsumerWidget {
         .read(playerLeagueRefreshProvider(leagueSyncId).notifier)
         .refresh(),
     keepPreviousDataWhileLoading: true,
-    dataBuilder: (team) { return Container(
+    dataBuilder: (team) {
+      final colors = context.appColors;
+      return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12.r),
-          color: Colors.white,
+          color: colors.surface,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,11 +54,12 @@ class TeamDropdownFieldWidget extends ConsumerWidget {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10.r),
-                color: AppColors.scaffoldColor,
+                color: colors.nestedSurface,
               ),
               padding: EdgeInsets.all(10.w),
               child: DropdownButtonFormField<int>(
-                dropdownColor: Colors.white,
+                dropdownColor: colors.surface,
+                iconEnabledColor: colors.iconMuted,
                 initialValue: selectedId != null &&
                     team.any((e) => e.id == selectedId)
                     ? selectedId
@@ -91,7 +94,7 @@ class TeamDropdownFieldWidget extends ConsumerWidget {
                 },
                 hint: AutoSizeTextWidget(
                   text: hintText ?? 'اسم الفريق',
-                  colorText: AppColors.fontColor2,
+                  colorText: colors.inputHint,
                   fontSize: 11.sp,
                 ),
                 decoration: const InputDecoration(

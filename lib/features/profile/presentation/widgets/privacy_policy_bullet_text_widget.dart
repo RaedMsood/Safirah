@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 class PrivacyPolicyBulletTextWidget extends StatelessWidget {
   final String text;
@@ -14,7 +15,8 @@ class PrivacyPolicyBulletTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isHighlighted ? AppColors.mainColorFont : AppColors.fontColor;
+    final colors = context.appColors;
+    final color = isHighlighted ? colors.textPrimary : colors.textSecondary;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 8.h),
@@ -28,8 +30,10 @@ class PrivacyPolicyBulletTextWidget extends StatelessWidget {
               height: 5.sp,
               decoration: BoxDecoration(
                 color: isHighlighted
-                    ? AppColors.primaryColor
-                    : AppColors.secondaryColor.withValues(alpha: .8),
+                    ? colors.primary
+                    : (context.isDarkMode
+                        ? colors.primary.withValues(alpha: .85)
+                        : AppColors.secondaryColor.withValues(alpha: .8)),
                 shape: BoxShape.circle,
               ),
             ),

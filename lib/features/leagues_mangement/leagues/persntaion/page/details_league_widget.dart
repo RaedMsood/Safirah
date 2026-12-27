@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safirah/core/helpers/navigateTo.dart';
 import 'package:safirah/features/profile/presentation/pages/settings_page.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../../authorization/authorization_service.dart';
@@ -68,9 +68,20 @@ class _DetailsLeagueWidgetState extends ConsumerState<DetailsLeagueWidget>
         appBar: SecondaryAppBarWidget(
           title: 'تفاصيل الدوري',
           actions: [
-            IconButton(onPressed: (){
-              navigateTo(context, LeagueSettingsPage(leagueSyncId: widget.leagueSyncId,));
-            }, icon:  const Icon(Icons.settings))
+            IconButton(
+              onPressed: () {
+                navigateTo(
+                  context,
+                  LeagueSettingsPage(
+                    leagueSyncId: widget.leagueSyncId,
+                  ),
+                );
+              },
+              icon: Icon(
+                Icons.settings,
+                color: context.appColors.iconPrimary,
+              ),
+            )
           ],
         ),
         body: Column(

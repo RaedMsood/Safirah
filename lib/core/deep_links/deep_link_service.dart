@@ -238,7 +238,10 @@ class DeepLinkService {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         nav.currentState?.push(
           buildAdaptivePageRoute(
-            child: DetailsLeagueUserPage(leagueSyncId: leagueSyncId),
+            child: DetailsLeagueUserPage(
+              leagueSyncId: leagueSyncId,
+              openedViaLink: true,
+            ),
           ),
         );
         _completeNavigationDispatch();

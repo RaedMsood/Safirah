@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/utils/team_color_helper.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
@@ -28,7 +29,9 @@ class MatchStatisticsStatValueWidget extends StatelessWidget {
         text: text,
         fontSize: 12.sp,
         fontWeight: FontWeight.w600,
-        colorText: AppColors.fontColor,
+        colorText: context.isDarkMode
+            ? context.appColors.textPrimary
+            : AppColors.fontColor,
       );
     }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -31,6 +32,8 @@ class DesignCreateANewListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return InkWell(
       onTap: () {
         if (navigator) {
@@ -54,20 +57,22 @@ class DesignCreateANewListWidget extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withValues(alpha: 0.12),
-                    spreadRadius: 1,
-                    blurRadius: 1,
-                  ),
-                ],
+                boxShadow: isDark
+                    ? []
+                    : [
+                        BoxShadow(
+                          color: Colors.grey.withValues(alpha: 0.12),
+                          spreadRadius: 1,
+                          blurRadius: 1,
+                        ),
+                      ],
               ),
               child: CircleAvatar(
-                backgroundColor: backgroundColor ?? Colors.white,
+                backgroundColor: backgroundColor ?? colors.surface,
                 radius: 17.4.sp,
                 child: Icon(
                   Icons.add,
-                  color: addIconColor ?? Colors.black,
+                  color: addIconColor ?? colors.iconPrimary,
                 ),
               ),
             ),
@@ -75,7 +80,7 @@ class DesignCreateANewListWidget extends StatelessWidget {
             AutoSizeTextWidget(
               text: title ?? S.of(context).createANewList,
               fontSize: fontSize ?? 10.8.sp,
-              colorText: colorTitle ?? Colors.black,
+              colorText: colorTitle ?? colors.textTitle,
             ),
           ],
         ),

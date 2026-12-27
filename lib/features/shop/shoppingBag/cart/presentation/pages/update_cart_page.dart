@@ -5,6 +5,7 @@ import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
@@ -83,13 +84,14 @@ class _UpdateCartPageState extends ConsumerState<UpdateCartPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final state = ref.watch(detailsProvider(widget.productId));
     var cartState = ref.watch(cartProvider);
 
     return Container(
       margin: EdgeInsets.only(top: 90.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(8.sp),
           topRight: Radius.circular(8.sp),
@@ -101,7 +103,7 @@ class _UpdateCartPageState extends ConsumerState<UpdateCartPage> {
           height: 38.h,
           margin: EdgeInsets.only(left: 10.w, right: 10.w, top: 10.h),
           decoration: BoxDecoration(
-            color: AppColors.secondaryColor,
+            color: colors.primaryButtonBg,
             borderRadius: BorderRadius.circular(8.r),
           ),
           child: Center(
@@ -202,7 +204,7 @@ class _UpdateCartPageState extends ConsumerState<UpdateCartPage> {
                                   stateKey: 'update:${widget.productId}',
                                   printingPrice: state.data.productPrintingPrice
                                       .toString(),
-                                  color: AppColors.scaffoldColor,
+                                  color: colors.nestedSurface,
                                 ),
                               ),
                             ),
@@ -231,7 +233,7 @@ class _UpdateCartPageState extends ConsumerState<UpdateCartPage> {
                     padding: EdgeInsets.symmetric(horizontal: 12.w),
                     child: DefaultButtonWidget(
                       text: S.of(context).refresh,
-                      background: AppColors.secondaryColor,
+                      background: colors.primaryButtonBg,
                       height: 38.h,
                       textSize: 13.6.sp,
                       isLoading: cartState.stateData == States.loading,

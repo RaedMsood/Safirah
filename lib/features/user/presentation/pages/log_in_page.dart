@@ -8,6 +8,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -51,16 +52,19 @@ class _LogInPageState extends ConsumerState<LogInPage> {
   @override
   Widget build(BuildContext context) {
     var state = ref.watch(userProvider);
+    final colors = context.appColors;
+    final bgColor =
+        context.isDarkMode ? colors.background : AppColors.secondaryColor;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: AppColors.secondaryColor,
+        systemNavigationBarColor: bgColor,
         systemNavigationBarIconBrightness: Brightness.light,
-        systemNavigationBarDividerColor: AppColors.secondaryColor,
+        systemNavigationBarDividerColor: bgColor,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.secondaryColor,
+        backgroundColor: bgColor,
         body: Align(
           alignment: Alignment.bottomCenter,
           child: SafeArea(
@@ -137,7 +141,7 @@ class _LogInPageState extends ConsumerState<LogInPage> {
                               text:
                               ' يرجى إدخال رقم مرتبط بالواتساب الخاص بك لأن رمز التحقق OTP سيصل إليه.',
                               fontSize: 9.8.sp,
-                              colorText: AppColors.fontColor2,
+                              colorText: colors.textMuted,
                               fontWeight: FontWeight.w400,
                               maxLines: 3,
                             ),

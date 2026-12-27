@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../live_goal_flash_widget.dart';
 import 'match_date_countdown_widget.dart';
@@ -47,6 +47,10 @@ class MatchHeaderScoreWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final statusTextColor =
+        isDark ? colors.textSecondary : const Color(0xff454545);
     final statusId = status?.toInt() ?? 0;
     final isLive = statusId == 2 ||
         statusId == 3 ||
@@ -68,7 +72,7 @@ class MatchHeaderScoreWidget extends StatelessWidget {
               text: homeScore.toString(),
               fontSize: scoreFontSize,
               fontWeight: FontWeight.w700,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -76,7 +80,7 @@ class MatchHeaderScoreWidget extends StatelessWidget {
                 text: '-',
                 fontSize: scoreFontSize,
                 fontWeight: FontWeight.w700,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
               ),
             ),
             // Away Score (Left side under Away Logo in RTL)
@@ -84,7 +88,7 @@ class MatchHeaderScoreWidget extends StatelessWidget {
               text: awayScore.toString(),
               fontSize: scoreFontSize,
               fontWeight: FontWeight.w700,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
           ],
         ),
@@ -92,7 +96,7 @@ class MatchHeaderScoreWidget extends StatelessWidget {
           AutoSizeTextWidget(
             text: _resolveStatusText(matchTimeState, statusId),
             fontSize: 9.sp,
-            colorText: const Color(0xff454545),
+            colorText: statusTextColor,
           ),
       ],
     );
@@ -114,7 +118,7 @@ class MatchHeaderScoreWidget extends StatelessWidget {
             AutoSizeTextWidget(
               text: _resolveStatusText(matchTimeState, statusId),
               fontSize: 9.sp,
-              colorText: const Color(0xff454545),
+              colorText: statusTextColor,
             ),
           ],
         ],

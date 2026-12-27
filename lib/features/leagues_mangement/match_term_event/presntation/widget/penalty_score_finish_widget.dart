@@ -6,6 +6,7 @@ import '../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/text_form_field.dart';
@@ -78,6 +79,8 @@ class _PenaltyScoreFinishWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final state = ref.watch(penaltyShootoutFinishProvider);
     final isStandaloneScreen = widget.isStandaloneScreen;
     final outerPadding = isStandaloneScreen
@@ -97,9 +100,9 @@ class _PenaltyScoreFinishWidgetState
         ),
         padding: cardPadding,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(isStandaloneScreen ? 20.r : 12.r),
-          boxShadow: isStandaloneScreen
+          boxShadow: isStandaloneScreen && !isDark
               ? [
                   BoxShadow(
                     color: AppColors.secondaryColor.withValues(alpha: .08),
@@ -109,8 +112,10 @@ class _PenaltyScoreFinishWidgetState
                 ]
               : null,
           border: Border.all(
-            color: AppColors.secondaryColor
-                .withValues(alpha: isStandaloneScreen ? .18 : .12),
+            color: isDark
+                ? colors.borderSubtle
+                : AppColors.secondaryColor
+                    .withValues(alpha: isStandaloneScreen ? .18 : .12),
           ),
         ),
         child: Column(
@@ -123,14 +128,14 @@ class _PenaltyScoreFinishWidgetState
               fontSize: titleFontSize,
               fontWeight: FontWeight.w700,
               textAlign: TextAlign.center,
-              colorText: AppColors.secondaryColor,
+              colorText: isDark ? colors.textTitle : AppColors.secondaryColor,
             ),
             (isStandaloneScreen ? 10.h : 6.h).verticalSpace,
             AutoSizeTextWidget(
               text: 'أدخل نتيجة البلنتيات النهائية ثم أنهِ المباراة.',
               fontSize: subtitleFontSize,
               textAlign: TextAlign.center,
-              colorText: Colors.black87,
+              colorText: isDark ? colors.textSecondary : Colors.black87,
               maxLines: 2,
             ),
             sectionSpacing.verticalSpace,
@@ -209,6 +214,7 @@ class _PenaltyTeamField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -222,7 +228,9 @@ class _PenaltyTeamField extends StatelessWidget {
         TextFormFieldWidget(
           controller: controller,
           type: TextInputType.number,
-          fillColor: AppColors.scaffoldColor,
+          fillColor: context.isDarkMode
+              ? colors.inputFillNested
+              : AppColors.scaffoldColor,
           hintText: '0',
           textAlign: TextAlign.center,
           fontSizeText: isStandaloneScreen ? 16.sp : null,

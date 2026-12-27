@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/helpers/navigateTo.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/online_images_widget.dart';
 import '../../data/model/matches_predictions_model.dart';
@@ -23,6 +24,9 @@ class LiveMatchItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final teamTextColor = isDark ? colors.textPrimary : AppColors.fontColor;
     return GestureDetector(
       onTap: isInMatchesTeam == true
           ? null
@@ -60,7 +64,7 @@ class LiveMatchItemWidget extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    colorText: AppColors.fontColor,
+                    colorText: teamTextColor,
                   ),
                 ],
               ),
@@ -109,7 +113,7 @@ class LiveMatchItemWidget extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    colorText: AppColors.fontColor,
+                    colorText: teamTextColor,
                   ),
                 ],
               ),

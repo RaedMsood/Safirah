@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../generated/l10n.dart';
 
 class ConfirmLeavePageDialogWidget extends StatelessWidget {
@@ -8,12 +8,14 @@ class ConfirmLeavePageDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return AlertDialog(
       title: Text(
         S.of(context).confirmLeavePageTitle,
         style: TextStyle(
           fontSize: 14.sp,
           fontWeight: FontWeight.w500,
+          color: colors.textTitle,
         ),
       ),
       content: Text(
@@ -21,10 +23,10 @@ class ConfirmLeavePageDialogWidget extends StatelessWidget {
         style: TextStyle(
           fontSize: 11.8.sp,
           fontWeight: FontWeight.w400,
-          color: AppColors.fontColor,
+          color: colors.textSecondary,
         ),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       actions: [
         TextButton(
           onPressed: () {
@@ -33,7 +35,7 @@ class ConfirmLeavePageDialogWidget extends StatelessWidget {
           child: Text(
             S.of(context).confirmLeavePageContinue,
             style: TextStyle(
-              color: AppColors.secondaryColor,
+              color: colors.secondaryButtonFg,
               fontSize: 11.sp,
             ),
           ),
@@ -43,8 +45,8 @@ class ConfirmLeavePageDialogWidget extends StatelessWidget {
             Navigator.of(context).pop(true);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.secondaryColor,
-            foregroundColor: Colors.white,
+            backgroundColor: colors.primaryButtonBg,
+            foregroundColor: colors.primaryButtonFg,
           ),
           child: Text(
             ' ${S.of(context).confirmLeavePageBack} ',

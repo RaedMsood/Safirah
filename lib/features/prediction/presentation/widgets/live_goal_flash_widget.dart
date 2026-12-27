@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class LiveGoalFlashWidget extends StatefulWidget {
@@ -102,6 +102,7 @@ class _LiveGoalFlashWidgetState extends State<LiveGoalFlashWidget>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -131,7 +132,7 @@ class _LiveGoalFlashWidgetState extends State<LiveGoalFlashWidget>
                                 text: 'هدف',
                                 fontSize: 10.sp,
                                 fontWeight: FontWeight.w800,
-                                colorText: AppColors.mainColorFont,
+                                colorText: colors.textPrimary,
                               ),
                           ],
                         );
@@ -156,14 +157,14 @@ class _LiveGoalFlashWidgetState extends State<LiveGoalFlashWidget>
               children: [
                 if (widget.lastGoalSide == 'home') ...[
                   // Away side (Left in RTL layout means Home is Right, Away is Left)
-                  Icon(Icons.arrow_back, color: AppColors.mainColorFont, size: 10.r),
+                  Icon(Icons.arrow_back, color: colors.textPrimary, size: 10.r),
                   3.w.horizontalSpace,
-                  Icon(Icons.sports_soccer, color: AppColors.mainColorFont, size: 13.r),
+                  Icon(Icons.sports_soccer, color: colors.textPrimary, size: 13.r),
                 ] else if (widget.lastGoalSide == 'away') ...[
                   // Home side (Right in RTL layout)
-                  Icon(Icons.sports_soccer, color: AppColors.mainColorFont, size: 13.r),
+                  Icon(Icons.sports_soccer, color: colors.textPrimary, size: 13.r),
                   3.w.horizontalSpace,
-                  Icon(Icons.arrow_forward, color: AppColors.mainColorFont, size: 10.r),
+                  Icon(Icons.arrow_forward, color: colors.textPrimary, size: 10.r),
                 ]
               ],
             ),

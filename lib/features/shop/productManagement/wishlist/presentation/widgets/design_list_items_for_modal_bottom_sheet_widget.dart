@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/online_images_widget.dart';
 
@@ -27,8 +28,10 @@ class DesignListItemsForModalBottomSheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
-      color: Colors.white,
+      color: colors.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -90,7 +93,7 @@ class DesignListItemsForModalBottomSheetWidget extends StatelessWidget {
             ],
           ),
           Divider(
-            color: AppColors.greySwatch.shade50,
+            color: isDark ? colors.divider : AppColors.greySwatch.shade50,
           ),
         ],
       ),

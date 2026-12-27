@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_lineups_model.dart';
 import 'match_lineups_subbed_player_row_widget.dart';
@@ -117,11 +118,17 @@ class MatchLineupsBenchWidget extends StatelessWidget {
       return 0;
     });
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,12 +141,12 @@ class MatchLineupsBenchWidget extends StatelessWidget {
                 text: 'مقاعد البدلاء',
                 fontWeight: FontWeight.w800,
                 fontSize: 13.sp,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
               ),
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xfff5f3f9)),
+          Divider(height: 1, color: dividerColor),
 
           // List of bench items
           ListView.separated(
@@ -148,7 +155,7 @@ class MatchLineupsBenchWidget extends StatelessWidget {
             padding: EdgeInsets.zero,
             itemCount: items.length,
             separatorBuilder: (context, index) =>
-                const Divider(height: 1, color: Color(0xfff5f3f9)),
+                Divider(height: 1, color: dividerColor),
             itemBuilder: (context, index) {
               final item = items[index];
               if (item.isSubbed) {

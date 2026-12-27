@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class MatchDetailsTabHeaderDelegate extends SliverPersistentHeaderDelegate {
   final PreferredSizeWidget child;
@@ -19,7 +19,7 @@ class MatchDetailsTabHeaderDelegate extends SliverPersistentHeaderDelegate {
       BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      color: context.isDarkMode ? context.appColors.background : Colors.white,
       child: child,
     );
   }

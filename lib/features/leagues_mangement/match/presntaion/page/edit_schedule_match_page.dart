@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/state/check_state_in_post_api_data_widget.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/buttons/default_button.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
@@ -111,6 +112,7 @@ class _EditScheduleMatchPageState extends ConsumerState<EditScheduleMatchPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final scheduleState = ref.watch(scheduleMatchProvider);
     final matchState = ref.watch(getFullMatchDataProvider(widget.matchSyncId));
 
@@ -141,6 +143,7 @@ class _EditScheduleMatchPageState extends ConsumerState<EditScheduleMatchPage> {
     }
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: const SecondaryAppBarWidget(
         title: 'تعديل جدولة المباراة',
       ),
@@ -182,8 +185,13 @@ class _EditScheduleMatchPageState extends ConsumerState<EditScheduleMatchPage> {
                           child: TextFormFieldWidget(
                             controller: dateMatch,
                             type: TextInputType.text,
-                            fillColor: Colors.white,
-                            suffixIcon: const Icon(Icons.date_range),
+                            fillColor: colors.inputFill,
+                            suffixIcon: Icon(
+                              Icons.date_range,
+                              color: context.isDarkMode
+                                  ? colors.iconAccent
+                                  : colors.iconMuted,
+                            ),
                           ),
                         ),
                       ),
@@ -207,8 +215,13 @@ class _EditScheduleMatchPageState extends ConsumerState<EditScheduleMatchPage> {
                           child: TextFormFieldWidget(
                             controller: timeMatch,
                             type: TextInputType.text,
-                            fillColor: Colors.white,
-                            suffixIcon: const Icon(Icons.access_time),
+                            fillColor: colors.inputFill,
+                            suffixIcon: Icon(
+                              Icons.access_time,
+                              color: context.isDarkMode
+                                  ? colors.iconAccent
+                                  : colors.iconMuted,
+                            ),
                           ),
                         ),
                       ),
@@ -346,6 +359,7 @@ class _PickTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -353,7 +367,7 @@ class _PickTile extends StatelessWidget {
         height: 48.h,
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -364,10 +378,14 @@ class _PickTile extends StatelessWidget {
                 valueText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.sp),
+                style: TextStyle(fontSize: 11.sp, color: colors.textPrimary),
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_outlined, size: 18),
+            Icon(
+              Icons.arrow_forward_ios_outlined,
+              size: 18,
+              color: colors.iconMuted,
+            ),
           ],
         ),
       ),
@@ -384,7 +402,7 @@ Future<_PickedUser?> _openUserPickerSheet(
   return showModalBottomSheet<_PickedUser?>(
     context: context,
     isScrollControlled: false,
-    backgroundColor: Colors.white,
+    backgroundColor: context.appColors.surface,
     builder: (ctx) {
       return _UsersPickerSheet(
         leagueSyncId: leagueSyncId,
@@ -408,6 +426,7 @@ class _UsersPickerSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
     final asyncList = ref.watch(usersHasRolesStreamProvider(
       (leagueSyncId: leagueSyncId, role: role),
     ));
@@ -432,13 +451,19 @@ class _UsersPickerSheet extends ConsumerWidget {
               ),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('خطأ: $e'),
+                child: Text(
+                  'خطأ: $e',
+                  style: TextStyle(color: colors.textSecondary),
+                ),
               ),
               data: (list) {
                 if (list.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('لا يوجد عناصر لهذا الدور'),
+                  return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'لا يوجد عناصر لهذا الدور',
+                      style: TextStyle(color: colors.textSecondary),
+                    ),
                   );
                 }
 
@@ -446,8 +471,11 @@ class _UsersPickerSheet extends ConsumerWidget {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: list.length,
-                    separatorBuilder: (_, __) =>
-                        const Divider(height: 0.2, thickness: 0.2),
+                    separatorBuilder: (_, __) => Divider(
+                      height: 0.2,
+                      thickness: 0.2,
+                      color: colors.divider,
+                    ),
                     itemBuilder: (context, i) {
                       final u = list[i];
                       return ListTile(

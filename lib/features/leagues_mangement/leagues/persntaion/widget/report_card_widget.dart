@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/helpers/navigateTo.dart';
 
 import '../../../../../core/extension/string.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../home/data/models/league_highlights_model.dart';
@@ -25,6 +25,7 @@ class ReportCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return GestureDetector(
       onTap: () {
         navigateTo(context, ReporterDetailsPage(id: news.id));
@@ -32,7 +33,7 @@ class ReportCardWidget extends StatelessWidget {
       child: Container(
         height: size.height,
         decoration: BoxDecoration(
-          color: AppColors.whiteColor,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(18.r),
         ),
         child: Column(
@@ -51,7 +52,7 @@ class ReportCardWidget extends StatelessWidget {
                   AutoSizeTextWidget(
                     text: formatDate(news.publishedAt),
                     fontSize: 10.sp,
-                    colorText: AppColors.fontColor2,
+                    colorText: colors.textMuted,
                   ),
                   SizedBox(height: 4.h),
                 ],

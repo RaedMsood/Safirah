@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../provider/match_details_providers.dart';
 
@@ -22,6 +23,8 @@ class MatchH2hFilterSegmentTabWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final isSelected = selectedIndex == index;
     return GestureDetector(
       onTap: () {
@@ -32,7 +35,7 @@ class MatchH2hFilterSegmentTabWidget extends ConsumerWidget {
         margin: EdgeInsets.all(3.r),
         padding: EdgeInsets.symmetric(horizontal: 4.w),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.secondaryColor : Colors.transparent,
+          color: isSelected ? colors.activeTabBg : Colors.transparent,
           borderRadius: BorderRadius.circular(20.r),
         ),
         alignment: Alignment.center,
@@ -42,7 +45,9 @@ class MatchH2hFilterSegmentTabWidget extends ConsumerWidget {
           maxLines: 1,
           minFontSize: 8,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          colorText: isSelected ? Colors.white : AppColors.fontColor,
+          colorText: isSelected
+              ? colors.activeTabFg
+              : (isDark ? colors.inactiveTabFg : AppColors.fontColor),
         ),
       ),
     );

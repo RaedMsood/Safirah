@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class BaseInputWidget extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
@@ -68,6 +69,25 @@ class BaseInputWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final effectiveFillColor = fillColor == null
+        ? (isDark ? colors.inputFill : AppColors.greySwatch.shade50)
+        : (isDark &&
+                (fillColor == Colors.white ||
+                    fillColor == AppColors.whiteColor ||
+                    fillColor == AppColors.greySwatch.shade50)
+            ? colors.inputFill
+            : fillColor);
+    final defaultBorder = isDark
+        ? BorderSide.none
+        : BorderSide(color: AppColors.greySwatch.shade200, width: 0.5);
+    final focusedBorderSide = borderSide ??
+        (isDark
+            ? BorderSide(color: colors.primary, width: 1)
+            : BorderSide(color: AppColors.greySwatch.shade200, width: 0.5));
+    final radius = BorderRadius.circular(isDark ? 12.r : 4.sp);
+
     return Container(
       margin: margin ?? EdgeInsets.only(bottom: 16.h),
       child: ReactiveTextField(
@@ -84,57 +104,42 @@ class BaseInputWidget extends StatelessWidget {
         maxLines: maxLines,
         style: TextStyle(
           fontSize: fontSize ?? 13.sp,
+          color: colors.textTitle,
           fontFamily: "IBMPlexSansArabic",
         ),
         decoration: InputDecoration(
-          fillColor: fillColor ?? AppColors.greySwatch.shade50,
+          fillColor: effectiveFillColor,
           filled: true,
           hintText: hintText,
           hintStyle: TextStyle(
             fontSize: hintFontSize ?? 12.sp,
-            color: hintTextColor ?? Colors.black,
+            color: hintTextColor ?? colors.textTitle,
             fontWeight: FontWeight.w400,
             fontFamily: "IBMPlexSansArabic",
           ),
           labelText: label,
           labelStyle: TextStyle(
             fontSize: labelFontSize ?? 10.5.sp,
-            color: labelTextColor ?? Colors.black,
+            color: labelTextColor ?? colors.textTitle,
             fontWeight: FontWeight.w400,
             fontFamily: "IBMPlexSansArabic",
           ),
           border: InputBorder.none,
           errorBorder: OutlineInputBorder(
-            borderSide: borderSideError ??
-                BorderSide(
-                  color: AppColors.greySwatch.shade200,
-                  width: 0.5,
-                ),
-            borderRadius: BorderRadius.circular(4.sp),
+            borderSide: borderSideError ?? defaultBorder,
+            borderRadius: radius,
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderSide: borderSide ??
-                BorderSide(
-                  color: AppColors.greySwatch.shade200,
-                  width: 0.5,
-                ),
-            borderRadius: BorderRadius.circular(4.sp),
+            borderSide: borderSide ?? defaultBorder,
+            borderRadius: radius,
           ),
           focusedBorder: OutlineInputBorder(
-            borderSide: borderSide ??
-                BorderSide(
-                  color: AppColors.greySwatch.shade200,
-                  width: 0.5,
-                ),
-            borderRadius: BorderRadius.circular(4.sp),
+            borderSide: focusedBorderSide,
+            borderRadius: radius,
           ),
           enabledBorder: OutlineInputBorder(
-            borderSide: borderSide ??
-                BorderSide(
-                  color: AppColors.greySwatch.shade200,
-                  width: 0.5,
-                ),
-            borderRadius: BorderRadius.circular(4.sp),
+            borderSide: borderSide ?? defaultBorder,
+            borderRadius: radius,
           ),
           prefixIcon: prefix,
           suffixIcon: suffix,

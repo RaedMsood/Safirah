@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:safirah/core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/design_please_login_widget.dart';
 import '../../../../core/widgets/logo_shimmer_widget.dart';
@@ -37,6 +38,7 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final scope = ref.watch(standingsScopeProvider);
     final direction = ref.watch(standingsDirectionProvider);
     final filter = StandingsFilter(scope: scope, direction: direction);
@@ -58,7 +60,7 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
             },
             widgetOfLoading: const LogoShimmerWidget(),
             widgetOfData: RefreshIndicator(
-              backgroundColor: Colors.white,
+              backgroundColor: colors.surface,
               color: AppColors.primaryColor,
               onRefresh: () async {
                 ref.invalidate(standingsProvider(filter));
@@ -72,7 +74,7 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
                       spacing: 6.h,
                       children: [
                         Card(
-                          color: Colors.white,
+                          color: colors.surface,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.r)),
                           elevation: 0,
@@ -83,10 +85,11 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
                               spacing: 10.h,
                               children: [
                                 _infoRow(
+                                    context,
                                     AppIcons.players,
                                     'عدد اللاعبين المشاركين: ',
                                     state.data.participantsCount.toString()),
-                                _infoRow(AppIcons.dateEdit, 'الموسم السنوي: ',
+                                _infoRow(context, AppIcons.dateEdit, 'الموسم السنوي: ',
                                     state.data.season),
                               ],
                             ),
@@ -112,7 +115,7 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
                                   );
                                 },
                                 child: Card(
-                                  color: Colors.white,
+                                  color: colors.surface,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
@@ -125,8 +128,8 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
                                       AppIcons.filter,
                                       colorFilter: ColorFilter.mode(
                                         direction != null
-                                            ? AppColors.primaryColor
-                                            : AppColors.secondaryColor,
+                                            ? colors.primary
+                                            : colors.iconPrimary,
                                         BlendMode.srcIn,
                                       ),
                                       height: 18.h,
@@ -159,20 +162,28 @@ class _StandingsWidgetState extends ConsumerState<StandingsWidget> {
           );
   }
 
-  Widget _infoRow(String iconAsset, String label, String value) {
+  Widget _infoRow(
+      BuildContext context, String iconAsset, String label, String value) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Row(
       children: [
-        SvgPicture.asset(iconAsset),
+        SvgPicture.asset(
+          iconAsset,
+          colorFilter: isDark
+              ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+              : null,
+        ),
         4.w.horizontalSpace,
         AutoSizeTextWidget(
           text: label,
           fontSize: 11.6.sp,
-          colorText: AppColors.fontColor,
+          colorText: colors.textSecondary,
         ),
         AutoSizeTextWidget(
           text: value,
           fontSize: 11.6.sp,
-          colorText: AppColors.secondaryColor,
+          colorText: isDark ? colors.textPrimary : AppColors.secondaryColor,
         ),
       ],
     );

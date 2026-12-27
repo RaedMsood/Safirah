@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../../../core/constants/app_icons.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class ButtonOfOrganizerWidget extends StatelessWidget {
@@ -19,6 +20,7 @@ class ButtonOfOrganizerWidget extends StatelessWidget {
  final String? availabilityHint;
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return InkWell(
       onTap:onTap ,
       child: Padding(
@@ -26,7 +28,7 @@ class ButtonOfOrganizerWidget extends StatelessWidget {
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12.r)
           ),
           child: Padding(
@@ -34,7 +36,14 @@ class ButtonOfOrganizerWidget extends StatelessWidget {
             child: Row(
                mainAxisSize: MainAxisSize.max,
               children: [
-                SvgPicture.asset(AppIcons.league,width: 16.w,height: 16.h,),
+                SvgPicture.asset(
+                  AppIcons.league,
+                  width: 16.w,
+                  height: 16.h,
+                  colorFilter: context.isDarkMode
+                      ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                      : null,
+                ),
                 4.w.horizontalSpace,
                  Expanded(
                    child: AutoSizeTextWidget(text:title,fontSize: 11.5.sp,),

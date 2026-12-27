@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/online_images_widget.dart';
 import '../../../../../../core/widgets/radio_widget.dart';
@@ -21,6 +21,8 @@ class PaymentMethodWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return InkWell(
       onTap: onPressed,
       child: Row(
@@ -38,7 +40,7 @@ class PaymentMethodWidget extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: name.toString(),
                 fontSize: 11.4.sp,
-                colorText: Colors.grey[700],
+                colorText: isDark ? colors.textPrimary : Colors.grey[700],
                 maxLines: 2,
               ),
             ),
@@ -47,8 +49,8 @@ class PaymentMethodWidget extends StatelessWidget {
           RadioWidget(
             selected: value == paymentMethodGroupValue,
             border: false,
-            notSelectedColor: AppColors.scaffoldColor,
-            selectedColor: AppColors.secondaryColor,
+            notSelectedColor: colors.nestedSurface,
+            selectedColor: colors.primaryButtonBg,
             height: 15.4,
             width: 15.4,
           ),

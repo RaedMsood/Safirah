@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/helpers/navigateTo.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/design_please_login_widget.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -77,7 +78,9 @@ class NormalMatchItemWidget extends StatelessWidget {
                 text: S.of(context).finished,
                 fontSize: 7.sp,
                 minFontSize: 8.sp,
-                colorText: const Color(0xff454545),
+                colorText: context.isDarkMode
+                    ? context.appColors.textMuted
+                    : const Color(0xff454545),
               ),
             ],
             Row(
@@ -136,32 +139,41 @@ class _PredictButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final Color secondaryColor = AppColors.secondaryColor;
     final borderRadius = BorderRadius.circular(10.r);
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
       decoration: BoxDecoration(
+        color: isDark ? colors.cardActionBg : null,
         borderRadius: borderRadius,
-        gradient: LinearGradient(
-          colors: [
-            secondaryColor.withValues(alpha: 0.06),
-            secondaryColor.withValues(alpha: 0.02),
-          ],
-          begin: Alignment.centerRight,
-          end: Alignment.centerLeft,
-        ),
+        gradient: isDark
+            ? null
+            : LinearGradient(
+                colors: [
+                  secondaryColor.withValues(alpha: 0.06),
+                  secondaryColor.withValues(alpha: 0.02),
+                ],
+                begin: Alignment.centerRight,
+                end: Alignment.centerLeft,
+              ),
         border: Border.all(
-          color: secondaryColor.withValues(alpha: 0.18),
+          color: isDark
+              ? colors.cardActionBorder
+              : secondaryColor.withValues(alpha: 0.18),
           width: 0.8,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: secondaryColor.withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: secondaryColor.withValues(alpha: 0.03),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -186,8 +198,10 @@ class _PredictButton extends StatelessWidget {
             );
           },
           borderRadius: borderRadius,
-          splashColor: secondaryColor.withValues(alpha: 0.10),
-          highlightColor: secondaryColor.withValues(alpha: 0.04),
+          splashColor: (isDark ? colors.primary : secondaryColor)
+              .withValues(alpha: 0.10),
+          highlightColor: (isDark ? colors.primary : secondaryColor)
+              .withValues(alpha: 0.04),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.5.h),
             child: Center(
@@ -195,7 +209,7 @@ class _PredictButton extends StatelessWidget {
                 text: 'توقع النتيجة',
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w700,
-                colorText: secondaryColor,
+                colorText: isDark ? colors.cardActionFg : secondaryColor,
               ),
             ),
           ),

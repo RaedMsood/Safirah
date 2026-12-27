@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 
 class StandingsRankWidget extends StatelessWidget {
   final num rank;
   final String movement;
-  final Color fontColor;
+  final Color? fontColor;
 
   const StandingsRankWidget({
     super.key,
     required this.rank,
     required this.movement,
-    this.fontColor = Colors.black,
+    this.fontColor,
   });
 
   Color _movementColor(String m) {
@@ -47,7 +48,7 @@ class StandingsRankWidget extends StatelessWidget {
           AutoSizeTextWidget(
             text: rank.toString(),
             fontSize: 11.6.sp,
-            colorText: fontColor,
+            colorText: fontColor ?? context.appColors.textTitle,
           ),
           SizedBox(width: 8.w),
           Icon(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../../generated/l10n.dart';
@@ -38,11 +38,12 @@ class NotificationsPage extends ConsumerWidget {
                       Icon(
                         Icons.notifications_off_outlined,
                         size: 66.sp,
-                        color: AppColors.primaryColor,
+                        color: context.appColors.primary,
                       ),
                       AutoSizeTextWidget(
                         text: "${S.of(context).notificationsTitle} ${S.of(context).empty}",
                         fontSize: 15.sp,
+                        colorText: context.appColors.textTitle,
                       ),
                     ],
                   ),

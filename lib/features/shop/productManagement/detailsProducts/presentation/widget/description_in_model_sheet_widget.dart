@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../data/model/details_product_data.dart';
 
@@ -13,16 +14,22 @@ class DescriptionInModelSheetWidget extends StatelessWidget {
 final String detailsProduct ;
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Padding(
       padding: EdgeInsets.all(12.0.sp),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-           AutoSizeTextWidget(
+          AutoSizeTextWidget(
             text: "الوصف",
             fontSize: 14.sp,
+            colorText: colors.textTitle,
           ),
-          const Divider(color: Color(0xffF6F6F6)),
+          Divider(
+            color: context.isDarkMode
+                ? colors.divider
+                : const Color(0xffF6F6F6),
+          ),
           SingleChildScrollView(
             child: AutoSizeTextWidget(text: detailsProduct,maxLines: 50,),
             // child: Column(

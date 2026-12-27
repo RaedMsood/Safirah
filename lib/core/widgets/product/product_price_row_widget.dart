@@ -5,7 +5,7 @@ import '../../../features/shop/productManagement/detailsProducts/data/model/disc
 import '../../../features/shop/productManagement/detailsProducts/presentation/widget/line_through_price_widget.dart';
 import '../../../features/shop/shoppingBag/cart/presentation/pages/add_to_cart_page.dart';
 import '../../constants/app_icons.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 import '../buttons/ink_well_button_widget.dart';
 import '../price_and_currency_widget.dart';
 import '../show_modal_bottom_sheet_widget.dart';
@@ -61,8 +61,8 @@ class ProductPriceRowWidget extends StatelessWidget {
                       price: price,
                       fontSize1: 9.8.sp,
                       fontSize2: 7.sp,
-                      colorText2: AppColors.fontColor2,
-                      colorText1: AppColors.fontColor2,
+                      colorText2: context.appColors.textMuted,
+                      colorText1: context.appColors.textMuted,
                     ),
                     Positioned.fill(
                       child: CustomPaint(

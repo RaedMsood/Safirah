@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/state/data_state.dart';
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/logo_shimmer_widget.dart';
 import '../../../../core/widgets/online_images_widget.dart';
@@ -22,7 +23,7 @@ class AwardsWidget extends ConsumerWidget {
       refresh: () => ref.read(awardsProvider.notifier).getData(),
       widgetOfLoading: const LogoShimmerWidget(),
       widgetOfData: RefreshIndicator(
-        backgroundColor: Colors.white,
+        backgroundColor: context.appColors.surface,
         color: AppColors.primaryColor,
         onRefresh: () async {
           await ref.read(awardsProvider.notifier).getData();
@@ -60,7 +61,7 @@ class _AwardsScopeToggle extends ConsumerWidget {
     return Container(
       padding: EdgeInsets.all(4.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(
@@ -113,6 +114,8 @@ class _ScopeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10.r),
@@ -120,19 +123,21 @@ class _ScopeButton extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         height: 42.h,
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondaryColor : AppColors.scaffoldColor,
+          color: selected ? colors.activeTabBg : colors.nestedSurface,
           borderRadius: BorderRadius.circular(10.r),
           border: Border.all(
             color: selected
-                ? AppColors.secondaryColor
-                : AppColors.greySwatch.shade200,
+                ? colors.activeTabBg
+                : (isDark ? colors.borderSubtle : AppColors.greySwatch.shade200),
           ),
         ),
         alignment: Alignment.center,
         child: AutoSizeTextWidget(
           text: label,
           fontSize: 12.sp,
-          colorText: selected ? Colors.white : AppColors.secondaryColor,
+          colorText: selected
+              ? colors.activeTabFg
+              : (isDark ? colors.inactiveTabFg : AppColors.secondaryColor),
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -168,7 +173,7 @@ class _AwardsPrizesSection extends StatelessWidget {
               text:
                   'كل مركز يعرض جائزته بشكل مباشر لتعرف ما الذي ستحصل عليه عند الفوز.',
               fontSize: 10.8.sp,
-              colorText: AppColors.fontColor2,
+              colorText: context.appColors.textMuted,
               maxLines: 3,
             ),
             12.h.verticalSpace,
@@ -194,20 +199,23 @@ class _AwardRankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final cardHeight = item.prizeDetails.trim().isNotEmpty ? 120.h : 115.h;
-    final accent = AppColors.secondaryColor;
-    const primaryTextColor = AppColors.fontColor;
-    const secondaryTextColor = AppColors.fontColor2;
+    final accent = isDark ? colors.primary : AppColors.secondaryColor;
+    final primaryTextColor = isDark ? colors.textPrimary : AppColors.fontColor;
+    final secondaryTextColor = colors.textMuted;
     final badgeColor = accent.withValues(alpha: .12);
     final badgeTextColor = accent;
     final badgeBorderColor = accent.withValues(alpha: .18);
-    final borderColor = AppColors.greySwatch.shade200;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
 
     return SizedBox(
       height: cardHeight,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: _cardBorderRadius,
 
         ),
@@ -324,18 +332,19 @@ class _PrizeImageBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       key: Key('award-image-${item.rank}'),
       width: 100.w,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(14.r),
           bottomLeft: Radius.circular(14.r),
         ),
         border: Border(
           right: BorderSide(
-            color: Colors.white.withValues(alpha: .9),
+            color: colors.surface.withValues(alpha: .9),
             width: 1,
           ),
         ),

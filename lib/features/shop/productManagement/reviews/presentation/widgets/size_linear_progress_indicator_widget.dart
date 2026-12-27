@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 
@@ -19,6 +20,8 @@ class SizeLinearProgressIndicatorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var percentageValue = value * 100;
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -28,7 +31,7 @@ class SizeLinearProgressIndicatorWidget extends StatelessWidget {
             padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 4.h),
             child: AutoSizeTextWidget(
               text: S.of(context).doesTheProductSizeFitWell,
-              colorText: AppColors.fontColor,
+              colorText: colors.textSecondary,
               fontSize: 10.sp,
             ),
           ),
@@ -38,7 +41,9 @@ class SizeLinearProgressIndicatorWidget extends StatelessWidget {
             Container(
               width: 0.8.w,
               height: 24.h,
-              color: AppColors.fontColor2.withValues(alpha: 0.4),
+              color: isDark
+                  ? colors.divider
+                  : AppColors.fontColor2.withValues(alpha: 0.4),
               margin: EdgeInsets.symmetric(horizontal: 14.w),
             ),
             SizedBox(
@@ -55,9 +60,9 @@ class SizeLinearProgressIndicatorWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4.sp),
                 child: LinearProgressIndicator(
                   value: value,
-                  valueColor: const AlwaysStoppedAnimation( Color(0xFFCA9A2C)),
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFFCA9A2C)),
                   minHeight: 4.5,
-                  backgroundColor: AppColors.scaffoldColor,
+                  backgroundColor: colors.nestedSurface,
                 ),
               ),
             ),

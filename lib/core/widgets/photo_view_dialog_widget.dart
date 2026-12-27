@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../constants/app_icons.dart';
 import 'buttons/icon_button_widget.dart';
@@ -18,7 +19,9 @@ class PhotoViewDialogWidget {
     await showDialog(
       context: context,
       barrierDismissible: true,
-      barrierColor: AppColors.secondaryColor.withValues(alpha: .8),
+      barrierColor: context.isDarkMode
+          ? context.appColors.background.withValues(alpha: .9)
+          : AppColors.secondaryColor.withValues(alpha: .8),
       builder: (_) {
         return _FullScreenGalleryDialog(
           images: images,
@@ -66,7 +69,9 @@ class _FullScreenGalleryDialogState extends State<_FullScreenGalleryDialog> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.secondaryColor.withValues(alpha: .6),
+      color: context.isDarkMode
+          ? context.appColors.background.withValues(alpha: .85)
+          : AppColors.secondaryColor.withValues(alpha: .6),
       child: SafeArea(
         child: Column(
           children: [

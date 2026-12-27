@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/constants/app_images.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 
@@ -20,8 +21,12 @@ class DesignForCitiesAndDistrictsNamesWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      splashColor: AppColors.primarySwatch.shade50.withValues(alpha:.6),
-      highlightColor: AppColors.primarySwatch.shade50.withValues(alpha:.4),
+      splashColor: context.isDarkMode
+          ? AppColors.primaryColor.withValues(alpha: .15)
+          : AppColors.primarySwatch.shade50.withValues(alpha: .6),
+      highlightColor: context.isDarkMode
+          ? AppColors.primaryColor.withValues(alpha: .1)
+          : AppColors.primarySwatch.shade50.withValues(alpha: .4),
       borderRadius: BorderRadius.circular(14.r),
       onTap: onTap,
       child: Container(

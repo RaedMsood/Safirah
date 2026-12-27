@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/text_form_field.dart';
 import '../../data/model/report_model.dart';
@@ -82,13 +83,15 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
   }
 
   Future<void> _showVideoSourceSheet(BuildContext context) async {
+    final colors = context.appColors;
     await showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) {
+        final sheetColors = ctx.appColors;
         return SafeArea(
           child: Padding(
             padding: EdgeInsets.all(16.w),
@@ -96,7 +99,10 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.video_library),
+                  leading: Icon(
+                    Icons.video_library,
+                    color: ctx.isDarkMode ? sheetColors.iconAccent : null,
+                  ),
                   title: const Text('اختيار فيديو من المعرض'),
                   onTap: () async {
                     Navigator.of(ctx).pop();
@@ -104,7 +110,10 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.videocam),
+                  leading: Icon(
+                    Icons.videocam,
+                    color: ctx.isDarkMode ? sheetColors.iconAccent : null,
+                  ),
                   title: const Text('تصوير فيديو بالكاميرا'),
                   onTap: () async {
                     Navigator.of(ctx).pop();
@@ -128,6 +137,7 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final state = ref.watch(addReportProvider);
     return Scaffold(
       appBar: const SecondaryAppBarWidget(title: 'اضافة تقرير'),
@@ -145,8 +155,10 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                   TextFormFieldWidget(
                     controller: titleController,
                     hintText: 'اضافة عنوان التقرير',
-                    hintTextColor: AppColors.fontColor,
-                    labelTextColor: Colors.grey[600],
+                    hintTextColor: context.isDarkMode
+                        ? colors.inputHint
+                        : AppColors.fontColor,
+                    labelTextColor: colors.textMuted,
                     fieldValidator: (value) {
                       if (value == null || value.toString().trim().isEmpty) {
                         return 'قم باضافة عنوان التقرير';
@@ -161,8 +173,10 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                   TextFormFieldWidget(
                     controller: detailsController,
                     hintText: 'اضافة تفاصيل التقرير',
-                    hintTextColor: AppColors.fontColor,
-                    labelTextColor: Colors.grey[600],
+                    hintTextColor: context.isDarkMode
+                        ? colors.inputHint
+                        : AppColors.fontColor,
+                    labelTextColor: colors.textMuted,
                     maxLine: 8, // ✅ حجم كبير
                     contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
                     fieldValidator: (value) {
@@ -181,12 +195,17 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                         child: AutoSizeTextWidget(
                           text: 'صور التقرير',
                           fontSize: 12.sp,
-                          colorText: Colors.black,
+                          colorText: colors.textTitle,
                         ),
                       ),
                       TextButton.icon(
                         onPressed: _pickImages,
-                        icon: const Icon(Icons.add_photo_alternate_outlined,color: Colors.black,),
+                        icon: Icon(
+                          Icons.add_photo_alternate_outlined,
+                          color: context.isDarkMode
+                              ? colors.iconAccent
+                              : Colors.black,
+                        ),
                         label: const AutoSizeTextWidget(text: 'إضافة صور'),
                       ),
                     ],
@@ -198,10 +217,15 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                       width: double.infinity,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(12.r),
                       ),
-                      child: const Icon(Icons.image_outlined, color: Colors.grey),
+                      child: Icon(
+                        Icons.image_outlined,
+                        color: context.isDarkMode
+                            ? colors.iconAccent
+                            : Colors.grey,
+                      ),
                     )
                   else
                     GridView.builder(
@@ -224,9 +248,14 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                                 File(path),
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
-                                  color: Colors.grey[200],
+                                  color: context.isDarkMode
+                                      ? colors.surfaceElevated
+                                      : Colors.grey[200],
                                   alignment: Alignment.center,
-                                  child: const Icon(Icons.broken_image_outlined),
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: colors.iconMuted,
+                                  ),
                                 ),
                               ),
                             ),
@@ -259,7 +288,7 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                   AutoSizeTextWidget(
                     text: 'فيديو (اختياري)',
                     fontSize: 12.sp,
-                    colorText: Colors.black,
+                    colorText: colors.textTitle,
                   ),
                   8.h.verticalSpace,
                   GestureDetector(
@@ -268,12 +297,17 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                       width: double.infinity,
                       padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.video_file_outlined, color: Colors.grey),
+                          Icon(
+                            Icons.video_file_outlined,
+                            color: context.isDarkMode
+                                ? colors.iconAccent
+                                : Colors.grey,
+                          ),
                           10.w.horizontalSpace,
                           Expanded(
                             child: Text(
@@ -284,8 +318,8 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: (_videoLocalPath == null || _videoLocalPath!.trim().isEmpty)
-                                    ? Colors.grey
-                                    : Colors.black,
+                                    ? colors.textMuted
+                                    : colors.textTitle,
                                 fontSize: 12.sp,
                                 fontFamily: 'IBMPlexSansArabic',
                               ),
@@ -301,7 +335,12 @@ class _ReportOfMatchInLeaguePageState extends ConsumerState<ReportOfMatchInLeagu
                               icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                             )
                           else
-                            const Icon(Icons.upload, color: Colors.grey),
+                            Icon(
+                              Icons.upload,
+                              color: context.isDarkMode
+                                  ? colors.iconAccent
+                                  : Colors.grey,
+                            ),
                         ],
                       ),
                     ),

@@ -10,17 +10,50 @@ import '../../../../../core/network/urls.dart';
 import '../../../../../core/state/pagination_data/paginated_model.dart';
 import '../../../home/data/models/banners_model.dart';
 import '../../../home/data/models/news_item_model.dart';
+import '../model/league_edit_models.dart';
 import '../model/league_model.dart';
 import '../model/league_status_model.dart';
 
 class LeagueRemoteDataSource {
   const LeagueRemoteDataSource();
 
+  static const String leagueSuspendedErrorCode = 'LEAGUE_SUSPENDED';
+
+  static bool isLeagueSuspendedError(Object error) {
+    if (error is! DioException) return false;
+    final status = error.response?.statusCode;
+    final data = error.response?.data;
+    if (data is Map) {
+      final code = (data['error_code'] ?? data['errorCode'] ?? data['code'])
+          ?.toString()
+          .trim()
+          .toUpperCase();
+      if (code == leagueSuspendedErrorCode) {
+        return true;
+      }
+    }
+    return status == 403 &&
+        (extractSuspendedMessage(error)?.contains('إيقاف هذا الدوري') ?? false);
+  }
+
+  static String? extractSuspendedMessage(Object error) {
+    if (error is! DioException) return null;
+    final data = error.response?.data;
+    if (data is Map) {
+      final msg = data['message']?.toString().trim();
+      if (msg != null && msg.isNotEmpty) return msg;
+    }
+    return null;
+  }
+
   Future<PaginationModel<LeagueModel>> fetchLeagues({
     required int page,
-    int perPage = 5,
-    bool? isPrivate,
+    int perPage = 15,
+    String scope = LeagueListScope.all,
   }) async {
+    final normalizedScope =
+        scope.trim().isEmpty ? LeagueListScope.all : scope.trim().toLowerCase();
+
     final res = await RemoteRequest.getData(
       url: '/league-application/leagues',
       query: {
@@ -30,11 +63,7 @@ class LeagueRemoteDataSource {
         'per_page': perPage,
         'pageSize': perPage,
         'limit': perPage,
-        if (isPrivate != null) ...{
-          'is_private': isPrivate,
-          'isPrivate': isPrivate,
-          'private': isPrivate,
-        },
+        'scope': normalizedScope,
       },
     );
 
@@ -66,13 +95,23 @@ class LeagueRemoteDataSource {
   }
 
   Future<LeagueBundleModel> getLeagueBundle(
-    String leagueSyncId,
-  ) async {
+    String leagueSyncId, {
+    bool viaLink = false,
+  }) async {
     final response = await RemoteRequest.getData(
       url: '${AppURL.baseURL}/league-application/leagues/$leagueSyncId',
+      query: viaLink ? const {'via_link': 1} : null,
     );
-    print(response.data['data']['rules']);
-    return LeagueBundleModel.fromJson(response.data);
+    return LeagueBundleModel.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
+  }
+
+  Future<Unit> recordLeagueVisit(String leagueSyncId) async {
+    await RemoteRequest.postData(
+      path: '${AppURL.baseURL}/league-application/leagues/$leagueSyncId/visit',
+    );
+    return unit;
   }
 
   Future<PaginationModel<NewsItemModel>> getAllLatestLeagueNews(
@@ -238,5 +277,63 @@ class LeagueRemoteDataSource {
       query: {'league_sync_id': leagueSyncId},
     );
     return LeagueRuleModel.fromJsonList(response.data['data']);
+  }
+
+  Future<LeagueEditConstraintsModel> getLeagueEditConstraints({
+    required String leagueSyncId,
+  }) async {
+    final res = await RemoteRequest.getData(
+      url: '/league-application/leagues/$leagueSyncId/edit-constraints',
+    );
+    final raw = res.data;
+    final data = (raw is Map && raw['data'] is Map)
+        ? Map<String, dynamic>.from(raw['data'] as Map)
+        : (raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{});
+    return LeagueEditConstraintsModel.fromJson(data);
+  }
+
+  Future<LeagueUpdateResponseModel> updateLeagueDetails({
+    required LeagueUpdateRequestModel request,
+  }) async {
+    final fields = request.toFieldsMap();
+    final logoPath = request.logoLocalPath?.trim();
+    final hasLogo = logoPath != null && logoPath.isNotEmpty;
+
+    dynamic body;
+    if (hasLogo) {
+      final form = FormData();
+      fields.forEach((k, v) {
+        form.fields.add(MapEntry(k, v.toString()));
+      });
+      final mt = _mediaTypeForFile(logoPath);
+      form.files.add(
+        MapEntry(
+          'logo',
+          await MultipartFile.fromFile(
+            logoPath,
+            filename: p.basename(logoPath),
+            contentType: mt,
+          ),
+        ),
+      );
+      body = form;
+    } else {
+      body = fields;
+    }
+
+    final res = await RemoteRequest.postData(
+      path: '/league-application/leagues/${request.leagueSyncId}/update',
+      data: body,
+    );
+
+    final raw = res.data;
+    final data = (raw is Map && raw['data'] is Map)
+        ? Map<String, dynamic>.from(raw['data'] as Map)
+        : (raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{});
+
+    return LeagueUpdateResponseModel.fromJson(
+      data,
+      fallbackLeagueSyncId: request.leagueSyncId,
+    );
   }
 }

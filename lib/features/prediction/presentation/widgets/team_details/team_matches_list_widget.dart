@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/league_for_prediction_model.dart';
 import '../../../data/model/team_matches_model.dart';
@@ -16,6 +16,7 @@ class TeamMatchesListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return MediaQuery.removePadding(
       context: context,
       removeTop: true,
@@ -26,6 +27,7 @@ class TeamMatchesListWidget extends StatelessWidget {
           // Current Match
           if (data.current != null) ...[
             _buildMatchCard(
+              context: context,
               title: 'مباراة جارية',
               matches: [data.current!],
             ),
@@ -35,6 +37,7 @@ class TeamMatchesListWidget extends StatelessWidget {
           // Upcoming Matches
           if (data.upcoming.isNotEmpty) ...[
             _buildMatchCard(
+              context: context,
               title: 'مباريات قادمة',
               matches: data.upcoming,
             ),
@@ -44,6 +47,7 @@ class TeamMatchesListWidget extends StatelessWidget {
           // Previous Matches
           if (data.previous.isNotEmpty) ...[
             _buildMatchCard(
+              context: context,
               title: 'مباريات سابقة',
               matches: data.previous,
             ),
@@ -55,12 +59,12 @@ class TeamMatchesListWidget extends StatelessWidget {
               data.previous.isEmpty)
             Padding(
               padding: EdgeInsets.only(top: 80.h),
-              child: const Center(
+              child: Center(
                 child: AutoSizeTextWidget(
                   text: 'لا توجد مباريات متاحة حالياً',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  colorText: AppColors.fontColor2,
+                  colorText: colors.textMuted,
                 ),
               ),
             ),
@@ -69,8 +73,12 @@ class TeamMatchesListWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMatchCard(
-      {required String title, required List<TeamMatchItem> matches}) {
+  Widget _buildMatchCard({
+    required BuildContext context,
+    required String title,
+    required List<TeamMatchItem> matches,
+  }) {
+    final colors = context.appColors;
     final leagueModel = LeagueForPredictionModel(
       id: 0,
       name: title,
@@ -88,7 +96,7 @@ class TeamMatchesListWidget extends StatelessWidget {
             text: title,
             fontSize: 11.sp,
             fontWeight: FontWeight.w600,
-            colorText: Colors.black,
+            colorText: colors.textTitle,
           ),
           6.h.verticalSpace,
           MatchCardWidget(

@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/helpers/navigateTo.dart';
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/bottomNavbar/bottom_navigation_bar_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../generated/l10n.dart';
@@ -36,11 +36,13 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     var state = ref.watch(checkOTPProvider);
     var signUpState = ref.watch(signUpProvider);
     final birthDate = ref.watch(birthDateProvider);
+    final colors = context.appColors;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        systemNavigationBarColor: AppColors.scaffoldColor,
-        systemNavigationBarIconBrightness: Brightness.dark,
-        systemNavigationBarDividerColor: AppColors.scaffoldColor,
+      value: SystemUiOverlayStyle(
+        systemNavigationBarColor: colors.background,
+        systemNavigationBarIconBrightness:
+            context.isDarkMode ? Brightness.light : Brightness.dark,
+        systemNavigationBarDividerColor: colors.background,
       ),
       child: Scaffold(
         resizeToAvoidBottomInset: false,

@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class TeamMatchesShimmerView extends StatelessWidget {
   const TeamMatchesShimmerView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final mediaQuery = MediaQuery.of(context);
     final statusBarHeight = mediaQuery.padding.top;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Scaffold(
+      backgroundColor: colors.background,
       body: NestedScrollView(
         floatHeaderSlivers: false,
         physics: const ClampingScrollPhysics(),
@@ -25,12 +28,12 @@ class TeamMatchesShimmerView extends StatelessWidget {
               floating: false,
               snap: false,
               automaticallyImplyLeading: false,
-              backgroundColor: Colors.white,
+              backgroundColor: isDark ? colors.background : Colors.white,
               elevation: 0,
               scrolledUnderElevation: 0,
               flexibleSpace: RepaintBoundary(
                 child: Container(
-                  color: Colors.white,
+                  color: isDark ? colors.background : Colors.white,
                   child: Stack(
                     children: [
                       // Back Button
@@ -41,7 +44,7 @@ class TeamMatchesShimmerView extends StatelessWidget {
                         child: Icon(
                           Icons.arrow_back_ios_new,
                           size: 16.sp,
-                          color: AppColors.mainColorFont.withValues(alpha: 0.5),
+                          color: colors.textPrimary.withValues(alpha: 0.5),
                         ),
                       ),
                       // Header Content Shimmer
@@ -50,8 +53,8 @@ class TeamMatchesShimmerView extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.only(top: statusBarHeight),
                           child: Shimmer.fromColors(
-                            baseColor: Colors.grey[200]!,
-                            highlightColor: Colors.grey[100]!,
+                            baseColor: isDark ? colors.shimmerBase : Colors.grey[200]!,
+                            highlightColor: isDark ? colors.shimmerHighlight : Colors.grey[100]!,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -97,12 +100,12 @@ class TeamMatchesShimmerView extends StatelessWidget {
               return Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
                 child: Shimmer.fromColors(
-                  baseColor: Colors.grey[200]!,
-                  highlightColor: Colors.grey[100]!,
+                  baseColor: isDark ? colors.shimmerBase : Colors.grey[200]!,
+                  highlightColor: isDark ? colors.shimmerHighlight : Colors.grey[100]!,
                   child: Container(
                     height: 110.h,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),

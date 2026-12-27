@@ -6,6 +6,7 @@ import '../../../../../core/network/errors/app_exception_message.dart';
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/bottomNavbar/button_bottom_navigation_bar_design_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
@@ -32,6 +33,7 @@ class AddOrUpdateAddressPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     var addressState = ref.watch(addressProvider(address));
     var citiesState = ref.watch(citiesProvider);
     var districtsState = ref.watch(districtsProvider);
@@ -42,6 +44,7 @@ class AddOrUpdateAddressPage extends ConsumerWidget {
           ? () => ConfirmLeavePageDialogWidget.show(context)
           : () async => true,
       child: Scaffold(
+        backgroundColor: colors.background,
         appBar: SecondaryAppBarWidget(
           title: address.id != 0
               ? S.of(context).editAddress
@@ -121,8 +124,8 @@ class AddOrUpdateAddressPage extends ConsumerWidget {
                     isLoading: addressState.stateData == States.loading,
                     background:
                         ref.read(mapProvider.notifier).locationIsEmpty == false
-                            ? AppColors.secondaryColor
-                            : AppColors.secondaryColor.withValues(alpha: .6),
+                            ? colors.primaryButtonBg
+                            : colors.primaryButtonBg.withValues(alpha: .6),
                     onPressed:
                         ref.read(mapProvider.notifier).locationIsEmpty == false
                             ? () {

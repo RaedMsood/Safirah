@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 
 class MatchLineupsShimmerWidget extends StatelessWidget {
@@ -8,6 +9,11 @@ class MatchLineupsShimmerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
+
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -20,9 +26,9 @@ class MatchLineupsShimmerWidget extends StatelessWidget {
               height: 44.h,
               padding: EdgeInsets.all(4.r),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(24.r),
-                border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+                border: Border.all(color: borderColor, width: 1),
               ),
               child: Row(
                 children: [
@@ -52,7 +58,11 @@ class MatchLineupsShimmerWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFF1E3A2B),
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: AppColors.greySwatch.shade300, width: 1),
+              border: Border.all(
+                color:
+                    isDark ? colors.borderSubtle : AppColors.greySwatch.shade300,
+                width: 1,
+              ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -112,9 +122,9 @@ class MatchLineupsShimmerWidget extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+                border: Border.all(color: borderColor, width: 1),
               ),
               child: Row(
                 children: [
@@ -140,9 +150,9 @@ class MatchLineupsShimmerWidget extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(14.r),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+                border: Border.all(color: borderColor, width: 1),
               ),
               child: Column(
                 children: [

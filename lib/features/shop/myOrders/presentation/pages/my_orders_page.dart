@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/design_please_login_widget.dart';
 import '../../../../../core/widgets/main_app_bar_widget.dart';
 import '../../../../../generated/l10n.dart';
@@ -55,7 +56,10 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: MainAppBarWidget(title: S.of(context).myOrders),
       body: !Auth().loggedIn
           ? const DesignPleaseLoginWidget()
@@ -88,11 +92,15 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage>
                                 _tabController.index.toDouble();
                             final selectness =
                                 (1.0 - (value - i).abs()).clamp(0.0, 1.0);
-                            final bgColor = Color.lerp(Colors.white,
-                                AppColors.secondaryColor, selectness)!;
+                            final bgColor = Color.lerp(
+                                colors.inactiveTabBg,
+                                colors.activeTabBg,
+                                selectness)!;
                             final textColor = Color.lerp(
-                                AppColors.secondaryColor,
-                                Colors.white,
+                                isDark
+                                    ? colors.inactiveTabFg
+                                    : AppColors.secondaryColor,
+                                colors.activeTabFg,
                                 selectness)!;
 
                             return Container(
@@ -105,7 +113,9 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage>
                                   color: bgColor,
                                   borderRadius: BorderRadius.circular(8.r),
                                   border: Border.all(
-                                    color: AppColors.greySwatch.shade100,
+                                    color: isDark
+                                        ? colors.borderSubtle
+                                        : AppColors.greySwatch.shade100,
                                     width: 0.4,
                                   ),
                                 ),

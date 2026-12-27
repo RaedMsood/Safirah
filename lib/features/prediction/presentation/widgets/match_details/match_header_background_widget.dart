@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class MatchHeaderBackgroundWidget extends StatelessWidget {
   final double expandRatio;
@@ -24,6 +25,13 @@ class MatchHeaderBackgroundWidget extends StatelessWidget {
     // Expanded = 0.3 alpha. Collapsed = 0.2 alpha.
     final double glowAlpha = 0.2 + (0.1 * expandRatio);
 
+    final isDark = context.isDarkMode;
+    final fadeBase = isDark ? context.appColors.background : Colors.white;
+    final effectiveLeftGlow =
+        (isDark && leftGlowColor == Colors.white) ? Colors.transparent : leftGlowColor;
+    final effectiveRightGlow =
+        (isDark && rightGlowColor == Colors.white) ? Colors.transparent : rightGlowColor;
+
     return Positioned.fill(
       child: RepaintBoundary(
         child: Stack(
@@ -36,8 +44,8 @@ class MatchHeaderBackgroundWidget extends StatelessWidget {
                     center: Alignment.topLeft,
                     radius: dynamicRadius,
                     colors: [
-                      leftGlowColor.withValues(alpha: glowAlpha),
-                      Colors.white.withValues(alpha: 0.0),
+                      effectiveLeftGlow.withValues(alpha: glowAlpha),
+                      fadeBase.withValues(alpha: 0.0),
                     ],
                   ),
                 ),
@@ -51,8 +59,8 @@ class MatchHeaderBackgroundWidget extends StatelessWidget {
                     center: Alignment.bottomRight,
                     radius: dynamicRadius,
                     colors: [
-                      rightGlowColor.withValues(alpha: glowAlpha),
-                      Colors.white.withValues(alpha: 0.0),
+                      effectiveRightGlow.withValues(alpha: glowAlpha),
+                      fadeBase.withValues(alpha: 0.0),
                     ],
                   ),
                 ),

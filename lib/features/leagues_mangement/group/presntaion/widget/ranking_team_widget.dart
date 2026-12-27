@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 
 import '../../data/model/model.dart';
@@ -11,33 +12,41 @@ class RankingTeamWidget extends StatelessWidget {
     required this.groupName,
     required this.rows, // مرتبة مسبقًا
     this.topQualifiers = 2, // شريط أخضر للأوائل
+    this.headerTitle,
   });
 
   final String groupName;
   final List<QualifiedTeamModel> rows;
   final int topQualifiers;
+  final String? headerTitle;
 
   String _signed(int v) => v > 0 ? '+$v' : v.toString();
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final dividerColor =
+        context.isDarkMode ? colors.borderSubtle : const Color(0xffF3F1FB);
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12.r),
-        color: Colors.white,
+        color: colors.surface,
       ),
       child: Column(
         children: [
           // رأس الجدول
           Container(
-            color: AppColors.secondaryColor,
+            color: context.isDarkMode
+                ? colors.nestedSurface
+                : AppColors.secondaryColor,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
               child: Row(
                 children: [
                   Expanded(
                     child: AutoSizeTextWidget(
-                      text: 'مجموعة $groupName',
+                      text: headerTitle ?? 'مجموعة $groupName',
                       textAlign: TextAlign.right,
                       fontSize: 12.sp,
                       colorText: Colors.white,
@@ -51,10 +60,10 @@ class RankingTeamWidget extends StatelessWidget {
               ),
             ),
           ),
-          const Divider(
+          Divider(
             height: 0.7,
             thickness: 0.5,
-            color: Color(0xffF3F1FB),
+            color: dividerColor,
           ),
 
           // الصفوف
@@ -67,7 +76,7 @@ class RankingTeamWidget extends StatelessWidget {
               children: [
                 Padding(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                   child: Row(
                     children: [
                       SizedBox(
@@ -105,11 +114,11 @@ class RankingTeamWidget extends StatelessWidget {
                   ),
                 ),
                 i != rows.length - 1
-                    ? const Divider(
-                  height: 0.7,
-                  thickness: 0.5,
-                  color: Color(0xffF3F1FB),
-                )
+                    ? Divider(
+                        height: 0.7,
+                        thickness: 0.5,
+                        color: dividerColor,
+                      )
                     : const SizedBox(),
               ],
             );

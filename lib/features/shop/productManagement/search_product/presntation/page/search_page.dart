@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../state_mangment/riverpod.dart';
 import '../widget/appbar_search_widget.dart';
 import '../widget/delete_search_mode_widget.dart';
@@ -38,7 +38,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldColor,
+        backgroundColor: context.appColors.background,
         appBar: appBarSearchWidget(
           context: context,
           search: search,

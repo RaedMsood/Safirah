@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_fixture_standings_model.dart';
 import '../../provider/match_standings_ui_provider.dart';
@@ -16,14 +17,19 @@ class MatchStandingsRulesLegendWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rulesLegend.isEmpty) return const SizedBox.shrink();
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,7 +38,7 @@ class MatchStandingsRulesLegendWidget extends StatelessWidget {
             text: 'التأهل والهبوط',
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
-            colorText: AppColors.fontColor,
+            colorText: isDark ? colors.textPrimary : AppColors.fontColor,
           ),
           16.h.verticalSpace,
           Wrap(
@@ -47,7 +53,7 @@ class MatchStandingsRulesLegendWidget extends StatelessWidget {
                     width: 12.r,
                     height: 12.r,
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.2),
+                      color: color.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                       border: Border.all(color: color, width: 2.r),
                     ),
@@ -58,7 +64,7 @@ class MatchStandingsRulesLegendWidget extends StatelessWidget {
                       text: rule.name,
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w500,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                     ),
                   ),
                 ],

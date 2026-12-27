@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../generated/l10n.dart';
@@ -13,9 +14,12 @@ class EditProfileAppBarWidget extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final bgColor =
+        context.isDarkMode ? colors.background : AppColors.secondaryColor;
     return AppBar(
-      backgroundColor: AppColors.secondaryColor,
-      surfaceTintColor: AppColors.secondaryColor,
+      backgroundColor: bgColor,
+      surfaceTintColor: bgColor,
       centerTitle: true,
       automaticallyImplyLeading: false,
       toolbarHeight: 74.h,

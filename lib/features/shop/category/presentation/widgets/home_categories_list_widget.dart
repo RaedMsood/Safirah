@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../generated/l10n.dart';
 import '../../data/model/category_data.dart';
@@ -20,7 +20,7 @@ class HomeCategoriesList extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 12.w).copyWith(bottom: 8.h),
           child: AutoSizeTextWidget(
             text: S.of(context).categories,
-            colorText: AppColors.fontColor,
+            colorText: context.appColors.textSecondary,
             fontSize: 11.3.sp,
             fontWeight: FontWeight.w400,
           ),

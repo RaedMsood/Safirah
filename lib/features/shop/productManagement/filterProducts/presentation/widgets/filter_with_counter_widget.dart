@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../../../core/constants/app_icons.dart';
@@ -18,11 +19,15 @@ class FilterWithCounterWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Row(
       children: [
         Container(
           height: 22.h,
-          color: AppColors.fontColor2.withValues(alpha: 0.6),
+          color: isDark
+              ? colors.divider
+              : AppColors.fontColor2.withValues(alpha: 0.6),
           width: 0.8.w,
         ),
         8.w.horizontalSpace,
@@ -34,7 +39,7 @@ class FilterWithCounterWidget extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.8.h),
                 decoration: BoxDecoration(
-                  color: AppColors.secondaryColor,
+                  color: colors.primaryButtonBg,
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
@@ -49,7 +54,10 @@ class FilterWithCounterWidget extends StatelessWidget {
                     3.w.horizontalSpace,
                     SvgPicture.asset(
                       AppIcons.filter,
-                      color: Colors.white,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
                       height: 13.4.h,
                     )
                   ],
@@ -61,8 +69,8 @@ class FilterWithCounterWidget extends StatelessWidget {
                   height: 11.4.h,
                   margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryColor,
+                  decoration: BoxDecoration(
+                    color: isDark ? colors.background : AppColors.primaryColor,
                     shape: BoxShape.circle,
                   ),
                   child: AutoSizeTextWidget(

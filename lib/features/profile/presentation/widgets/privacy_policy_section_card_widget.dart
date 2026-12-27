@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import 'privacy_policy_bullet_text_widget.dart';
 import 'privacy_policy_group_block_widget.dart';
@@ -24,18 +24,21 @@ class PrivacyPolicySectionCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: context.isDarkMode
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .03),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +51,7 @@ class PrivacyPolicySectionCardWidget extends StatelessWidget {
                 width: 28.sp,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.secondaryColor,
+                  color: colors.primaryButtonBg,
                   borderRadius: BorderRadius.circular(999.r),
                 ),
                 child: Text(
@@ -70,7 +73,7 @@ class PrivacyPolicySectionCardWidget extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.mainColorFont,
+                      color: colors.textPrimary,
                       fontFamily: 'IBMPlexSansArabic',
                     ),
                   ),
@@ -87,7 +90,7 @@ class PrivacyPolicySectionCardWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.4.sp,
                   height: 1.8,
-                  color: AppColors.fontColor,
+                  color: colors.textSecondary,
                   fontFamily: 'IBMPlexSansArabic',
                 ),
               ),

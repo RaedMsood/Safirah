@@ -10,7 +10,10 @@ class TeamModel {
   final String teamName;
   final String? logoUrl;
   final String status;
-  final List<PlayerModel>?player;
+  final int? sourceUserTeamId;
+  final int? captainUserId;
+  final List<PlayerModel>? player;
+
   TeamModel({
     this.id,
     String? syncId,
@@ -19,8 +22,15 @@ class TeamModel {
     this.logoUrl,
     this.leagueSyncId,
     this.status = 'placeholder',
-    this.player
+    this.sourceUserTeamId,
+    this.captainUserId,
+    this.player,
   }) : syncId = syncId ?? const Uuid().v4();
+
+  bool get isReadyTeamSnapshot => sourceUserTeamId != null;
+
+  bool isCaptainUser(int? userId) =>
+      userId != null && captainUserId != null && captainUserId == userId;
 
   TeamModel copyWith({
     int? id,
@@ -30,9 +40,11 @@ class TeamModel {
     String? logoUrl,
     String? status,
     String? leagueSyncId,
-     List<PlayerModel>?player
-
-  }) => TeamModel(
+    int? sourceUserTeamId,
+    int? captainUserId,
+    List<PlayerModel>? player,
+  }) =>
+      TeamModel(
         id: id ?? this.id,
         syncId: syncId ?? this.syncId,
         leagueId: leagueId ?? this.leagueId,
@@ -40,7 +52,9 @@ class TeamModel {
         logoUrl: logoUrl ?? this.logoUrl,
         status: status ?? this.status,
         leagueSyncId: leagueSyncId ?? this.leagueSyncId,
-    player: player??this.player
+        sourceUserTeamId: sourceUserTeamId ?? this.sourceUserTeamId,
+        captainUserId: captainUserId ?? this.captainUserId,
+        player: player ?? this.player,
       );
 
   static String? _readLogoUrl(Map<String, dynamic> j) {
@@ -58,47 +72,63 @@ class TeamModel {
     return value.isEmpty ? null : value;
   }
 
+  static int? _parseInt(dynamic v) {
+    if (v == null) return null;
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString().trim());
+  }
+
   // API JSON
-  factory TeamModel.fromJson(Map<String, dynamic> j) =>
-      TeamModel(
+  factory TeamModel.fromJson(Map<String, dynamic> j) => TeamModel(
         syncId: j['sync_id'] ?? j['syncId'],
-      //  leagueSyncId: j['league_sync_id'] ?? j['leagueId']??'',
+        leagueSyncId: (j['league_sync_id'] ?? j['leagueSyncId'])?.toString(),
         teamName: j['team_name'] ?? j['name'] ?? '',
-       player:  j['players'] != null
-           ? (j['players'] as List)
-           .map((e) => PlayerModel.fromJson(e as Map<String, dynamic>))
-           .toList()
-           : [],
+        player: j['players'] != null
+            ? (j['players'] as List)
+                .map((e) => PlayerModel.fromJson(e as Map<String, dynamic>))
+                .toList()
+            : [],
         logoUrl: _readLogoUrl(j),
         status: (j['status'] ?? '').toString(),
+        sourceUserTeamId:
+            _parseInt(j['source_user_team_id'] ?? j['sourceUserTeamId']),
+        captainUserId: _parseInt(j['captain_user_id'] ?? j['captainUserId']),
       );
 
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'sync_id': syncId,
         'team_name': teamName,
         if (logoUrl != null) 'logo_url': logoUrl,
         'status': status,
+        if (sourceUserTeamId != null) 'source_user_team_id': sourceUserTeamId,
+        if (captainUserId != null) 'captain_user_id': captainUserId,
       };
 
   // Drift
-  TeamsCompanion toCompanion() =>
-      TeamsCompanion.insert(
+  TeamsCompanion toCompanion() => TeamsCompanion.insert(
         syncId: syncId,
         teamName: teamName,
         logoUrl: logoUrl != null ? Value(logoUrl!) : const Value.absent(),
         status: Value(status),
+        sourceUserTeamId: sourceUserTeamId != null
+            ? Value(sourceUserTeamId)
+            : const Value.absent(),
+        captainUserId: captainUserId != null
+            ? Value(captainUserId)
+            : const Value.absent(),
         leagueSyncId: leagueSyncId!,
       );
 
-  static TeamModel fromEntity(Team e) =>
-      TeamModel(
+  static TeamModel fromEntity(Team e) => TeamModel(
         id: e.id,
         syncId: e.syncId,
         leagueSyncId: e.leagueSyncId,
         teamName: e.teamName,
         logoUrl: e.logoUrl,
         status: e.status,
+        sourceUserTeamId: e.sourceUserTeamId,
+        captainUserId: e.captainUserId,
       );
 
   static List<TeamModel> fromJsonList(List json) {

@@ -36,6 +36,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'services/auth/auth.dart';
 import 'features/authorization/authorization_sync_runner.dart';
+import 'features/leagues_mangement/leagues/data/reposaitory/league_reposaitory.dart';
 import 'core/deep_links/deep_link_service.dart';
 import 'features/splash/presentation/pages/app_launch_splash_page.dart';
 
@@ -131,6 +132,10 @@ class _MyAppState extends ConsumerState<MyApp> {
       )..start();
     });
 
+    Auth().onLoggedIn = () {
+      di.sl<LeagueRepository>().flushPendingLinkVisits();
+    };
+
     if (Auth().loggedIn) {
       FirebaseMessagingService.I.onRefreshUnread = () {
         ref.read(unreadCountProvider.notifier).refresh();
@@ -140,6 +145,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       };
       Future.microtask(() => ref.read(unreadCountProvider.notifier).refresh());
       Future.microtask(() => ref.read(getCartCountProvider.notifier).refresh());
+      Future.microtask(() => di.sl<LeagueRepository>().flushPendingLinkVisits());
     } else {
       FirebaseMessagingService.I.onRefreshUnread = null;
       FirebaseMessagingService.I.onSetUnread = null;
@@ -161,6 +167,7 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   void dispose() {
+    Auth().onLoggedIn = null;
     FirebaseMessagingService.I.onRefreshUnread = null;
     FirebaseMessagingService.I.onSetUnread = null;
     // ignore: discarded_futures
@@ -177,6 +184,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   Widget build(BuildContext context) {
     final locale = ref.watch(languageProvider);
+    final themeMode = ref.watch(themeModeProvider);
     return ScreenUtilInit(
       designSize: const Size(360, 690),
       minTextAdapt: false,
@@ -198,6 +206,9 @@ class _MyAppState extends ConsumerState<MyApp> {
           Locale('ar'),
         ],
         theme: lightTheme,
+        darkTheme: AppDarkTheme.theme,
+        themeMode: themeMode,
+        themeAnimationDuration: Duration.zero,
 
         builder: (context, child) {
           if (!Platform.isIOS) return child!;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 
 class AuthorizationDeniedWidget extends StatelessWidget {
   final String? title;
@@ -14,6 +15,7 @@ class AuthorizationDeniedWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final t = title ?? 'لا تملك صلاحية الوصول';
     final s = subtitle ?? 'ليس لديك الصلاحية اللازمة لتنفيذ هذا الإجراء.';
 
@@ -23,11 +25,29 @@ class AuthorizationDeniedWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.lock_outline, size: 44),
+            Icon(
+              Icons.lock_outline,
+              size: 44,
+              color: context.isDarkMode ? colors.iconAccent : colors.iconPrimary,
+            ),
             const SizedBox(height: 12),
-            Text(t, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+            Text(
+              t,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: colors.textTitle),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
-            Text(s, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+            Text(
+              s,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
+              textAlign: TextAlign.center,
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               ElevatedButton(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_details_model.dart';
@@ -110,13 +111,18 @@ class MatchDetailsInfoCardWidget extends StatelessWidget {
         ? (mainReferee.name.isNotEmpty ? mainReferee.name : mainReferee.commonName)
         : 'غير متوفر';
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final iconColor = isDark ? colors.iconAccent : AppColors.fontColor;
+    final textColor = isDark ? colors.textPrimary : AppColors.fontColor;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade100, width: 0.8),
+        border: Border.all(color: colors.borderSubtle, width: 0.8),
       ),
       child: Column(
         children: [
@@ -127,14 +133,14 @@ class MatchDetailsInfoCardWidget extends StatelessWidget {
               Icon(
                 Icons.calendar_month_outlined,
                 size: 20.r,
-                color: AppColors.fontColor,
+                color: iconColor,
               ),
               12.w.horizontalSpace,
               AutoSizeTextWidget(
                 text: dateTimeStr,
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w500,
-                colorText: AppColors.fontColor,
+                colorText: textColor,
               ),
             ],
           ),
@@ -160,7 +166,7 @@ class MatchDetailsInfoCardWidget extends StatelessWidget {
               ] else ...[
                 Icon(
                   Icons.emoji_events_outlined,
-                  color: AppColors.fontColor,
+                  color: iconColor,
                   size: 20.r,
                 ),
                 12.w.horizontalSpace,
@@ -170,7 +176,7 @@ class MatchDetailsInfoCardWidget extends StatelessWidget {
                   text: leagueInfo,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor,
+                  colorText: textColor,
                 ),
               ),
             ],
@@ -184,7 +190,7 @@ class MatchDetailsInfoCardWidget extends StatelessWidget {
               Icon(
                 Icons.sports_rounded,
                 size: 20.r,
-                color: AppColors.fontColor,
+                color: iconColor,
               ),
               12.w.horizontalSpace,
               Expanded(
@@ -192,7 +198,7 @@ class MatchDetailsInfoCardWidget extends StatelessWidget {
                   text: refereeName,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor,
+                  colorText: textColor,
                 ),
               ),
             ],

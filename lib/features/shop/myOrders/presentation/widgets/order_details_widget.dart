@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:safirah/core/extension/string.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/ink_well_button_widget.dart';
 import '../../../../../core/widgets/general_design_for_order_details_widget.dart';
@@ -34,6 +35,7 @@ class OrderDetailsWidget extends StatelessWidget {
       child: Column(
         children: [
           _buildInfoRow(
+            context: context,
             icon: AppIcons.orderNumber,
             label: S.of(context).orderNumber,
             value: data.trxId,
@@ -42,6 +44,7 @@ class OrderDetailsWidget extends StatelessWidget {
             },
           ),
           _buildInfoRow(
+            context: context,
             icon: AppIcons.orderStatus,
             label: S.of(context).orderStatus,
             valueWidget: Container(
@@ -58,11 +61,13 @@ class OrderDetailsWidget extends StatelessWidget {
             ),
           ),
           _buildInfoRow(
+            context: context,
             icon: AppIcons.date,
             label: S.of(context).date,
             value: data.date,
           ),
           _buildInfoRow(
+            context: context,
             icon: AppIcons.numberOfProducts,
             label: S.of(context).numberOfProducts,
             value: numberOfItems,
@@ -73,12 +78,15 @@ class OrderDetailsWidget extends StatelessWidget {
   }
 
   Widget _buildInfoRow({
+    required BuildContext context,
     required String icon,
     required String label,
     String? value,
     Widget? valueWidget,
     VoidCallback? onCopy,
   }) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 6.h),
       child: Row(
@@ -89,14 +97,19 @@ class OrderDetailsWidget extends StatelessWidget {
               children: [
                 SvgPicture.asset(
                   icon,
-                  color: AppColors.fontColor,
+                  colorFilter: ColorFilter.mode(
+                    isDark ? colors.iconAccent : AppColors.fontColor,
+                    BlendMode.srcIn,
+                  ),
                 ),
                 8.w.horizontalSpace,
                 Flexible(
                   child: AutoSizeTextWidget(
                     text: label,
                     fontSize: 11.sp,
-                    colorText: AppColors.fontColor.withValues(alpha: 0.7),
+                    colorText: isDark
+                        ? colors.textMuted
+                        : AppColors.fontColor.withValues(alpha: 0.7),
                     maxLines: 2,
                   ),
                 ),
@@ -112,7 +125,7 @@ class OrderDetailsWidget extends StatelessWidget {
                     child: AutoSizeTextWidget(
                       text: value ?? '',
                       fontSize: 11.6.sp,
-                      colorText: AppColors.fontColor,
+                      colorText: colors.textSecondary,
                       maxLines: 2,
                     ),
                   ),
@@ -120,7 +133,7 @@ class OrderDetailsWidget extends StatelessWidget {
                   InkWellButtonWidget(
                     onPressed: onCopy,
                     icon: AppIcons.copy,
-                    iconColor: AppColors.fontColor2,
+                    iconColor: colors.iconMuted,
                     height: 18.h,
                   ),
                 ],
@@ -133,7 +146,7 @@ class OrderDetailsWidget extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: value ?? '',
                 fontSize: 11.6.sp,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 textAlign: TextAlign.end,
                 maxLines: 2,
               ),

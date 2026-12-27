@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/text_form_field.dart';
 import '../../../../generated/l10n.dart';
@@ -21,6 +21,7 @@ class NameAndEmailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -28,7 +29,7 @@ class NameAndEmailWidget extends StatelessWidget {
         AutoSizeTextWidget(
           text: S.of(context).name,
           fontSize: 11.sp,
-          colorText: Colors.black87,
+          colorText: context.adaptiveColor(Colors.black87, colors.textPrimary),
         ),
         6.h.verticalSpace,
         TextFormFieldWidget(
@@ -45,7 +46,10 @@ class NameAndEmailWidget extends StatelessWidget {
             child: SvgPicture.asset(
               AppIcons.profile,
               height: 14.h,
-              color: AppColors.primaryColor,
+              colorFilter: ColorFilter.mode(
+                colors.iconAccent,
+                BlendMode.srcIn,
+              ),
             ),
           ),
         ),

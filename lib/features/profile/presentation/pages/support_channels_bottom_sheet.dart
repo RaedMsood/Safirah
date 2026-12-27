@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -34,6 +34,7 @@ class SupportChannelsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final items = [
       {
         "title": "783210007",
@@ -66,7 +67,7 @@ class SupportChannelsBottomSheet extends StatelessWidget {
           AutoSizeTextWidget(
             text: S.of(context).supportDescription,
             fontSize: 11.6.sp,
-            colorText: AppColors.fontColor.withValues(alpha: 0.7),
+            colorText: colors.textSecondary.withValues(alpha: 0.7),
             maxLines: 3,
           ),
           2.h.verticalSpace,
@@ -74,13 +75,18 @@ class SupportChannelsBottomSheet extends StatelessWidget {
             (item) => ClipRRect(
               borderRadius: BorderRadius.circular(8.r),
               child: Material(
-                color: AppColors.scaffoldColor,
+                color: colors.nestedSurface,
                 child: ListTile(
-                  leading: SvgPicture.asset(item["icon"].toString()),
+                  leading: SvgPicture.asset(
+                    item["icon"].toString(),
+                    colorFilter: context.isDarkMode
+                        ? ColorFilter.mode(colors.iconAccent, BlendMode.srcIn)
+                        : null,
+                  ),
                   title: AutoSizeTextWidget(
                     text: item["title"] as String,
                     fontSize: 12.sp,
-                    colorText: AppColors.fontColor,
+                    colorText: colors.textSecondary,
                     fontWeight: FontWeight.w400,
                   ),
                   dense: true,

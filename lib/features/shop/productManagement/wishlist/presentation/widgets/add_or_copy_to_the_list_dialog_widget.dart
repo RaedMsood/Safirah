@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../generated/l10n.dart';
 import '../riverpod/wishlist_riverpod.dart';
 import 'design_create_a_new_list_widget.dart';
@@ -35,11 +36,13 @@ class _AddOrCopyToTheListDialogWidgetState
     var state = ref.read(getAllListProvider);
     var filteredData =
         state.data.where((item) => item.id != widget.listId).toList();
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Container(
       margin: EdgeInsets.only(top: 180.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(14.sp),
           topRight: Radius.circular(14.sp),
@@ -65,7 +68,9 @@ class _AddOrCopyToTheListDialogWidgetState
                         : S.of(context).copyToList,
                   ),
                   DesignCreateANewListWidget(
-                    backgroundColor: AppColors.fontColor.withValues(alpha: .1),
+                    backgroundColor: isDark
+                        ? colors.nestedSurface
+                        : AppColors.fontColor.withValues(alpha: .1),
                     horizontal: 0,
                     vertical: 2.h,
                     fontSize: 10.4.sp,
@@ -73,7 +78,7 @@ class _AddOrCopyToTheListDialogWidgetState
                   ),
                   2.h.verticalSpace,
                   Divider(
-                    color: AppColors.greySwatch.shade50,
+                    color: isDark ? colors.divider : AppColors.greySwatch.shade50,
                   ),
                   CheckStateInPostApiDataWidget(
                     state: wishlistState,

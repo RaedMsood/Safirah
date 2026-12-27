@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
@@ -50,6 +51,7 @@ class _TeamEditorPageState extends ConsumerState<TeamEditorPage> {
     final saver = ref.watch(updateTeamProvider);
 
     return Scaffold(
+      backgroundColor: context.appColors.background,
       appBar:const SecondaryAppBarWidget(title: 'تعديل بيانات الفريق',),
 
     body: SafeArea(

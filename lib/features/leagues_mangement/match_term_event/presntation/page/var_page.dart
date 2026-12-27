@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/features/leagues_mangement/match_term_event/presntation/state_mangement/riverpod.dart';
 import '../../data/model/warring_model.dart';
 import '../widget/var_review_actions_widget.dart';
@@ -52,6 +53,7 @@ class VarReviewPage extends ConsumerWidget {
     final yellowCount = statsState.data.yellow;
 
     return Scaffold(
+      backgroundColor: context.appColors.background,
       appBar: const VarReviewAppBarWidget(),
       body: Padding(
         padding: const EdgeInsets.all(20),

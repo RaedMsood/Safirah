@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../generated/l10n.dart';
 import '../riverpod/home_riverpod.dart';
@@ -34,9 +34,11 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     var state = ref.watch(sectionProvider);
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: appBarHomeWidget(context: context),
       body: CheckStateInGetApiDataWidget(
           state: state,
@@ -100,7 +102,7 @@ class _HomePageState extends ConsumerState<HomePage>
                               .copyWith(top: 10.h),
                           child: AutoSizeTextWidget(
                             text: S.of(context).sections,
-                            colorText: AppColors.fontColor,
+                            colorText: colors.textSecondary,
                             fontSize: 11.4.sp,
                             fontWeight: FontWeight.w400,
                           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safirah/features/leagues_mangement/leagues/persntaion/page/edit_league_page.dart';
 import 'package:safirah/features/leagues_mangement/leagues/persntaion/page/league_overview_browse_page.dart';
 import 'package:safirah/features/leagues_mangement/leagues/persntaion/page/reporter_matches_page.dart';
 import 'package:safirah/features/leagues_mangement/leagues/persntaion/page/show_rule_league_page.dart';
@@ -20,6 +21,7 @@ import '../../../team_and_player/presntation/page/invitations_players_page.dart'
 import '../../../team_and_player/presntation/page/league_players_page.dart';
 import '../../../team_and_player/presntation/page/show_team_and_player_page.dart';
 import '../../../team_and_player/presntation/page/teams_with_players_widget.dart';
+import '../../../../user_teams/presentation/pages/league_ready_teams_management_page.dart';
 import '../riverpod/riverpod.dart';
 import '../widget/button_of_organizer_widget.dart';
 
@@ -63,6 +65,10 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
     final leaguePermissions = ref.watch(leaguePermissionsProvider(widget.leagueSyncId));
     final canEditLeague = leaguePermissions.asData?.value.contains('league.edit') ?? false;
     final leagueStatusData = leagueStatus.asData?.value;
+    final isPointsLeague =
+        detailsLeague.asData?.value?.isPointsLeague ?? false;
+    final isReadyTeamsLeague =
+        detailsLeague.asData?.value?.isReadyTeamsLeague ?? false;
     final showAvailabilityDots = canEditLeague;
     final canOpenLeagueOverview = showAvailabilityDots ? true : null;
     final canOpenLeaguePlayers = showAvailabilityDots ? true : null;
@@ -97,7 +103,9 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
         ? null
         : (canDivideGroups == true
             ? 'جاهز لتقسيم المجموعات'
-            : 'ينتظر إتمام تقسيم اللاعبين على الفرق');
+            : (isReadyTeamsLeague
+                ? 'ينتظر اعتماد الفرق الجاهزة'
+                : 'ينتظر إتمام تقسيم اللاعبين على الفرق'));
     final manageMatchesHint = canManageMatches == null
         ? null
         : (canManageMatches == true ? 'متاح الآن' : 'غير متاح حالياً');
@@ -108,7 +116,11 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
         ? null
         : (canSetupTerms == true
             ? 'جاهز لتهيئة الأشواط'
-            : 'ينتظر إتمام تقسيم الفرق على المجموعات');
+            : (isPointsLeague
+                ? (isReadyTeamsLeague
+                    ? 'ينتظر اعتماد الفرق الجاهزة'
+                    : 'ينتظر إتمام تقسيم اللاعبين على الفرق')
+                : 'ينتظر إتمام تقسيم الفرق على المجموعات'));
     final scheduleMatchesHint = canScheduleMatches == null
         ? null
         : (canScheduleMatches == true
@@ -128,9 +140,11 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
       appBar: const SecondaryAppBarWidget(
         title: 'اعدادات الدوري',
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
           ButtonOfOrganizerWidget(
             title: 'استعراض بيانات الدوري',
             isAvailable: canOpenLeagueOverview,
@@ -143,6 +157,25 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
                 ),
               );
             },
+          ),
+          AuthorizationGateHideIfDenied(
+            leagueSyncId: widget.leagueSyncId,
+            permissionKey: 'league.edit',
+            child: ButtonOfOrganizerWidget(
+              title: 'تعديل بيانات الدوري',
+              isAvailable: canOpenLeagueOverview,
+              availabilityHint: (leagueStatusData?.hasPlayersInTeams ?? false)
+                  ? 'تعديل الاسم والشعار فقط'
+                  : 'متاح الآن',
+              onTap: () {
+                navigateTo(
+                  context,
+                  EditLeaguePage(
+                    leagueSyncId: widget.leagueSyncId,
+                  ),
+                );
+              },
+            ),
           ),
           ButtonOfOrganizerWidget(
             title: 'جميع لاعبي الدوري',
@@ -157,25 +190,33 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
               );
             },
           ),
-          AuthorizationGateHideIfDenied(
-            leagueSyncId: widget.leagueSyncId,
-            permissionKey: 'league.edit',
-            child: ButtonOfOrganizerWidget(
-              title: 'طلبات الانضمام',
-              isAvailable: canOpenInvitations,
-              availabilityHint: invitationsHint,
-              onTap: () {
-                navigateTo(
-                  context,
-                  InvitationsPlayersPage(
-                    leagueSyncId: widget.leagueSyncId,
-                  ),
-                );
-              },
+          Visibility(
+            visible: !isReadyTeamsLeague ||
+                (leagueStatusData?.hasPlayersInTeams ?? false) == false,
+            child: AuthorizationGateHideIfDenied(
+              leagueSyncId: widget.leagueSyncId,
+              permissionKey: 'league.edit',
+              child: ButtonOfOrganizerWidget(
+                title: isReadyTeamsLeague ? 'دعوة وطلبات الفرق' : 'طلبات الانضمام',
+                isAvailable: canOpenInvitations,
+                availabilityHint: invitationsHint,
+                onTap: () {
+                  navigateTo(
+                    context,
+                    isReadyTeamsLeague
+                        ? LeagueReadyTeamsManagementPage(
+                            leagueSyncId: widget.leagueSyncId,
+                          )
+                        : InvitationsPlayersPage(
+                            leagueSyncId: widget.leagueSyncId,
+                          ),
+                  );
+                },
+              ),
             ),
           ),
           ButtonOfOrganizerWidget(
-            title: "الفرق واللاعبين",
+            title: isReadyTeamsLeague ? 'الفرق المعتمدة واللاعبين' : "الفرق واللاعبين",
             isAvailable: canOpenTeamsPlayers,
             availabilityHint: teamsPlayersHint,
             onTap: () {
@@ -185,7 +226,7 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
 
               navigateTo(
                 context,
-                status.hasPlayersInTeams || !canEditLeague
+                isReadyTeamsLeague || status.hasPlayersInTeams || !canEditLeague
                     ? TeamsWithPlayersPage(
                         leagueSyncId: details.syncId,
                       )
@@ -194,13 +235,13 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
                         maxTeam: details.maxTeams ?? 0,
                         maxPlayer: (details.maxSubPlayers ?? 0) +
                             (details.maxMainPlayers ?? 0),
-                        //   detailsLeague.data!.maxMainPlayers,
                       ),
               );
             },
           ),
           Visibility(
-            visible: (leagueStatus.asData?.value!.hasGroups ?? false) == false,
+            visible: !isPointsLeague &&
+                (leagueStatus.asData?.value?.hasGroups ?? false) == false,
             child: AuthorizationGateHideIfDenied(
               leagueSyncId: widget.leagueSyncId,
               permissionKey: 'league.edit',
@@ -270,11 +311,15 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
                 isAvailable: canSetupTerms,
                 availabilityHint: setupTermsHint,
                 onTap: () {
-                  (leagueStatus.asData?.value!.hasGroups ?? false) == false
+                  (leagueStatus.asData?.value?.hasGroups ?? false) == false
                       ? showFlashBarError(
                           context: context,
-                          title: 'اكمل عملية تقسيم المجموعات ',
-                          text: 'قم باتمام تقسيم الفرق على المجموعات',
+                          title: isPointsLeague
+                              ? 'اكمل عملية تقسيم اللاعبين'
+                              : 'اكمل عملية تقسيم المجموعات ',
+                          text: isPointsLeague
+                              ? 'قم بإتمام تقسيم اللاعبين على الفرق'
+                              : 'قم باتمام تقسيم الفرق على المجموعات',
                         )
                       : navigateTo(
                           context,
@@ -366,13 +411,15 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
                           'قم باتمام كل عمليات انشاء الدوري لبدا جدولة المباريات',
                     );
                   } else {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ref
-                          .read(ensureKnockoutProgressProvider(
-                          widget.leagueSyncId)
-                          .notifier)
-                          .run(qualifiedPerGroup: 4);
-                    });
+                    if (!isPointsLeague) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        ref
+                            .read(ensureKnockoutProgressProvider(
+                                    widget.leagueSyncId)
+                                .notifier)
+                            .run(qualifiedPerGroup: 4);
+                      });
+                    }
                     navigateTo(
                       context,
                       MatchesSchedulingPage(
@@ -418,6 +465,8 @@ class _LeagueSettingsPageState extends ConsumerState<LeagueSettingsPage> {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../generated/l10n.dart';
@@ -17,6 +18,7 @@ class DeleteAddressDialogWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     var state = ref.watch(addressProvider(address));
 
     return Padding(
@@ -27,7 +29,9 @@ class DeleteAddressDialogWidget extends ConsumerWidget {
           8.h.verticalSpace,
           AutoSizeTextWidget(
             text: S.of(context).doYouWantToDeleteThisAddress,
-            colorText: AppColors.secondaryColor,
+            colorText: context.isDarkMode
+                ? colors.textTitle
+                : AppColors.secondaryColor,
             fontWeight: FontWeight.w700,
             fontSize: 15.sp,
             textAlign: TextAlign.center,
@@ -37,7 +41,7 @@ class DeleteAddressDialogWidget extends ConsumerWidget {
           AutoSizeTextWidget(
             text: S.of(context).theAddressWillBePermanentlyDeleted,
             fontSize: 13.sp,
-            colorText: AppColors.fontColor2,
+            colorText: colors.textMuted,
             textAlign: TextAlign.center,
             maxLines: 2,
           ),
@@ -58,9 +62,11 @@ class DeleteAddressDialogWidget extends ConsumerWidget {
                     height: 38.h,
                     borderRadius: 12.sp,
                     textSize: 12.sp,
-                    background: Colors.transparent,
-                    textColor: AppColors.secondaryColor,
-                    border: Border.all(color: AppColors.secondaryColor),
+                    background: context.isDarkMode
+                        ? colors.nestedSurface
+                        : Colors.transparent,
+                    textColor: colors.secondaryButtonFg,
+                    border: Border.all(color: colors.secondaryButtonFg),
                     isLoading: state.stateData == States.loading,
                     onPressed: () {
                       ref

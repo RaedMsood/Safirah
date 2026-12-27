@@ -2,7 +2,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 
 class UserCountrySelection {
   final String dialCode;
@@ -47,7 +47,7 @@ class UserCountryPickerHelper {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.appColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(14.r)),
       ),
@@ -78,17 +78,17 @@ class _UserCountryPickerBottomSheetState
   String get _query => _searchController.text.trim();
   bool get _isSearching => _query.isNotEmpty;
 
-  TextStyle get _countryTextStyle => TextStyle(
+  TextStyle _countryTextStyle(AppThemeColors colors) => TextStyle(
     fontSize: 12.sp,
     fontFamily: 'ReadexPro',
-    color: AppColors.mainColorFont,
+    color: colors.textPrimary,
     fontWeight: FontWeight.w500,
   );
 
-  TextStyle get _searchTextStyle => TextStyle(
+  TextStyle _searchTextStyle(AppThemeColors colors) => TextStyle(
     fontSize: 11.sp,
     fontFamily: 'ReadexPro',
-    color: AppColors.mainColorFont,
+    color: colors.textPrimary,
     fontWeight: FontWeight.w400,
   );
 
@@ -115,6 +115,7 @@ class _UserCountryPickerBottomSheetState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final localizations = CountryLocalizations.of(context);
     final searchLabel =
         localizations?.countryName(countryCode: 'search') ?? 'ابحث عن الدولة';
@@ -138,7 +139,7 @@ class _UserCountryPickerBottomSheetState
               height: 4.4.h,
               margin: EdgeInsets.only(bottom: 6.h, top: 8.h),
               decoration: BoxDecoration(
-                color: AppColors.fontColor2.withValues(alpha: 0.2),
+                color: colors.textMuted.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),
@@ -146,18 +147,24 @@ class _UserCountryPickerBottomSheetState
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               child: TextField(
                 controller: _searchController,
-                style: _searchTextStyle,
+                style: _searchTextStyle(colors),
                 decoration: InputDecoration(
                   hintText: searchLabel,
                   hintStyle: TextStyle(
                     fontSize: 10.4.sp,
                     fontFamily: 'ReadexPro',
-                    color: AppColors.fontColor2,
+                    color: colors.inputHint,
                     fontWeight: FontWeight.w400,
                   ),
-                  prefixIcon: Icon(Icons.search, size: 18.sp),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    size: 18.sp,
+                    color: colors.iconMuted,
+                  ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: context.isDarkMode
+                      ? colors.nestedSurface
+                      : Colors.white,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12.w,
                     vertical: 10.h,
@@ -185,7 +192,7 @@ class _UserCountryPickerBottomSheetState
                     ..._favoriteCountries.map(_buildCountryRow),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: const Divider(thickness: 1),
+                      child: Divider(thickness: 1, color: colors.divider),
                     ),
                   ],
                   if (visibleCountries.isEmpty)
@@ -197,7 +204,7 @@ class _UserCountryPickerBottomSheetState
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontFamily: 'ReadexPro',
-                            color: AppColors.fontColor2,
+                            color: colors.textMuted,
                           ),
                         ),
                       ),
@@ -214,6 +221,8 @@ class _UserCountryPickerBottomSheetState
   }
 
   Widget _buildCountryRow(Country country) {
+    final colors = context.appColors;
+    final countryStyle = _countryTextStyle(colors);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final translatedName = CountryLocalizations.of(context)
         ?.countryName(countryCode: country.countryCode)
@@ -246,14 +255,14 @@ class _UserCountryPickerBottomSheetState
                 width: 45.w,
                 child: Text(
                   '${isRtl ? '' : '+'}${country.phoneCode}${isRtl ? '+' : ''}',
-                  style: _countryTextStyle,
+                  style: countryStyle,
                 ),
               ),
               5.w.horizontalSpace,
               Expanded(
                 child: Text(
                   translatedName,
-                  style: _countryTextStyle,
+                  style: countryStyle,
                 ),
               ),
               10.w.horizontalSpace,

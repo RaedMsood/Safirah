@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/helpers/navigateTo.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../../authorization/persntaion/widgets/authorization_gate_hide_if_denied.dart';
@@ -31,10 +32,12 @@ class _ShowRuleLeaguePageState extends ConsumerState<ShowRuleLeaguePage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final rulesAsync = ref.watch(leagueRulesStreamProvider(widget.leagueSyncId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
+      backgroundColor:
+          context.isDarkMode ? colors.background : const Color(0xFFF7F8FA),
       appBar: const SecondaryAppBarWidget(title: 'قواعد الدوري'),
       body: SafeArea(
         child: Padding(
@@ -142,19 +145,26 @@ class _RulesSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: Colors.black12.withValues(alpha: .06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .03),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(
+          color: context.isDarkMode
+              ? colors.borderSubtle
+              : Colors.black12.withValues(alpha: .06),
+        ),
+        boxShadow: context.isDarkMode
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .03),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +182,7 @@ class _RulesSectionCard extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: 'لا توجد قواعد مخصصة بعد.',
                 fontSize: 11.5.sp,
-                colorText: Colors.black54,
+                colorText: colors.textMuted,
               ),
             )
           else
@@ -205,12 +215,22 @@ class _RuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final resolvedAccent =
+        context.isDarkMode && accentColor == AppColors.secondaryColor
+            ? colors.iconAccent
+            : accentColor;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FA),
+        color:
+            context.isDarkMode ? colors.nestedSurface : const Color(0xFFF7F8FA),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: Colors.black12.withValues(alpha: .05)),
+        border: Border.all(
+          color: context.isDarkMode
+              ? colors.borderSubtle
+              : Colors.black12.withValues(alpha: .05),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -220,17 +240,19 @@ class _RuleRow extends StatelessWidget {
             height: 30.r,
             width: 30.r,
             decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: .12),
+              color: resolvedAccent.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(10.r),
             ),
-            child: Icon(icon, size: 18.sp, color: accentColor),
+            child: Icon(icon, size: 18.sp, color: resolvedAccent),
           ),
           SizedBox(width: 10.w),
           Expanded(
             child: AutoSizeTextWidget(
               text: text,
               fontSize: 12.sp,
-              colorText: AppColors.secondaryColor,
+              colorText: context.isDarkMode
+                  ? colors.textPrimary
+                  : AppColors.secondaryColor,
               maxLines: 10,
             ),
           ),
@@ -255,6 +277,9 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDarkSecondaryBadge =
+        context.isDarkMode && badgeColor == AppColors.secondaryColor;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -268,7 +293,9 @@ class _SectionTitle extends StatelessWidget {
                     child: AutoSizeTextWidget(
                       text: title,
                       fontSize: 12.5.sp,
-                      colorText: AppColors.secondaryColor,
+                      colorText: context.isDarkMode
+                          ? colors.textTitle
+                          : AppColors.secondaryColor,
                       maxLines: 1,
                     ),
                   ),
@@ -277,7 +304,12 @@ class _SectionTitle extends StatelessWidget {
                     padding:
                         EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                     decoration: BoxDecoration(
-                      color: badgeColor,
+                      color: isDarkSecondaryBadge
+                          ? colors.nestedSurface
+                          : badgeColor,
+                      border: isDarkSecondaryBadge
+                          ? Border.all(color: colors.border)
+                          : null,
                       borderRadius: BorderRadius.circular(999.r),
                     ),
                     child: AutoSizeTextWidget(
@@ -307,6 +339,7 @@ class _EmptyRulesState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -330,13 +363,15 @@ class _EmptyRulesState extends StatelessWidget {
             AutoSizeTextWidget(
               text: 'لا توجد قواعد لعرضها',
               fontSize: 13.sp,
-              colorText: AppColors.secondaryColor,
+              colorText: context.isDarkMode
+                  ? colors.textTitle
+                  : AppColors.secondaryColor,
             ),
             SizedBox(height: 6.h),
             AutoSizeTextWidget(
               text: 'قم باختيار قواعد للدوري أو إضافة قواعد مخصصة أولاً.',
               fontSize: 11.5.sp,
-              colorText: Colors.black54,
+              colorText: colors.textMuted,
               maxLines: 2,
             ),
           ],

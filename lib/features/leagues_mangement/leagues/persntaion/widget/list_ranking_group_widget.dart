@@ -34,6 +34,8 @@ class _ListRankingGroupWidgetState
   Widget build(BuildContext context) {
     final rankingState = ref.watch(groupsStreamProvider(widget.leagueSyncId));
     final bannersState = ref.watch(getLeagueBannersProvider(widget.leagueSyncId));
+    final leagueAsync = ref.watch(leagueStreamProvider(widget.leagueSyncId));
+    final isPointsLeague = leagueAsync.asData?.value?.isPointsLeague ?? false;
 
     return Column(
       children: [
@@ -51,8 +53,10 @@ class _ListRankingGroupWidgetState
                 return rounds.isEmpty;
               },
               emptyBuilder: () => Center(
-                    child:  AutoSizeTextWidget(
-                      text: ' لا توجد مجموعات بعد',
+                    child: AutoSizeTextWidget(
+                      text: isPointsLeague
+                          ? 'لا يوجد جدول ترتيب بعد'
+                          : ' لا توجد مجموعات بعد',
                       fontSize: 14.sp,
                     ),
                   ),
@@ -74,7 +78,9 @@ class _ListRankingGroupWidgetState
                       return RankingTeamWidget(
                         rows: group.qualifiedTeams,
                         groupName: group.groupName,
-                        topQualifiers: group.qualifiedTeamNumber,
+                        headerTitle: isPointsLeague ? 'جدول الترتيب' : null,
+                        topQualifiers:
+                            isPointsLeague ? 0 : group.qualifiedTeamNumber,
                       );
                     },
                   ),

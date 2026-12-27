@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:safirah/core/extension/string.dart';
 import '../../../../../../core/constants/app_icons.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../../generated/l10n.dart';
@@ -41,6 +41,7 @@ class ColorAndSizeDesignForCartCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final parts = <String>[];
     if (colorName.isNotEmpty) parts.add(colorName);
     if (sizeName.isNotEmpty) parts.add(sizeName);
@@ -72,8 +73,11 @@ class ColorAndSizeDesignForCartCardWidget extends StatelessWidget {
           vertical: 1.6.h,
         ),
         decoration: BoxDecoration(
-          color: AppColors.scaffoldColor,
+          color: colors.nestedSurface,
           borderRadius: BorderRadius.circular(8.r),
+          border: context.isDarkMode
+              ? Border.all(color: colors.borderSubtle)
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -92,7 +96,7 @@ class ColorAndSizeDesignForCartCardWidget extends StatelessWidget {
             Flexible(
               child: AutoSizeTextWidget(
                 text: parts.join(' / '),
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 fontSize: 9.2.sp,
                 maxLines: 2,
               ),
@@ -100,7 +104,10 @@ class ColorAndSizeDesignForCartCardWidget extends StatelessWidget {
             4.w.horizontalSpace,
             SvgPicture.asset(
               AppIcons.arrowBottom2,
-              color: AppColors.fontColor,
+              colorFilter: ColorFilter.mode(
+                colors.textSecondary,
+                BlendMode.srcIn,
+              ),
               height: 9.h,
             ),
           ],

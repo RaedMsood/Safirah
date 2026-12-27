@@ -470,6 +470,16 @@ class SyncService {
         );
       }
 
+      // 4.5) 403 LEAGUE_SUSPENDED => إيقاف إداري دائم => رسالة واضحة للمستخدم
+      if (status == 403 && _isLeagueSuspendedResponse(error)) {
+        final serverMsg = _extractServerMessage(error) ??
+            'تم إيقاف هذا الدوري من قبل الإدارة ولا يمكن إجراء أي تعديلات عليه';
+        return _RetryDecision.failed(
+          nextAttemptCount: nextAttemptCount,
+          message: serverMsg,
+        );
+      }
+
       // 5) 4xx => غالباً دائم (payload/صلاحيات/endpoint)
       if (status != null && status >= 400 && status < 500) {
         return _RetryDecision.failed(
@@ -669,6 +679,27 @@ class SyncService {
     extract(data);
 
     return parts.join(' ').toLowerCase();
+  }
+
+  bool _isLeagueSuspendedResponse(DioException error) {
+    final data = error.response?.data;
+    if (data is Map) {
+      final code = (data['error_code'] ?? data['errorCode'] ?? data['code'])
+          ?.toString()
+          .trim()
+          .toUpperCase();
+      if (code == 'LEAGUE_SUSPENDED') return true;
+    }
+    return false;
+  }
+
+  String? _extractServerMessage(DioException error) {
+    final data = error.response?.data;
+    if (data is Map) {
+      final msg = data['message']?.toString().trim();
+      if (msg != null && msg.isNotEmpty) return msg;
+    }
+    return null;
   }
 
   String _truncateError(String message, {int max = 500}) {

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import '../network/urls.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'offline_images_widget.dart';
 
 class OnlineImagesWidget extends StatelessWidget {
@@ -46,14 +47,14 @@ class OnlineImagesWidget extends StatelessWidget {
     return '$base/$path';
   }
 
-  Widget _fallback() {
+  Widget _fallback(BuildContext context) {
     return SizedBox(
       height: size?.height,
       width: size?.width,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius ?? 8.r),
         child: ColoredBox(
-          color: backgroundColor ?? Colors.white,
+          color: backgroundColor ?? context.appColors.surface,
           child: Image.asset(
             'assets/images/logo.jpg',
             fit: BoxFit.contain,
@@ -78,13 +79,13 @@ class OnlineImagesWidget extends StatelessWidget {
         fit: fit,
         borderRadius: borderRadius,
         backgroundColor: backgroundColor,
-        fallback: _fallback(),
+        fallback: _fallback(context),
       );
     }
 
     // Network URL (absolute or relative)
     final normalized = _normalizeUrl(imageUrl);
-    if (normalized == null) return _fallback();
+    if (normalized == null) return _fallback(context);
 
     final int? cacheWidth =
         (size != null && size!.width.isFinite && size!.width > 0)
@@ -106,7 +107,7 @@ class OnlineImagesWidget extends StatelessWidget {
           height: size?.height,
           width: size?.width,
           decoration: BoxDecoration(
-            color: backgroundColor ?? AppColors.greySwatch.shade100,
+            color: backgroundColor ?? context.appColors.surfaceElevated,
             borderRadius: BorderRadius.circular(borderRadius ?? 8.r),
           ),
           child: SpinKitPulse(
@@ -155,7 +156,7 @@ class OnlineImagesWidget extends StatelessWidget {
                 ),
         );
       },
-      errorWidget: (context, url, error) => _fallback(),
+      errorWidget: (context, url, error) => _fallback(context),
     );
   }
 }

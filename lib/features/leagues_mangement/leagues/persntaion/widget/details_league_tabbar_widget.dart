@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 class DetailsLeagueTabBarWidget extends StatelessWidget {
   const DetailsLeagueTabBarWidget({
     super.key,
@@ -74,16 +75,23 @@ class DetailsLeagueTabBarWidget extends StatelessWidget {
                 AnimatedBuilder(
                   animation: controller.animation!,
                   builder: (context, _) {
+                    final colors = context.appColors;
                     final value = controller.animation?.value ??
                         controller.index.toDouble();
                     final selectness =
-                    (1.0 - (value - i).abs()).clamp(0.0, 1.0);
-                    final bgColor = Color.lerp(Colors.white,
-                        AppColors.secondaryColor, selectness)!;
+                        (1.0 - (value - i).abs()).clamp(0.0, 1.0);
+                    final bgColor = Color.lerp(
+                      colors.inactiveTabBg,
+                      colors.activeTabBg,
+                      selectness,
+                    )!;
                     final textColor = Color.lerp(
-                        AppColors.secondaryColor,
-                        Colors.white,
-                        selectness)!;
+                      context.isDarkMode
+                          ? colors.inactiveTabFg
+                          : AppColors.secondaryColor,
+                      colors.activeTabFg,
+                      selectness,
+                    )!;
 
                     return Container(
                         height: 34.h,
@@ -95,7 +103,9 @@ class DetailsLeagueTabBarWidget extends StatelessWidget {
                           color: bgColor,
                           borderRadius: BorderRadius.circular(8.r),
                           border: Border.all(
-                            color: AppColors.greySwatch.shade100,
+                            color: context.isDarkMode
+                                ? colors.borderSubtle
+                                : AppColors.greySwatch.shade100,
                             width: 0.4,
                           ),
                         ),

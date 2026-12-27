@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/helpers/navigateTo.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_details_model.dart';
@@ -135,27 +135,31 @@ class _MatchDetailsHeaderContentWidgetState
     // Cached to avoid AutoSizeText binary-search layout per frame.
     _homeNameText = SizedBox(
       height: 28.h,
-      child: AutoSizeTextWidget(
-        text: md.teams?.home?.name ?? '',
-        fontSize: 10.sp,
-        minFontSize: 8,
-        maxLines: 2,
-        fontWeight: FontWeight.w700,
-        colorText: AppColors.mainColorFont,
-        textAlign: TextAlign.center,
+      child: Builder(
+        builder: (context) => AutoSizeTextWidget(
+          text: md.teams?.home?.name ?? '',
+          fontSize: 10.sp,
+          minFontSize: 8,
+          maxLines: 2,
+          fontWeight: FontWeight.w700,
+          colorText: context.appColors.textPrimary,
+          textAlign: TextAlign.center,
+        ),
       ),
     );
 
     _awayNameText = SizedBox(
       height: 28.h,
-      child: AutoSizeTextWidget(
-        text: md.teams?.away?.name ?? '',
-        fontSize: 10.sp,
-        minFontSize: 8,
-        maxLines: 2,
-        fontWeight: FontWeight.w700,
-        colorText: AppColors.mainColorFont,
-        textAlign: TextAlign.center,
+      child: Builder(
+        builder: (context) => AutoSizeTextWidget(
+          text: md.teams?.away?.name ?? '',
+          fontSize: 10.sp,
+          minFontSize: 8,
+          maxLines: 2,
+          fontWeight: FontWeight.w700,
+          colorText: context.appColors.textPrimary,
+          textAlign: TextAlign.center,
+        ),
       ),
     );
 
@@ -167,13 +171,15 @@ class _MatchDetailsHeaderContentWidgetState
     );
 
     // ── Back button ─────────────────────────────────────────────────────
-    _backButton = MatchHeaderButtonWidget(
-      icon: Icon(
-        Icons.arrow_back_ios_new,
-        size: 16.sp,
-        color: AppColors.mainColorFont,
+    _backButton = Builder(
+      builder: (context) => MatchHeaderButtonWidget(
+        icon: Icon(
+          Icons.arrow_back_ios_new,
+          size: 16.sp,
+          color: context.appColors.textPrimary,
+        ),
+        onTap: () => Navigator.of(context).pop(),
       ),
-      onTap: () => Navigator.of(context).pop(),
     );
   }
 
@@ -282,10 +288,15 @@ class _MatchDetailsHeaderContentWidgetState
 
         final double textOpacity = expandRatio;
 
+        final colors = context.appColors;
+        final isDark = context.isDarkMode;
+
         return Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(color: Colors.white),
+          decoration: BoxDecoration(
+            color: isDark ? colors.background : Colors.white,
+          ),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

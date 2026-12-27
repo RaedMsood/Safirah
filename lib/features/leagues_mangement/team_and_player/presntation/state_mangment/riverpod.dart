@@ -1,10 +1,12 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:safirah/features/leagues_mangement/team_and_player/data/model/team_model.dart';
 import '../../../../../core/state/data_state.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../injection.dart' as di;
+import '../../../leagues/data/model/league_edit_models.dart';
 import '../../data/reposaitory/reposaitory.dart';
 
 final teamsAndPlayerRepoProvider = Provider<TeamAndPlayerRepository>((ref) {
@@ -465,5 +467,41 @@ class GetLeaguePlayersStatisticsNotifier
           (e) => state = state.copyWith(state: States.error, exception: e),
           (list) => state = state.copyWith(state: States.loaded, data: list),
     );
+  }
+}
+
+final removeLeaguePlayerProvider = StateNotifierProvider.autoDispose
+    .family<RemoveLeaguePlayerNotifier, DataState<String?>, String>(
+  (ref, leagueSyncId) => RemoveLeaguePlayerNotifier(
+    ref.read(teamsAndPlayerRepoProvider),
+    leagueSyncId,
+  ),
+);
+
+class RemoveLeaguePlayerNotifier extends StateNotifier<DataState<String?>> {
+  RemoveLeaguePlayerNotifier(this._repo, this.leagueSyncId)
+      : super(DataState.initial(null));
+
+  final TeamAndPlayerRepository _repo;
+  final String leagueSyncId;
+
+  Future<Either<DioException, RemoveLeaguePlayerResultModel>> remove(
+    String leaguePlayerSyncId,
+  ) async {
+    state = state.copyWith(state: States.loading, data: leaguePlayerSyncId);
+    final res = await _repo.removeLeaguePlayer(
+      leagueSyncId: leagueSyncId,
+      leaguePlayerSyncId: leaguePlayerSyncId,
+    );
+    if (!mounted) return res;
+    res.fold(
+      (e) => state = state.copyWith(
+        state: States.error,
+        exception: e,
+        data: null,
+      ),
+      (_) => state = state.copyWith(state: States.loaded, data: null),
+    );
+    return res;
   }
 }

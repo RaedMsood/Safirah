@@ -21,11 +21,11 @@ class LeagueRulesPage extends ConsumerStatefulWidget {
       {super.key,
       this.name,
       this.type,
+      this.registrationMode,
       this.scope,
       this.maxTeams,
       this.maxMainPlayers,
       this.maxSubPlayers,
-      this.isPrivate = false,
       this.status = 'active',
       this.logoPath,
       this.subscriptionPrice});
@@ -35,11 +35,11 @@ class LeagueRulesPage extends ConsumerStatefulWidget {
   final String? logoPath;
 
   final String? type;
+  final String? registrationMode;
   final String? scope;
   final int? maxTeams;
   final int? maxMainPlayers;
   final int? maxSubPlayers;
-  final bool isPrivate;
   final String status;
 
   @override
@@ -92,7 +92,7 @@ class _LeagueRulesPageState extends ConsumerState<LeagueRulesPage> {
                   functionSuccess: () {
                     SchedulerBinding.instance.addPostFrameCallback((_) {
                       ref
-                          .read(leaguesByPrivacyProvider(widget.isPrivate)
+                          .read(leaguesListProvider(LeagueListScope.all)
                               .notifier)
                           .getDataBookingType();
 
@@ -112,8 +112,8 @@ class _LeagueRulesPageState extends ConsumerState<LeagueRulesPage> {
                         maxTeams: widget.maxTeams,
                         maxSubPlayers: widget.maxSubPlayers,
                         maxMainPlayers: widget.maxMainPlayers,
-                        isPrivate: widget.isPrivate,
                         type: widget.type,
+                        registrationMode: widget.registrationMode,
                         scope: widget.scope,
                         subscriptionPrice: widget.subscriptionPrice,
                         logoLocalPath: widget.logoPath,

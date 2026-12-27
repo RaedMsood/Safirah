@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import 'match_details_who_will_win_team_logo_widget.dart';
@@ -67,20 +68,25 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
           ),
         );
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade100, width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colors.borderSubtle, width: 0.8),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         children: [
@@ -89,7 +95,7 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
             text: 'من سيربح؟',
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
-            colorText: AppColors.mainColorFont,
+            colorText: colors.textPrimary,
           ),
           16.h.verticalSpace,
 
@@ -107,7 +113,7 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
                       text: homeName,
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w600,
-                      colorText: AppColors.mainColorFont,
+                      colorText: colors.textPrimary,
                       maxLines: 1,
                       textAlign: TextAlign.center,
                     ),
@@ -121,16 +127,21 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
                 height: 38.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.greySwatch.shade50,
+                  color: isDark
+                      ? colors.nestedSurface
+                      : AppColors.greySwatch.shade50,
                   border: Border.all(
-                      color: AppColors.greySwatch.shade200, width: 1),
+                      color: isDark
+                          ? colors.borderSubtle
+                          : AppColors.greySwatch.shade200,
+                      width: 1),
                 ),
                 alignment: Alignment.center,
                 child: AutoSizeTextWidget(
                   text: 'X',
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w700,
-                  colorText: AppColors.fontColor2,
+                  colorText: colors.textMuted,
                 ),
               ),
 
@@ -144,7 +155,7 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
                       text: awayName,
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w600,
-                      colorText: AppColors.mainColorFont,
+                      colorText: colors.textPrimary,
                       maxLines: 1,
                       textAlign: TextAlign.center,
                     ),
@@ -158,8 +169,9 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
           // Always Active Predict Button
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  hasPrediction ? Colors.white : AppColors.primaryColor,
+              backgroundColor: hasPrediction
+                  ? (isDark ? colors.nestedSurface : Colors.white)
+                  : AppColors.primaryColor,
               foregroundColor:
                   hasPrediction ? AppColors.primaryColor : Colors.white,
               minimumSize: Size(double.infinity, 38.h),
@@ -169,7 +181,9 @@ class MatchDetailsWhoWillWinWidget extends StatelessWidget {
                 side: BorderSide(
                   color: hasPrediction
                       ? AppColors.primaryColor
-                      : AppColors.greySwatch.shade100,
+                      : (isDark
+                          ? Colors.transparent
+                          : AppColors.greySwatch.shade100),
                   width: 0.8,
                 ),
               ),

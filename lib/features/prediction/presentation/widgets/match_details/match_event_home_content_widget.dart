@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import 'match_events_list_widget.dart'; // For MatchEventType and MatchEventItem
 import 'match_event_icon_widget.dart';
@@ -12,6 +13,8 @@ class MatchEventHomeContentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final showSub = event.type == MatchEventType.substitution;
 
     return Row(
@@ -54,7 +57,9 @@ class MatchEventHomeContentWidget extends StatelessWidget {
                     AutoSizeTextWidget(
                       text: event.playerName ?? '',
                       fontSize: event.type == MatchEventType.canceledGoal ? 10.sp : 11.sp,
-                      colorText: event.type == MatchEventType.canceledGoal ? AppColors.fontColor2 : AppColors.fontColor,
+                      colorText: event.type == MatchEventType.canceledGoal
+                          ? colors.textMuted
+                          : (isDark ? colors.textPrimary : AppColors.fontColor),
                       textAlign: TextAlign.end,
                     ),
                     if (event.extraName != null && event.type != MatchEventType.canceledGoal) ...[
@@ -62,7 +67,7 @@ class MatchEventHomeContentWidget extends StatelessWidget {
                       AutoSizeTextWidget(
                         text: event.extraName!,
                         fontSize:10.sp,
-                        colorText: AppColors.fontColor2,
+                        colorText: colors.textMuted,
                         textAlign: TextAlign.end,
                       ),
                     ],

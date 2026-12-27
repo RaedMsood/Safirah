@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/helpers/navigateTo.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../pages/subcategory_product_filter_page.dart';
@@ -21,6 +21,7 @@ class HomeCategoryWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     return InkWell(
       onTap: () {
         navigateTo(
@@ -35,8 +36,11 @@ class HomeCategoryWidget extends ConsumerWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 3.w,vertical: 2.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(6.r),
+          border: context.isDarkMode
+              ? Border.all(color: colors.borderSubtle)
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -53,7 +57,7 @@ class HomeCategoryWidget extends ConsumerWidget {
                 text: name,
                 fontSize: 10.2.sp,
                 fontWeight: FontWeight.w500,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 textAlign: TextAlign.center,
               ),
             ),

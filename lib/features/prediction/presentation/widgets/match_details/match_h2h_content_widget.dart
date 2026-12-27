@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_h2h_model.dart';
@@ -28,6 +29,13 @@ class MatchH2hContentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+    final primaryTextColor = isDark ? colors.textPrimary : AppColors.fontColor;
+
     final homeTeam = h2hUI.teams?.home ?? h2hData.teams?.home;
     final awayTeam = h2hUI.teams?.away ?? h2hData.teams?.away;
     final summary = h2hUI.summary ?? h2hData.summary;
@@ -39,9 +47,9 @@ class MatchH2hContentWidget extends StatelessWidget {
       child: Container(
        
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+          border: Border.all(color: borderColor, width: 1),
         ),
         child: Column(
           children: [
@@ -84,7 +92,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                         text: 'الفوز',
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        colorText: AppColors.fontColor,
+                        colorText: primaryTextColor,
                       ),
                     ],
                   ),
@@ -96,14 +104,14 @@ class MatchH2hContentWidget extends StatelessWidget {
                         text: '${summary?.draws ?? 0}',
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
-                        colorText: AppColors.fontColor,
+                        colorText: primaryTextColor,
                       ),
                       12.h.verticalSpace,
                       AutoSizeTextWidget(
                         text: 'التعادلات',
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        colorText: AppColors.fontColor,
+                        colorText: primaryTextColor,
                       ),
                     ],
                   ),
@@ -141,7 +149,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                         text: 'الفوز',
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        colorText: AppColors.fontColor,
+                        colorText: primaryTextColor,
                       ),
                     ],
                   ),
@@ -149,7 +157,7 @@ class MatchH2hContentWidget extends StatelessWidget {
               ),
             ),
 
-            const Divider(height: 1, color: Color(0xfff5f3f9)),
+            Divider(height: 1, color: dividerColor),
 
             // 3-Segment Control Filters Section
             Padding(
@@ -157,10 +165,9 @@ class MatchH2hContentWidget extends StatelessWidget {
               child: Container(
                 height: 40.h,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? colors.nestedSurface : Colors.white,
                   borderRadius: BorderRadius.circular(24.r),
-                  border: Border.all(
-                      color: AppColors.greySwatch.shade200, width: 1),
+                  border: Border.all(color: borderColor, width: 1),
                 ),
                 child: Row(
                   children: [
@@ -200,7 +207,7 @@ class MatchH2hContentWidget extends StatelessWidget {
               ),
             ),
 
-            const Divider(height: 1, color: Color(0xfff5f3f9)),
+            Divider(height: 1, color: dividerColor),
 
             // Matches List
             if (filteredFixtures.isEmpty)
@@ -211,7 +218,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                     text: 'لا توجد مواجهات مباشرة سابقة',
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
-                    colorText: AppColors.fontColor2,
+                    colorText: colors.textMuted,
                   ),
                 ),
               )
@@ -222,7 +229,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: filteredFixtures.length,
                 separatorBuilder: (context, index) =>
-                    const Divider(height: 1, color: Color(0xfff5f3f9)),
+                    Divider(height: 1, color: dividerColor),
                 itemBuilder: (context, index) {
                   final fixture = filteredFixtures[index];
                   final fixtureHome = fixture.homeTeam;
@@ -247,7 +254,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                               text: fixture.date,
                               fontSize: 11.5.sp,
                               fontWeight: FontWeight.w500,
-                              colorText: AppColors.fontColor3,
+                              colorText: colors.textMuted,
                             ),
                             Row(
                               children: [
@@ -255,7 +262,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                                   text: leagueName,
                                   fontSize: 11.5.sp,
                                   fontWeight: FontWeight.w500,
-                                  colorText: AppColors.fontColor3,
+                                  colorText: colors.textMuted,
                                 ),
                                 8.w.horizontalSpace,
                                 if (leagueLogo.isNotEmpty)
@@ -285,7 +292,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                                       text: fixtureHome?.name ?? '',
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w600,
-                                      colorText: AppColors.fontColor,
+                                      colorText: primaryTextColor,
                                       maxLines: 1,
                                       minFontSize: 9,
                                     ),
@@ -308,7 +315,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                                     '${fixture.homeScore} - ${fixture.awayScore}',
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w700,
-                                colorText: AppColors.fontColor,
+                                colorText: primaryTextColor,
                               ),
                             ),
 
@@ -328,7 +335,7 @@ class MatchH2hContentWidget extends StatelessWidget {
                                       text: fixtureAway?.name ?? '',
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w600,
-                                      colorText: AppColors.fontColor,
+                                      colorText: primaryTextColor,
                                       maxLines: 1,
                                       minFontSize: 9,
                                     ),

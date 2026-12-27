@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchStandingsHeaderLabelWidget extends StatelessWidget {
@@ -22,7 +22,7 @@ class MatchStandingsHeaderLabelWidget extends StatelessWidget {
         text: text,
         fontSize: 9.5.sp,
         fontWeight: isBold ? FontWeight.w800 : FontWeight.w700,
-        colorText: AppColors.fontColor3,
+        colorText: context.appColors.textMuted,
         textAlign: TextAlign.center,
       ),
     );

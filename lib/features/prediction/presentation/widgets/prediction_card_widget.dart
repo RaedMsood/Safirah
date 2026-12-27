@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/online_images_widget.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -67,7 +67,7 @@ class _PredictionCardWidgetState extends State<PredictionCardWidget> {
             return Container(
               margin: EdgeInsets.symmetric(horizontal: 4.w),
               decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
+                  color: context.appColors.surface,
                   borderRadius: BorderRadius.circular(8.r)),
               child: InkWell(
                 onTap: () {

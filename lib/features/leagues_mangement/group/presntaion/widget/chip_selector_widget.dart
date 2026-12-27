@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 
 class ChipSelectorWidget extends StatelessWidget {
-  const ChipSelectorWidget({super.key,required this.selectedIndex,required this.items,required this.onSelected});
+  const ChipSelectorWidget(
+      {super.key,
+      required this.selectedIndex,
+      required this.items,
+      required this.onSelected});
   final List<String> items;
   final int? selectedIndex;
   final ValueChanged<int> onSelected;
   @override
   Widget build(BuildContext context) {
-    return  Container(
+    final colors = context.appColors;
+    return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.r),
       ),
       height: 56.h,
@@ -27,13 +32,20 @@ class ChipSelectorWidget extends StatelessWidget {
             label: Text(items[i]),
             selected: isSelected,
             onSelected: (_) => onSelected(i),
-            selectedColor: AppColors.secondaryColor,
+            selectedColor: colors.activeTabBg,
             labelStyle: TextStyle(
-              color: isSelected ? Colors.white : Colors.black,
+              color: isSelected ? colors.activeTabFg : colors.textTitle,
             ),
             showCheckmark: true,
-            checkmarkColor: Colors.white,
-            backgroundColor: AppColors.scaffoldColor,
+            checkmarkColor: colors.activeTabFg,
+            backgroundColor: colors.nestedSurface,
+            side: BorderSide(
+              color: isSelected
+                  ? colors.activeTabBg
+                  : (context.isDarkMode
+                      ? colors.borderSubtle
+                      : Colors.transparent),
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.r),
             ),

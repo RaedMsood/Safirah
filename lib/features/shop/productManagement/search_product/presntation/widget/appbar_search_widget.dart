@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../../core/widgets/text_form_field.dart';
 import '../../../../category/presentation/pages/subcategory_product_filter_page.dart';
@@ -16,7 +17,11 @@ AppBar appBarSearchWidget({
   required Function(String) onSearchChanged,
   required bool isTypingStarted,
 }) {
+  final colors = context.appColors;
+  final isDark = context.isDarkMode;
   return AppBar(
+    backgroundColor: colors.background,
+    surfaceTintColor: Colors.transparent,
     elevation: 0,
     toolbarHeight: 50,
     automaticallyImplyLeading: false,
@@ -29,8 +34,9 @@ AppBar appBarSearchWidget({
         child: TextFormFieldWidget(
           controller: search,
           autofocus: true,
+          fillColor: colors.inputFill,
           borderSide: BorderSide(
-            color: AppColors.secondaryColor,
+            color: isDark ? colors.border : AppColors.secondaryColor,
           ),
           onSubmit: (value) {
             navigateTo(
@@ -69,7 +75,10 @@ AppBar appBarSearchWidget({
               5.horizontalSpace,
               SvgPicture.asset(
                 AppIcons.search,
-                color: AppColors.secondaryColor,
+                colorFilter: ColorFilter.mode(
+                  colors.iconPrimary,
+                  BlendMode.srcIn,
+                ),
                 height: 17.5.h,
               ),
               8.w.horizontalSpace,

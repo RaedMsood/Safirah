@@ -54,6 +54,14 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
       'type', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _registrationModeMeta =
+      const VerificationMeta('registrationMode');
+  @override
+  late final GeneratedColumn<String> registrationMode = GeneratedColumn<String>(
+      'registration_mode', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('individual'));
   static const VerificationMeta _organizerIdMeta =
       const VerificationMeta('organizerId');
   @override
@@ -111,6 +119,14 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_private" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _visibilityMeta =
+      const VerificationMeta('visibility');
+  @override
+  late final GeneratedColumn<String> visibility = GeneratedColumn<String>(
+      'visibility', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('invite_only'));
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -118,6 +134,28 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant('active'));
+  static const VerificationMeta _suspendedReasonMeta =
+      const VerificationMeta('suspendedReason');
+  @override
+  late final GeneratedColumn<String> suspendedReason = GeneratedColumn<String>(
+      'suspended_reason', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _hasGroupsMeta =
+      const VerificationMeta('hasGroups');
+  @override
+  late final GeneratedColumn<bool> hasGroups = GeneratedColumn<bool>(
+      'has_groups', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("has_groups" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _accessTypeMeta =
+      const VerificationMeta('accessType');
+  @override
+  late final GeneratedColumn<String> accessType = GeneratedColumn<String>(
+      'access_type', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -147,6 +185,7 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
         canWatch,
         subscriptionPrice,
         type,
+        registrationMode,
         organizerId,
         scope,
         logoPath,
@@ -156,7 +195,11 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
         maxMainPlayers,
         maxSubPlayers,
         isPrivate,
+        visibility,
         status,
+        suspendedReason,
+        hasGroups,
+        accessType,
         createdAt,
         updatedAt,
         logoLocalPath
@@ -208,6 +251,12 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
       context.handle(
           _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     }
+    if (data.containsKey('registration_mode')) {
+      context.handle(
+          _registrationModeMeta,
+          registrationMode.isAcceptableOrUnknown(
+              data['registration_mode']!, _registrationModeMeta));
+    }
     if (data.containsKey('organizer_id')) {
       context.handle(
           _organizerIdMeta,
@@ -250,9 +299,31 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
       context.handle(_isPrivateMeta,
           isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta));
     }
+    if (data.containsKey('visibility')) {
+      context.handle(
+          _visibilityMeta,
+          visibility.isAcceptableOrUnknown(
+              data['visibility']!, _visibilityMeta));
+    }
     if (data.containsKey('status')) {
       context.handle(_statusMeta,
           status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('suspended_reason')) {
+      context.handle(
+          _suspendedReasonMeta,
+          suspendedReason.isAcceptableOrUnknown(
+              data['suspended_reason']!, _suspendedReasonMeta));
+    }
+    if (data.containsKey('has_groups')) {
+      context.handle(_hasGroupsMeta,
+          hasGroups.isAcceptableOrUnknown(data['has_groups']!, _hasGroupsMeta));
+    }
+    if (data.containsKey('access_type')) {
+      context.handle(
+          _accessTypeMeta,
+          accessType.isAcceptableOrUnknown(
+              data['access_type']!, _accessTypeMeta));
     }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
@@ -291,6 +362,8 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
           DriftSqlType.string, data['${effectivePrefix}subscription_price'])!,
       type: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}type']),
+      registrationMode: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}registration_mode'])!,
       organizerId: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}organizer_id']),
       scope: attachedDatabase.typeMapping
@@ -309,8 +382,16 @@ class $LeaguesTable extends Leagues with TableInfo<$LeaguesTable, League> {
           .read(DriftSqlType.int, data['${effectivePrefix}max_sub_players']),
       isPrivate: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_private'])!,
+      visibility: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}visibility'])!,
       status: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      suspendedReason: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}suspended_reason']),
+      hasGroups: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}has_groups'])!,
+      accessType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}access_type']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -337,6 +418,7 @@ class League extends DataClass implements Insertable<League> {
   final bool? canWatch;
   final String subscriptionPrice;
   final String? type;
+  final String registrationMode;
   final int? organizerId;
   final String? scope;
   final String? logoPath;
@@ -346,7 +428,11 @@ class League extends DataClass implements Insertable<League> {
   final int? maxMainPlayers;
   final int? maxSubPlayers;
   final bool isPrivate;
+  final String visibility;
   final String status;
+  final String? suspendedReason;
+  final bool hasGroups;
+  final String? accessType;
   final DateTime createdAt;
   final DateTime? updatedAt;
   final String? logoLocalPath;
@@ -358,6 +444,7 @@ class League extends DataClass implements Insertable<League> {
       this.canWatch,
       required this.subscriptionPrice,
       this.type,
+      required this.registrationMode,
       this.organizerId,
       this.scope,
       this.logoPath,
@@ -367,7 +454,11 @@ class League extends DataClass implements Insertable<League> {
       this.maxMainPlayers,
       this.maxSubPlayers,
       required this.isPrivate,
+      required this.visibility,
       required this.status,
+      this.suspendedReason,
+      required this.hasGroups,
+      this.accessType,
       required this.createdAt,
       this.updatedAt,
       this.logoLocalPath});
@@ -387,6 +478,7 @@ class League extends DataClass implements Insertable<League> {
     if (!nullToAbsent || type != null) {
       map['type'] = Variable<String>(type);
     }
+    map['registration_mode'] = Variable<String>(registrationMode);
     if (!nullToAbsent || organizerId != null) {
       map['organizer_id'] = Variable<int>(organizerId);
     }
@@ -412,7 +504,15 @@ class League extends DataClass implements Insertable<League> {
       map['max_sub_players'] = Variable<int>(maxSubPlayers);
     }
     map['is_private'] = Variable<bool>(isPrivate);
+    map['visibility'] = Variable<String>(visibility);
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || suspendedReason != null) {
+      map['suspended_reason'] = Variable<String>(suspendedReason);
+    }
+    map['has_groups'] = Variable<bool>(hasGroups);
+    if (!nullToAbsent || accessType != null) {
+      map['access_type'] = Variable<String>(accessType);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -436,6 +536,7 @@ class League extends DataClass implements Insertable<League> {
           : Value(canWatch),
       subscriptionPrice: Value(subscriptionPrice),
       type: type == null && nullToAbsent ? const Value.absent() : Value(type),
+      registrationMode: Value(registrationMode),
       organizerId: organizerId == null && nullToAbsent
           ? const Value.absent()
           : Value(organizerId),
@@ -460,7 +561,15 @@ class League extends DataClass implements Insertable<League> {
           ? const Value.absent()
           : Value(maxSubPlayers),
       isPrivate: Value(isPrivate),
+      visibility: Value(visibility),
       status: Value(status),
+      suspendedReason: suspendedReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suspendedReason),
+      hasGroups: Value(hasGroups),
+      accessType: accessType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accessType),
       createdAt: Value(createdAt),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
@@ -482,6 +591,7 @@ class League extends DataClass implements Insertable<League> {
       canWatch: serializer.fromJson<bool?>(json['canWatch']),
       subscriptionPrice: serializer.fromJson<String>(json['subscriptionPrice']),
       type: serializer.fromJson<String?>(json['type']),
+      registrationMode: serializer.fromJson<String>(json['registrationMode']),
       organizerId: serializer.fromJson<int?>(json['organizerId']),
       scope: serializer.fromJson<String?>(json['scope']),
       logoPath: serializer.fromJson<String?>(json['logoPath']),
@@ -491,7 +601,11 @@ class League extends DataClass implements Insertable<League> {
       maxMainPlayers: serializer.fromJson<int?>(json['maxMainPlayers']),
       maxSubPlayers: serializer.fromJson<int?>(json['maxSubPlayers']),
       isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      visibility: serializer.fromJson<String>(json['visibility']),
       status: serializer.fromJson<String>(json['status']),
+      suspendedReason: serializer.fromJson<String?>(json['suspendedReason']),
+      hasGroups: serializer.fromJson<bool>(json['hasGroups']),
+      accessType: serializer.fromJson<String?>(json['accessType']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       logoLocalPath: serializer.fromJson<String?>(json['logoLocalPath']),
@@ -508,6 +622,7 @@ class League extends DataClass implements Insertable<League> {
       'canWatch': serializer.toJson<bool?>(canWatch),
       'subscriptionPrice': serializer.toJson<String>(subscriptionPrice),
       'type': serializer.toJson<String?>(type),
+      'registrationMode': serializer.toJson<String>(registrationMode),
       'organizerId': serializer.toJson<int?>(organizerId),
       'scope': serializer.toJson<String?>(scope),
       'logoPath': serializer.toJson<String?>(logoPath),
@@ -517,7 +632,11 @@ class League extends DataClass implements Insertable<League> {
       'maxMainPlayers': serializer.toJson<int?>(maxMainPlayers),
       'maxSubPlayers': serializer.toJson<int?>(maxSubPlayers),
       'isPrivate': serializer.toJson<bool>(isPrivate),
+      'visibility': serializer.toJson<String>(visibility),
       'status': serializer.toJson<String>(status),
+      'suspendedReason': serializer.toJson<String?>(suspendedReason),
+      'hasGroups': serializer.toJson<bool>(hasGroups),
+      'accessType': serializer.toJson<String?>(accessType),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'logoLocalPath': serializer.toJson<String?>(logoLocalPath),
@@ -532,6 +651,7 @@ class League extends DataClass implements Insertable<League> {
           Value<bool?> canWatch = const Value.absent(),
           String? subscriptionPrice,
           Value<String?> type = const Value.absent(),
+          String? registrationMode,
           Value<int?> organizerId = const Value.absent(),
           Value<String?> scope = const Value.absent(),
           Value<String?> logoPath = const Value.absent(),
@@ -541,7 +661,11 @@ class League extends DataClass implements Insertable<League> {
           Value<int?> maxMainPlayers = const Value.absent(),
           Value<int?> maxSubPlayers = const Value.absent(),
           bool? isPrivate,
+          String? visibility,
           String? status,
+          Value<String?> suspendedReason = const Value.absent(),
+          bool? hasGroups,
+          Value<String?> accessType = const Value.absent(),
           DateTime? createdAt,
           Value<DateTime?> updatedAt = const Value.absent(),
           Value<String?> logoLocalPath = const Value.absent()}) =>
@@ -554,6 +678,7 @@ class League extends DataClass implements Insertable<League> {
         canWatch: canWatch.present ? canWatch.value : this.canWatch,
         subscriptionPrice: subscriptionPrice ?? this.subscriptionPrice,
         type: type.present ? type.value : this.type,
+        registrationMode: registrationMode ?? this.registrationMode,
         organizerId: organizerId.present ? organizerId.value : this.organizerId,
         scope: scope.present ? scope.value : this.scope,
         logoPath: logoPath.present ? logoPath.value : this.logoPath,
@@ -565,7 +690,13 @@ class League extends DataClass implements Insertable<League> {
         maxSubPlayers:
             maxSubPlayers.present ? maxSubPlayers.value : this.maxSubPlayers,
         isPrivate: isPrivate ?? this.isPrivate,
+        visibility: visibility ?? this.visibility,
         status: status ?? this.status,
+        suspendedReason: suspendedReason.present
+            ? suspendedReason.value
+            : this.suspendedReason,
+        hasGroups: hasGroups ?? this.hasGroups,
+        accessType: accessType.present ? accessType.value : this.accessType,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
         logoLocalPath:
@@ -584,6 +715,9 @@ class League extends DataClass implements Insertable<League> {
           ? data.subscriptionPrice.value
           : this.subscriptionPrice,
       type: data.type.present ? data.type.value : this.type,
+      registrationMode: data.registrationMode.present
+          ? data.registrationMode.value
+          : this.registrationMode,
       organizerId:
           data.organizerId.present ? data.organizerId.value : this.organizerId,
       scope: data.scope.present ? data.scope.value : this.scope,
@@ -598,7 +732,15 @@ class League extends DataClass implements Insertable<League> {
           ? data.maxSubPlayers.value
           : this.maxSubPlayers,
       isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      visibility:
+          data.visibility.present ? data.visibility.value : this.visibility,
       status: data.status.present ? data.status.value : this.status,
+      suspendedReason: data.suspendedReason.present
+          ? data.suspendedReason.value
+          : this.suspendedReason,
+      hasGroups: data.hasGroups.present ? data.hasGroups.value : this.hasGroups,
+      accessType:
+          data.accessType.present ? data.accessType.value : this.accessType,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       logoLocalPath: data.logoLocalPath.present
@@ -617,6 +759,7 @@ class League extends DataClass implements Insertable<League> {
           ..write('canWatch: $canWatch, ')
           ..write('subscriptionPrice: $subscriptionPrice, ')
           ..write('type: $type, ')
+          ..write('registrationMode: $registrationMode, ')
           ..write('organizerId: $organizerId, ')
           ..write('scope: $scope, ')
           ..write('logoPath: $logoPath, ')
@@ -626,7 +769,11 @@ class League extends DataClass implements Insertable<League> {
           ..write('maxMainPlayers: $maxMainPlayers, ')
           ..write('maxSubPlayers: $maxSubPlayers, ')
           ..write('isPrivate: $isPrivate, ')
+          ..write('visibility: $visibility, ')
           ..write('status: $status, ')
+          ..write('suspendedReason: $suspendedReason, ')
+          ..write('hasGroups: $hasGroups, ')
+          ..write('accessType: $accessType, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('logoLocalPath: $logoLocalPath')
@@ -635,27 +782,33 @@ class League extends DataClass implements Insertable<League> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      syncId,
-      name,
-      nameOrganizer,
-      canWatch,
-      subscriptionPrice,
-      type,
-      organizerId,
-      scope,
-      logoPath,
-      startDate,
-      endDate,
-      maxTeams,
-      maxMainPlayers,
-      maxSubPlayers,
-      isPrivate,
-      status,
-      createdAt,
-      updatedAt,
-      logoLocalPath);
+  int get hashCode => Object.hashAll([
+        id,
+        syncId,
+        name,
+        nameOrganizer,
+        canWatch,
+        subscriptionPrice,
+        type,
+        registrationMode,
+        organizerId,
+        scope,
+        logoPath,
+        startDate,
+        endDate,
+        maxTeams,
+        maxMainPlayers,
+        maxSubPlayers,
+        isPrivate,
+        visibility,
+        status,
+        suspendedReason,
+        hasGroups,
+        accessType,
+        createdAt,
+        updatedAt,
+        logoLocalPath
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -667,6 +820,7 @@ class League extends DataClass implements Insertable<League> {
           other.canWatch == this.canWatch &&
           other.subscriptionPrice == this.subscriptionPrice &&
           other.type == this.type &&
+          other.registrationMode == this.registrationMode &&
           other.organizerId == this.organizerId &&
           other.scope == this.scope &&
           other.logoPath == this.logoPath &&
@@ -676,7 +830,11 @@ class League extends DataClass implements Insertable<League> {
           other.maxMainPlayers == this.maxMainPlayers &&
           other.maxSubPlayers == this.maxSubPlayers &&
           other.isPrivate == this.isPrivate &&
+          other.visibility == this.visibility &&
           other.status == this.status &&
+          other.suspendedReason == this.suspendedReason &&
+          other.hasGroups == this.hasGroups &&
+          other.accessType == this.accessType &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.logoLocalPath == this.logoLocalPath);
@@ -690,6 +848,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
   final Value<bool?> canWatch;
   final Value<String> subscriptionPrice;
   final Value<String?> type;
+  final Value<String> registrationMode;
   final Value<int?> organizerId;
   final Value<String?> scope;
   final Value<String?> logoPath;
@@ -699,7 +858,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
   final Value<int?> maxMainPlayers;
   final Value<int?> maxSubPlayers;
   final Value<bool> isPrivate;
+  final Value<String> visibility;
   final Value<String> status;
+  final Value<String?> suspendedReason;
+  final Value<bool> hasGroups;
+  final Value<String?> accessType;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
   final Value<String?> logoLocalPath;
@@ -711,6 +874,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     this.canWatch = const Value.absent(),
     this.subscriptionPrice = const Value.absent(),
     this.type = const Value.absent(),
+    this.registrationMode = const Value.absent(),
     this.organizerId = const Value.absent(),
     this.scope = const Value.absent(),
     this.logoPath = const Value.absent(),
@@ -720,7 +884,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     this.maxMainPlayers = const Value.absent(),
     this.maxSubPlayers = const Value.absent(),
     this.isPrivate = const Value.absent(),
+    this.visibility = const Value.absent(),
     this.status = const Value.absent(),
+    this.suspendedReason = const Value.absent(),
+    this.hasGroups = const Value.absent(),
+    this.accessType = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.logoLocalPath = const Value.absent(),
@@ -733,6 +901,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     this.canWatch = const Value.absent(),
     required String subscriptionPrice,
     this.type = const Value.absent(),
+    this.registrationMode = const Value.absent(),
     this.organizerId = const Value.absent(),
     this.scope = const Value.absent(),
     this.logoPath = const Value.absent(),
@@ -742,7 +911,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     this.maxMainPlayers = const Value.absent(),
     this.maxSubPlayers = const Value.absent(),
     this.isPrivate = const Value.absent(),
+    this.visibility = const Value.absent(),
     this.status = const Value.absent(),
+    this.suspendedReason = const Value.absent(),
+    this.hasGroups = const Value.absent(),
+    this.accessType = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.logoLocalPath = const Value.absent(),
@@ -757,6 +930,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     Expression<bool>? canWatch,
     Expression<String>? subscriptionPrice,
     Expression<String>? type,
+    Expression<String>? registrationMode,
     Expression<int>? organizerId,
     Expression<String>? scope,
     Expression<String>? logoPath,
@@ -766,7 +940,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     Expression<int>? maxMainPlayers,
     Expression<int>? maxSubPlayers,
     Expression<bool>? isPrivate,
+    Expression<String>? visibility,
     Expression<String>? status,
+    Expression<String>? suspendedReason,
+    Expression<bool>? hasGroups,
+    Expression<String>? accessType,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<String>? logoLocalPath,
@@ -779,6 +957,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
       if (canWatch != null) 'can_watch': canWatch,
       if (subscriptionPrice != null) 'subscription_price': subscriptionPrice,
       if (type != null) 'type': type,
+      if (registrationMode != null) 'registration_mode': registrationMode,
       if (organizerId != null) 'organizer_id': organizerId,
       if (scope != null) 'scope': scope,
       if (logoPath != null) 'logo_path': logoPath,
@@ -788,7 +967,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
       if (maxMainPlayers != null) 'max_main_players': maxMainPlayers,
       if (maxSubPlayers != null) 'max_sub_players': maxSubPlayers,
       if (isPrivate != null) 'is_private': isPrivate,
+      if (visibility != null) 'visibility': visibility,
       if (status != null) 'status': status,
+      if (suspendedReason != null) 'suspended_reason': suspendedReason,
+      if (hasGroups != null) 'has_groups': hasGroups,
+      if (accessType != null) 'access_type': accessType,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (logoLocalPath != null) 'logo_local_path': logoLocalPath,
@@ -803,6 +986,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
       Value<bool?>? canWatch,
       Value<String>? subscriptionPrice,
       Value<String?>? type,
+      Value<String>? registrationMode,
       Value<int?>? organizerId,
       Value<String?>? scope,
       Value<String?>? logoPath,
@@ -812,7 +996,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
       Value<int?>? maxMainPlayers,
       Value<int?>? maxSubPlayers,
       Value<bool>? isPrivate,
+      Value<String>? visibility,
       Value<String>? status,
+      Value<String?>? suspendedReason,
+      Value<bool>? hasGroups,
+      Value<String?>? accessType,
       Value<DateTime>? createdAt,
       Value<DateTime?>? updatedAt,
       Value<String?>? logoLocalPath}) {
@@ -824,6 +1012,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
       canWatch: canWatch ?? this.canWatch,
       subscriptionPrice: subscriptionPrice ?? this.subscriptionPrice,
       type: type ?? this.type,
+      registrationMode: registrationMode ?? this.registrationMode,
       organizerId: organizerId ?? this.organizerId,
       scope: scope ?? this.scope,
       logoPath: logoPath ?? this.logoPath,
@@ -833,7 +1022,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
       maxMainPlayers: maxMainPlayers ?? this.maxMainPlayers,
       maxSubPlayers: maxSubPlayers ?? this.maxSubPlayers,
       isPrivate: isPrivate ?? this.isPrivate,
+      visibility: visibility ?? this.visibility,
       status: status ?? this.status,
+      suspendedReason: suspendedReason ?? this.suspendedReason,
+      hasGroups: hasGroups ?? this.hasGroups,
+      accessType: accessType ?? this.accessType,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       logoLocalPath: logoLocalPath ?? this.logoLocalPath,
@@ -864,6 +1057,9 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     if (type.present) {
       map['type'] = Variable<String>(type.value);
     }
+    if (registrationMode.present) {
+      map['registration_mode'] = Variable<String>(registrationMode.value);
+    }
     if (organizerId.present) {
       map['organizer_id'] = Variable<int>(organizerId.value);
     }
@@ -891,8 +1087,20 @@ class LeaguesCompanion extends UpdateCompanion<League> {
     if (isPrivate.present) {
       map['is_private'] = Variable<bool>(isPrivate.value);
     }
+    if (visibility.present) {
+      map['visibility'] = Variable<String>(visibility.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
+    }
+    if (suspendedReason.present) {
+      map['suspended_reason'] = Variable<String>(suspendedReason.value);
+    }
+    if (hasGroups.present) {
+      map['has_groups'] = Variable<bool>(hasGroups.value);
+    }
+    if (accessType.present) {
+      map['access_type'] = Variable<String>(accessType.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -916,6 +1124,7 @@ class LeaguesCompanion extends UpdateCompanion<League> {
           ..write('canWatch: $canWatch, ')
           ..write('subscriptionPrice: $subscriptionPrice, ')
           ..write('type: $type, ')
+          ..write('registrationMode: $registrationMode, ')
           ..write('organizerId: $organizerId, ')
           ..write('scope: $scope, ')
           ..write('logoPath: $logoPath, ')
@@ -925,7 +1134,11 @@ class LeaguesCompanion extends UpdateCompanion<League> {
           ..write('maxMainPlayers: $maxMainPlayers, ')
           ..write('maxSubPlayers: $maxSubPlayers, ')
           ..write('isPrivate: $isPrivate, ')
+          ..write('visibility: $visibility, ')
           ..write('status: $status, ')
+          ..write('suspendedReason: $suspendedReason, ')
+          ..write('hasGroups: $hasGroups, ')
+          ..write('accessType: $accessType, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('logoLocalPath: $logoLocalPath')
@@ -1323,6 +1536,18 @@ class $TeamsTable extends Teams with TableInfo<$TeamsTable, Team> {
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant('placeholder'));
+  static const VerificationMeta _sourceUserTeamIdMeta =
+      const VerificationMeta('sourceUserTeamId');
+  @override
+  late final GeneratedColumn<int> sourceUserTeamId = GeneratedColumn<int>(
+      'source_user_team_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _captainUserIdMeta =
+      const VerificationMeta('captainUserId');
+  @override
+  late final GeneratedColumn<int> captainUserId = GeneratedColumn<int>(
+      'captain_user_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
   @override
   late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
@@ -1351,6 +1576,8 @@ class $TeamsTable extends Teams with TableInfo<$TeamsTable, Team> {
         teamName,
         logoUrl,
         status,
+        sourceUserTeamId,
+        captainUserId,
         syncId,
         createdAt,
         updatedAt
@@ -1390,6 +1617,18 @@ class $TeamsTable extends Teams with TableInfo<$TeamsTable, Team> {
       context.handle(_statusMeta,
           status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
+    if (data.containsKey('source_user_team_id')) {
+      context.handle(
+          _sourceUserTeamIdMeta,
+          sourceUserTeamId.isAcceptableOrUnknown(
+              data['source_user_team_id']!, _sourceUserTeamIdMeta));
+    }
+    if (data.containsKey('captain_user_id')) {
+      context.handle(
+          _captainUserIdMeta,
+          captainUserId.isAcceptableOrUnknown(
+              data['captain_user_id']!, _captainUserIdMeta));
+    }
     if (data.containsKey('sync_id')) {
       context.handle(_syncIdMeta,
           syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta));
@@ -1423,6 +1662,10 @@ class $TeamsTable extends Teams with TableInfo<$TeamsTable, Team> {
           .read(DriftSqlType.string, data['${effectivePrefix}logo_url']),
       status: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      sourceUserTeamId: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}source_user_team_id']),
+      captainUserId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}captain_user_id']),
       syncId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}sync_id'])!,
       createdAt: attachedDatabase.typeMapping
@@ -1446,6 +1689,8 @@ class Team extends DataClass implements Insertable<Team> {
   final String teamName;
   final String? logoUrl;
   final String status;
+  final int? sourceUserTeamId;
+  final int? captainUserId;
   final String syncId;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1455,6 +1700,8 @@ class Team extends DataClass implements Insertable<Team> {
       required this.teamName,
       this.logoUrl,
       required this.status,
+      this.sourceUserTeamId,
+      this.captainUserId,
       required this.syncId,
       required this.createdAt,
       required this.updatedAt});
@@ -1468,6 +1715,12 @@ class Team extends DataClass implements Insertable<Team> {
       map['logo_url'] = Variable<String>(logoUrl);
     }
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || sourceUserTeamId != null) {
+      map['source_user_team_id'] = Variable<int>(sourceUserTeamId);
+    }
+    if (!nullToAbsent || captainUserId != null) {
+      map['captain_user_id'] = Variable<int>(captainUserId);
+    }
     map['sync_id'] = Variable<String>(syncId);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -1483,6 +1736,12 @@ class Team extends DataClass implements Insertable<Team> {
           ? const Value.absent()
           : Value(logoUrl),
       status: Value(status),
+      sourceUserTeamId: sourceUserTeamId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUserTeamId),
+      captainUserId: captainUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(captainUserId),
       syncId: Value(syncId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1498,6 +1757,8 @@ class Team extends DataClass implements Insertable<Team> {
       teamName: serializer.fromJson<String>(json['teamName']),
       logoUrl: serializer.fromJson<String?>(json['logoUrl']),
       status: serializer.fromJson<String>(json['status']),
+      sourceUserTeamId: serializer.fromJson<int?>(json['sourceUserTeamId']),
+      captainUserId: serializer.fromJson<int?>(json['captainUserId']),
       syncId: serializer.fromJson<String>(json['syncId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1512,6 +1773,8 @@ class Team extends DataClass implements Insertable<Team> {
       'teamName': serializer.toJson<String>(teamName),
       'logoUrl': serializer.toJson<String?>(logoUrl),
       'status': serializer.toJson<String>(status),
+      'sourceUserTeamId': serializer.toJson<int?>(sourceUserTeamId),
+      'captainUserId': serializer.toJson<int?>(captainUserId),
       'syncId': serializer.toJson<String>(syncId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1524,6 +1787,8 @@ class Team extends DataClass implements Insertable<Team> {
           String? teamName,
           Value<String?> logoUrl = const Value.absent(),
           String? status,
+          Value<int?> sourceUserTeamId = const Value.absent(),
+          Value<int?> captainUserId = const Value.absent(),
           String? syncId,
           DateTime? createdAt,
           DateTime? updatedAt}) =>
@@ -1533,6 +1798,11 @@ class Team extends DataClass implements Insertable<Team> {
         teamName: teamName ?? this.teamName,
         logoUrl: logoUrl.present ? logoUrl.value : this.logoUrl,
         status: status ?? this.status,
+        sourceUserTeamId: sourceUserTeamId.present
+            ? sourceUserTeamId.value
+            : this.sourceUserTeamId,
+        captainUserId:
+            captainUserId.present ? captainUserId.value : this.captainUserId,
         syncId: syncId ?? this.syncId,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -1546,6 +1816,12 @@ class Team extends DataClass implements Insertable<Team> {
       teamName: data.teamName.present ? data.teamName.value : this.teamName,
       logoUrl: data.logoUrl.present ? data.logoUrl.value : this.logoUrl,
       status: data.status.present ? data.status.value : this.status,
+      sourceUserTeamId: data.sourceUserTeamId.present
+          ? data.sourceUserTeamId.value
+          : this.sourceUserTeamId,
+      captainUserId: data.captainUserId.present
+          ? data.captainUserId.value
+          : this.captainUserId,
       syncId: data.syncId.present ? data.syncId.value : this.syncId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1560,6 +1836,8 @@ class Team extends DataClass implements Insertable<Team> {
           ..write('teamName: $teamName, ')
           ..write('logoUrl: $logoUrl, ')
           ..write('status: $status, ')
+          ..write('sourceUserTeamId: $sourceUserTeamId, ')
+          ..write('captainUserId: $captainUserId, ')
           ..write('syncId: $syncId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -1569,7 +1847,7 @@ class Team extends DataClass implements Insertable<Team> {
 
   @override
   int get hashCode => Object.hash(id, leagueSyncId, teamName, logoUrl, status,
-      syncId, createdAt, updatedAt);
+      sourceUserTeamId, captainUserId, syncId, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1579,6 +1857,8 @@ class Team extends DataClass implements Insertable<Team> {
           other.teamName == this.teamName &&
           other.logoUrl == this.logoUrl &&
           other.status == this.status &&
+          other.sourceUserTeamId == this.sourceUserTeamId &&
+          other.captainUserId == this.captainUserId &&
           other.syncId == this.syncId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -1590,6 +1870,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
   final Value<String> teamName;
   final Value<String?> logoUrl;
   final Value<String> status;
+  final Value<int?> sourceUserTeamId;
+  final Value<int?> captainUserId;
   final Value<String> syncId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -1599,6 +1881,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
     this.teamName = const Value.absent(),
     this.logoUrl = const Value.absent(),
     this.status = const Value.absent(),
+    this.sourceUserTeamId = const Value.absent(),
+    this.captainUserId = const Value.absent(),
     this.syncId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1609,6 +1893,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
     required String teamName,
     this.logoUrl = const Value.absent(),
     this.status = const Value.absent(),
+    this.sourceUserTeamId = const Value.absent(),
+    this.captainUserId = const Value.absent(),
     required String syncId,
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1621,6 +1907,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
     Expression<String>? teamName,
     Expression<String>? logoUrl,
     Expression<String>? status,
+    Expression<int>? sourceUserTeamId,
+    Expression<int>? captainUserId,
     Expression<String>? syncId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -1631,6 +1919,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
       if (teamName != null) 'team_name': teamName,
       if (logoUrl != null) 'logo_url': logoUrl,
       if (status != null) 'status': status,
+      if (sourceUserTeamId != null) 'source_user_team_id': sourceUserTeamId,
+      if (captainUserId != null) 'captain_user_id': captainUserId,
       if (syncId != null) 'sync_id': syncId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1643,6 +1933,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
       Value<String>? teamName,
       Value<String?>? logoUrl,
       Value<String>? status,
+      Value<int?>? sourceUserTeamId,
+      Value<int?>? captainUserId,
       Value<String>? syncId,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt}) {
@@ -1652,6 +1944,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
       teamName: teamName ?? this.teamName,
       logoUrl: logoUrl ?? this.logoUrl,
       status: status ?? this.status,
+      sourceUserTeamId: sourceUserTeamId ?? this.sourceUserTeamId,
+      captainUserId: captainUserId ?? this.captainUserId,
       syncId: syncId ?? this.syncId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1676,6 +1970,12 @@ class TeamsCompanion extends UpdateCompanion<Team> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (sourceUserTeamId.present) {
+      map['source_user_team_id'] = Variable<int>(sourceUserTeamId.value);
+    }
+    if (captainUserId.present) {
+      map['captain_user_id'] = Variable<int>(captainUserId.value);
+    }
     if (syncId.present) {
       map['sync_id'] = Variable<String>(syncId.value);
     }
@@ -1696,6 +1996,8 @@ class TeamsCompanion extends UpdateCompanion<Team> {
           ..write('teamName: $teamName, ')
           ..write('logoUrl: $logoUrl, ')
           ..write('status: $status, ')
+          ..write('sourceUserTeamId: $sourceUserTeamId, ')
+          ..write('captainUserId: $captainUserId, ')
           ..write('syncId: $syncId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -11821,6 +12123,7 @@ typedef $$LeaguesTableCreateCompanionBuilder = LeaguesCompanion Function({
   Value<bool?> canWatch,
   required String subscriptionPrice,
   Value<String?> type,
+  Value<String> registrationMode,
   Value<int?> organizerId,
   Value<String?> scope,
   Value<String?> logoPath,
@@ -11830,7 +12133,11 @@ typedef $$LeaguesTableCreateCompanionBuilder = LeaguesCompanion Function({
   Value<int?> maxMainPlayers,
   Value<int?> maxSubPlayers,
   Value<bool> isPrivate,
+  Value<String> visibility,
   Value<String> status,
+  Value<String?> suspendedReason,
+  Value<bool> hasGroups,
+  Value<String?> accessType,
   Value<DateTime> createdAt,
   Value<DateTime?> updatedAt,
   Value<String?> logoLocalPath,
@@ -11843,6 +12150,7 @@ typedef $$LeaguesTableUpdateCompanionBuilder = LeaguesCompanion Function({
   Value<bool?> canWatch,
   Value<String> subscriptionPrice,
   Value<String?> type,
+  Value<String> registrationMode,
   Value<int?> organizerId,
   Value<String?> scope,
   Value<String?> logoPath,
@@ -11852,7 +12160,11 @@ typedef $$LeaguesTableUpdateCompanionBuilder = LeaguesCompanion Function({
   Value<int?> maxMainPlayers,
   Value<int?> maxSubPlayers,
   Value<bool> isPrivate,
+  Value<String> visibility,
   Value<String> status,
+  Value<String?> suspendedReason,
+  Value<bool> hasGroups,
+  Value<String?> accessType,
   Value<DateTime> createdAt,
   Value<DateTime?> updatedAt,
   Value<String?> logoLocalPath,
@@ -11888,6 +12200,10 @@ class $$LeaguesTableFilterComposer extends Composer<_$Safirah, $LeaguesTable> {
   ColumnFilters<String> get type => $composableBuilder(
       column: $table.type, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get registrationMode => $composableBuilder(
+      column: $table.registrationMode,
+      builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get organizerId => $composableBuilder(
       column: $table.organizerId, builder: (column) => ColumnFilters(column));
 
@@ -11916,8 +12232,21 @@ class $$LeaguesTableFilterComposer extends Composer<_$Safirah, $LeaguesTable> {
   ColumnFilters<bool> get isPrivate => $composableBuilder(
       column: $table.isPrivate, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get visibility => $composableBuilder(
+      column: $table.visibility, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get suspendedReason => $composableBuilder(
+      column: $table.suspendedReason,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get hasGroups => $composableBuilder(
+      column: $table.hasGroups, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accessType => $composableBuilder(
+      column: $table.accessType, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -11961,6 +12290,10 @@ class $$LeaguesTableOrderingComposer
   ColumnOrderings<String> get type => $composableBuilder(
       column: $table.type, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get registrationMode => $composableBuilder(
+      column: $table.registrationMode,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get organizerId => $composableBuilder(
       column: $table.organizerId, builder: (column) => ColumnOrderings(column));
 
@@ -11990,8 +12323,21 @@ class $$LeaguesTableOrderingComposer
   ColumnOrderings<bool> get isPrivate => $composableBuilder(
       column: $table.isPrivate, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get visibility => $composableBuilder(
+      column: $table.visibility, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get suspendedReason => $composableBuilder(
+      column: $table.suspendedReason,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get hasGroups => $composableBuilder(
+      column: $table.hasGroups, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accessType => $composableBuilder(
+      column: $table.accessType, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
@@ -12034,6 +12380,9 @@ class $$LeaguesTableAnnotationComposer
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
 
+  GeneratedColumn<String> get registrationMode => $composableBuilder(
+      column: $table.registrationMode, builder: (column) => column);
+
   GeneratedColumn<int> get organizerId => $composableBuilder(
       column: $table.organizerId, builder: (column) => column);
 
@@ -12061,8 +12410,20 @@ class $$LeaguesTableAnnotationComposer
   GeneratedColumn<bool> get isPrivate =>
       $composableBuilder(column: $table.isPrivate, builder: (column) => column);
 
+  GeneratedColumn<String> get visibility => $composableBuilder(
+      column: $table.visibility, builder: (column) => column);
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get suspendedReason => $composableBuilder(
+      column: $table.suspendedReason, builder: (column) => column);
+
+  GeneratedColumn<bool> get hasGroups =>
+      $composableBuilder(column: $table.hasGroups, builder: (column) => column);
+
+  GeneratedColumn<String> get accessType => $composableBuilder(
+      column: $table.accessType, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -12104,6 +12465,7 @@ class $$LeaguesTableTableManager extends RootTableManager<
             Value<bool?> canWatch = const Value.absent(),
             Value<String> subscriptionPrice = const Value.absent(),
             Value<String?> type = const Value.absent(),
+            Value<String> registrationMode = const Value.absent(),
             Value<int?> organizerId = const Value.absent(),
             Value<String?> scope = const Value.absent(),
             Value<String?> logoPath = const Value.absent(),
@@ -12113,7 +12475,11 @@ class $$LeaguesTableTableManager extends RootTableManager<
             Value<int?> maxMainPlayers = const Value.absent(),
             Value<int?> maxSubPlayers = const Value.absent(),
             Value<bool> isPrivate = const Value.absent(),
+            Value<String> visibility = const Value.absent(),
             Value<String> status = const Value.absent(),
+            Value<String?> suspendedReason = const Value.absent(),
+            Value<bool> hasGroups = const Value.absent(),
+            Value<String?> accessType = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime?> updatedAt = const Value.absent(),
             Value<String?> logoLocalPath = const Value.absent(),
@@ -12126,6 +12492,7 @@ class $$LeaguesTableTableManager extends RootTableManager<
             canWatch: canWatch,
             subscriptionPrice: subscriptionPrice,
             type: type,
+            registrationMode: registrationMode,
             organizerId: organizerId,
             scope: scope,
             logoPath: logoPath,
@@ -12135,7 +12502,11 @@ class $$LeaguesTableTableManager extends RootTableManager<
             maxMainPlayers: maxMainPlayers,
             maxSubPlayers: maxSubPlayers,
             isPrivate: isPrivate,
+            visibility: visibility,
             status: status,
+            suspendedReason: suspendedReason,
+            hasGroups: hasGroups,
+            accessType: accessType,
             createdAt: createdAt,
             updatedAt: updatedAt,
             logoLocalPath: logoLocalPath,
@@ -12148,6 +12519,7 @@ class $$LeaguesTableTableManager extends RootTableManager<
             Value<bool?> canWatch = const Value.absent(),
             required String subscriptionPrice,
             Value<String?> type = const Value.absent(),
+            Value<String> registrationMode = const Value.absent(),
             Value<int?> organizerId = const Value.absent(),
             Value<String?> scope = const Value.absent(),
             Value<String?> logoPath = const Value.absent(),
@@ -12157,7 +12529,11 @@ class $$LeaguesTableTableManager extends RootTableManager<
             Value<int?> maxMainPlayers = const Value.absent(),
             Value<int?> maxSubPlayers = const Value.absent(),
             Value<bool> isPrivate = const Value.absent(),
+            Value<String> visibility = const Value.absent(),
             Value<String> status = const Value.absent(),
+            Value<String?> suspendedReason = const Value.absent(),
+            Value<bool> hasGroups = const Value.absent(),
+            Value<String?> accessType = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime?> updatedAt = const Value.absent(),
             Value<String?> logoLocalPath = const Value.absent(),
@@ -12170,6 +12546,7 @@ class $$LeaguesTableTableManager extends RootTableManager<
             canWatch: canWatch,
             subscriptionPrice: subscriptionPrice,
             type: type,
+            registrationMode: registrationMode,
             organizerId: organizerId,
             scope: scope,
             logoPath: logoPath,
@@ -12179,7 +12556,11 @@ class $$LeaguesTableTableManager extends RootTableManager<
             maxMainPlayers: maxMainPlayers,
             maxSubPlayers: maxSubPlayers,
             isPrivate: isPrivate,
+            visibility: visibility,
             status: status,
+            suspendedReason: suspendedReason,
+            hasGroups: hasGroups,
+            accessType: accessType,
             createdAt: createdAt,
             updatedAt: updatedAt,
             logoLocalPath: logoLocalPath,
@@ -12386,6 +12767,8 @@ typedef $$TeamsTableCreateCompanionBuilder = TeamsCompanion Function({
   required String teamName,
   Value<String?> logoUrl,
   Value<String> status,
+  Value<int?> sourceUserTeamId,
+  Value<int?> captainUserId,
   required String syncId,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -12396,6 +12779,8 @@ typedef $$TeamsTableUpdateCompanionBuilder = TeamsCompanion Function({
   Value<String> teamName,
   Value<String?> logoUrl,
   Value<String> status,
+  Value<int?> sourceUserTeamId,
+  Value<int?> captainUserId,
   Value<String> syncId,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -12423,6 +12808,13 @@ class $$TeamsTableFilterComposer extends Composer<_$Safirah, $TeamsTable> {
 
   ColumnFilters<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sourceUserTeamId => $composableBuilder(
+      column: $table.sourceUserTeamId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get captainUserId => $composableBuilder(
+      column: $table.captainUserId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get syncId => $composableBuilder(
       column: $table.syncId, builder: (column) => ColumnFilters(column));
@@ -12458,6 +12850,14 @@ class $$TeamsTableOrderingComposer extends Composer<_$Safirah, $TeamsTable> {
   ColumnOrderings<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get sourceUserTeamId => $composableBuilder(
+      column: $table.sourceUserTeamId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get captainUserId => $composableBuilder(
+      column: $table.captainUserId,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get syncId => $composableBuilder(
       column: $table.syncId, builder: (column) => ColumnOrderings(column));
 
@@ -12490,6 +12890,12 @@ class $$TeamsTableAnnotationComposer extends Composer<_$Safirah, $TeamsTable> {
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get sourceUserTeamId => $composableBuilder(
+      column: $table.sourceUserTeamId, builder: (column) => column);
+
+  GeneratedColumn<int> get captainUserId => $composableBuilder(
+      column: $table.captainUserId, builder: (column) => column);
 
   GeneratedColumn<String> get syncId =>
       $composableBuilder(column: $table.syncId, builder: (column) => column);
@@ -12529,6 +12935,8 @@ class $$TeamsTableTableManager extends RootTableManager<
             Value<String> teamName = const Value.absent(),
             Value<String?> logoUrl = const Value.absent(),
             Value<String> status = const Value.absent(),
+            Value<int?> sourceUserTeamId = const Value.absent(),
+            Value<int?> captainUserId = const Value.absent(),
             Value<String> syncId = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -12539,6 +12947,8 @@ class $$TeamsTableTableManager extends RootTableManager<
             teamName: teamName,
             logoUrl: logoUrl,
             status: status,
+            sourceUserTeamId: sourceUserTeamId,
+            captainUserId: captainUserId,
             syncId: syncId,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -12549,6 +12959,8 @@ class $$TeamsTableTableManager extends RootTableManager<
             required String teamName,
             Value<String?> logoUrl = const Value.absent(),
             Value<String> status = const Value.absent(),
+            Value<int?> sourceUserTeamId = const Value.absent(),
+            Value<int?> captainUserId = const Value.absent(),
             required String syncId,
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -12559,6 +12971,8 @@ class $$TeamsTableTableManager extends RootTableManager<
             teamName: teamName,
             logoUrl: logoUrl,
             status: status,
+            sourceUserTeamId: sourceUserTeamId,
+            captainUserId: captainUserId,
             syncId: syncId,
             createdAt: createdAt,
             updatedAt: updatedAt,

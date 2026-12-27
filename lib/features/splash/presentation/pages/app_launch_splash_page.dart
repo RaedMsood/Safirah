@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 
 class AppLaunchSplashPage extends StatefulWidget {
@@ -117,16 +118,19 @@ class _SplashScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final iconBrightness =
+        context.isDarkMode ? Brightness.light : Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.scaffoldColor,
-        systemNavigationBarDividerColor: AppColors.scaffoldColor,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: iconBrightness,
+        systemNavigationBarColor: colors.background,
+        systemNavigationBarDividerColor: colors.background,
+        systemNavigationBarIconBrightness: iconBrightness,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldColor,
+        backgroundColor: colors.background,
         body: LayoutBuilder(
           builder: (context, constraints) {
             final animationSize = constraints.biggest.shortestSide;
@@ -149,13 +153,21 @@ class _SplashScaffold extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-
-                        AutoSizeTextWidget(text:  '  تم التطوير بواسطة ',colorText: AppColors.secondaryColor,fontSize:  13.sp,),
-                        AutoSizeTextWidget(text:  'Algonest ',colorText: AppColors.primaryColor,fontSize:   13.sp,),
-
+                        AutoSizeTextWidget(
+                          text: '  تم التطوير بواسطة ',
+                          colorText: context.adaptiveColor(
+                            AppColors.secondaryColor,
+                            colors.textSecondary,
+                          ),
+                          fontSize: 13.sp,
+                        ),
+                        AutoSizeTextWidget(
+                          text: 'Algonest ',
+                          colorText: colors.primary,
+                          fontSize: 13.sp,
+                        ),
                       ],
                     ),
-
                   ],
                 ),
               ),

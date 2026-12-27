@@ -11,6 +11,7 @@ import '../data_source/remote_data_source/remote_data_source.dart';
 import '../model/model.dart';
 import '../model/group_draw_payload.dart';
 import '../../../../authorization/authorization_access_policy.dart';
+import '../../../leagues/data/data_source/local_data_source.dart';
 
 class GroupsRepository {
   final GroupsLocalDataSource local;
@@ -39,6 +40,11 @@ class GroupsRepository {
         qualifiedPerGroup: qualifiedPerGroup,
         useLetters: useLetters,
       );
+      if (di.sl.isRegistered<LeagueLocalDataSource>()) {
+        await di.sl<LeagueLocalDataSource>().markLeagueAsPublicLocally(
+              leagueSyncId,
+            );
+      }
       await syncService.enqueueOperation(
         entityType: 'drawGroups',
         operation: SyncService.operationCreate,
@@ -47,13 +53,23 @@ class GroupsRepository {
         },
       );
       try {
-        await di.sl<SyncTrigger>().syncIfOnline();
+        if (di.sl.isRegistered<SyncTrigger>()) {
+          await di.sl<SyncTrigger>().syncIfOnline();
+        }
       } on DioException catch (e) {
         throw SyncDioException.from(e);
       }
       return Right(payload);
     } on DioException catch (erorr) {
       return Left(erorr);
+    } catch (e) {
+      return Left(
+        DioException(
+          requestOptions: RequestOptions(path: '/groups/draw'),
+          error: e,
+          message: e.toString(),
+        ),
+      );
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../productManagement/detailsProducts/data/model/discount_model.dart';
@@ -30,6 +31,7 @@ class NameDescriptionAndPriceOfTheProductWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     String formattedDescription = description.replaceAll('\n', ' ');
 
     return Column(
@@ -38,7 +40,7 @@ class NameDescriptionAndPriceOfTheProductWidget extends StatelessWidget {
        updateCart?AutoSizeTextWidget(
          text: "$name $formattedDescription",
          fontSize: 12.sp,
-         colorText: AppColors.fontColor,
+         colorText: colors.textSecondary,
          minFontSize: 13,
          maxLines: 20,
        ): Row(
@@ -48,7 +50,7 @@ class NameDescriptionAndPriceOfTheProductWidget extends StatelessWidget {
               child: AutoSizeTextWidget(
                 text: "$name $formattedDescription",
                 fontSize: 13.sp,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
                 minFontSize: 14,
                 maxLines: 1,
               ),

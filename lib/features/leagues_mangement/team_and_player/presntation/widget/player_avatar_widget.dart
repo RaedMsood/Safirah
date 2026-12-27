@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 class PlayerAvatarWidget extends StatelessWidget {
   const PlayerAvatarWidget({
@@ -15,13 +16,16 @@ class PlayerAvatarWidget extends StatelessWidget {
   final double? radius;
   final double? iconSize;
 
-  Widget _buildFallback(double effectiveRadius) {
+  Widget _buildFallback(BuildContext context, double effectiveRadius) {
+    final isDark = context.isDarkMode;
+    final accent =
+        isDark ? context.appColors.primary : AppColors.secondaryColor;
     return CircleAvatar(
       radius: effectiveRadius,
-      backgroundColor: AppColors.secondaryColor.withValues(alpha: .10),
+      backgroundColor: accent.withValues(alpha: isDark ? .16 : .10),
       child: Icon(
         Icons.person_rounded,
-        color: AppColors.secondaryColor,
+        color: accent,
         size: iconSize ?? effectiveRadius,
       ),
     );
@@ -32,7 +36,7 @@ class PlayerAvatarWidget extends StatelessWidget {
     final effectiveRadius = radius ?? 22.r;
     final url = (avatarUrl ?? '').trim();
     if (url.isEmpty) {
-      return _buildFallback(effectiveRadius);
+      return _buildFallback(context, effectiveRadius);
     }
 
     final dimension = effectiveRadius * 2;
@@ -42,7 +46,8 @@ class PlayerAvatarWidget extends StatelessWidget {
         width: dimension,
         height: dimension,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _buildFallback(effectiveRadius),
+        errorBuilder: (_, __, ___) =>
+            _buildFallback(context, effectiveRadius),
       ),
     );
   }

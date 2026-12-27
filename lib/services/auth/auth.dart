@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import '../../core/local/secure_storage.dart';
@@ -16,6 +17,7 @@ class Auth {
 
   final String _key = 'user';
   final String _lastAppShellKey = 'LAST_APP_SHELL_V1';
+  final String _pendingLeagueVisitsKey = 'PENDING_LEAGUE_LINK_VISITS_V1';
   final WingsSecureStorage secureStorage = sl<WingsSecureStorage>();
 
   Auth._();
@@ -46,6 +48,9 @@ class Auth {
 
   AuthModel user = AuthModel.empty();
 
+  /// Hook اختياري يُستدعى فور نجاح تسجيل الدخول (مثل إرسال زيارات الروابط المعلّقة).
+  FutureOr<void> Function()? onLoggedIn;
+
   bool get loggedIn => user.token.isNotEmpty;
 
   String get token => user.token;
@@ -64,6 +69,10 @@ class Auth {
       );
     }
     _writeToCache();
+    final callback = onLoggedIn;
+    if (user.token.isNotEmpty && callback != null) {
+      Future.microtask(callback);
+    }
   }
 
   _writeToCache() {
@@ -118,6 +127,15 @@ class Auth {
     return language ?? "ar";
   }
 
+  Future<void> setThemeMode(String mode) async {
+    await secureStorage.write(key: "THEME_MODE", value: mode);
+  }
+
+  Future<String> getThemeMode() async {
+    final mode = await secureStorage.read(key: "THEME_MODE");
+    return mode ?? "system";
+  }
+
   Future<void> cacheOnBoarding(bool value) async {
     await secureStorage.write(key: "SPLASH_SCREEN", value: jsonEncode(value));
   }
@@ -128,6 +146,55 @@ class Auth {
       return jsonDecode(fingerprintValue) as bool;
     }
     return false;
+  }
+
+  Future<Set<String>> getPendingLeagueLinkVisits() async {
+    try {
+      final raw = await secureStorage.read(key: _pendingLeagueVisitsKey);
+      if (raw == null || raw.trim().isEmpty) return <String>{};
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toSet();
+      }
+    } catch (_) {
+      // ignore corrupted storage
+    }
+    return <String>{};
+  }
+
+  Future<void> addPendingLeagueLinkVisit(String leagueSyncId) async {
+    final normalized = leagueSyncId.trim();
+    if (normalized.isEmpty) return;
+    final current = await getPendingLeagueLinkVisits();
+    if (current.add(normalized)) {
+      await secureStorage.write(
+        key: _pendingLeagueVisitsKey,
+        value: jsonEncode(current.toList()),
+      );
+    }
+  }
+
+  Future<void> removePendingLeagueLinkVisit(String leagueSyncId) async {
+    final normalized = leagueSyncId.trim();
+    if (normalized.isEmpty) return;
+    final current = await getPendingLeagueLinkVisits();
+    if (current.remove(normalized)) {
+      if (current.isEmpty) {
+        await secureStorage.delete(key: _pendingLeagueVisitsKey);
+      } else {
+        await secureStorage.write(
+          key: _pendingLeagueVisitsKey,
+          value: jsonEncode(current.toList()),
+        );
+      }
+    }
+  }
+
+  Future<void> clearPendingLeagueLinkVisits() async {
+    await secureStorage.delete(key: _pendingLeagueVisitsKey);
   }
 
   Future<void> cachePrintingIntroSeen(bool value) async {

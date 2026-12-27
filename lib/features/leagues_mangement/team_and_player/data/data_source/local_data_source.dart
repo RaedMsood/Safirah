@@ -34,6 +34,29 @@ Future<TeamModel?> updateTeam(TeamModel team) async {
     return rows.map((e) => TeamModel.fromEntity(e)).toList();
   }
 
+  /// حذف لاعب مقبول من الدوري محلياً داخل Transaction واحدة:
+  /// 1) حذفه من جدول players (إن كان مسكّناً في فريق)
+  /// 2) حذفه من جدول league_players (وفك ارتباطه بأي فئة)
+  Future<void> removeLeaguePlayerLocally({
+    required String leagueSyncId,
+    required String leaguePlayerSyncId,
+  }) async {
+    final normalizedLeagueId = leagueSyncId.trim();
+    final normalizedPlayerId = leaguePlayerSyncId.trim();
+    if (normalizedLeagueId.isEmpty || normalizedPlayerId.isEmpty) return;
+
+    await db.transaction(() async {
+      await (db.delete(db.players)
+            ..where((p) => p.playerLeagueSyncId.equals(normalizedPlayerId)))
+          .go();
+      await (db.delete(db.leaguePlayers)
+            ..where((lp) =>
+                lp.leagueSyncId.equals(normalizedLeagueId) &
+                lp.syncId.equals(normalizedPlayerId)))
+          .go();
+    });
+  }
+
   Future<List<LeaguePlayerModel>> getLeagueUsers(String leagueSyncId) async {
     //  await _repairDateTimeColumnsIfNeeded();
     final rows = await (db.select(db.leaguePlayers)
@@ -495,6 +518,12 @@ Future<TeamModel?> updateTeam(TeamModel team) async {
                 teamName: Value((team.teamName).trim()),
                 logoUrl: Value(team.logoUrl),
                 status: Value(team.status),
+                sourceUserTeamId: team.sourceUserTeamId != null
+                    ? Value(team.sourceUserTeamId)
+                    : const Value.absent(),
+                captainUserId: team.captainUserId != null
+                    ? Value(team.captainUserId)
+                    : const Value.absent(),
               ),
               onConflict: DoUpdate(
                 (old) => TeamsCompanion(
@@ -502,6 +531,12 @@ Future<TeamModel?> updateTeam(TeamModel team) async {
                   teamName: Value((team.teamName).trim()),
                   logoUrl: Value(team.logoUrl),
                   status: Value(team.status),
+                  sourceUserTeamId: team.sourceUserTeamId != null
+                      ? Value(team.sourceUserTeamId)
+                      : const Value.absent(),
+                  captainUserId: team.captainUserId != null
+                      ? Value(team.captainUserId)
+                      : const Value.absent(),
                   updatedAt: Value(DateTime.now()),
                 ),
                 target: [db.teams.syncId],

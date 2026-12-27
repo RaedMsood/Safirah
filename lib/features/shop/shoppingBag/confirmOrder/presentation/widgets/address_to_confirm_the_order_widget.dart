@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:reactive_forms/reactive_forms.dart';
-import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -32,7 +32,9 @@ class AddressToConfirmTheOrderWidget extends ConsumerWidget {
     this.onSelectionChanged,
   });
   @override
-  Widget build(BuildContext context,ref) {
+  Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -69,10 +71,28 @@ class AddressToConfirmTheOrderWidget extends ConsumerWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            SvgPicture.asset(
-                              AppIcons.deliveryAddress,
-                              height: 44.h,
-                            ),
+                            isDark
+                                ? Container(
+                                    height: 44.h,
+                                    width: 44.h,
+                                    decoration: BoxDecoration(
+                                      color: colors.nestedSurface,
+                                      borderRadius: BorderRadius.circular(8.r),
+                                      border: Border.all(
+                                        color: colors.borderSubtle,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      Icons.location_on_rounded,
+                                      color: colors.iconAccent,
+                                      size: 22.sp,
+                                    ),
+                                  )
+                                : SvgPicture.asset(
+                                    AppIcons.deliveryAddress,
+                                    height: 44.h,
+                                  ),
                             8.w.horizontalSpace,
                             Expanded(
                               child: Column(
@@ -84,7 +104,7 @@ class AddressToConfirmTheOrderWidget extends ConsumerWidget {
                                         ? S.of(context).address
                                         : addressValue,
                                     fontSize: 12.4.sp,
-                                    colorText: AppColors.mainColorFont,
+                                    colorText: colors.textPrimary,
                                     fontWeight: FontWeight.w500,
                                   ),
                                   if (locationSummary.isNotEmpty) ...[
@@ -92,7 +112,7 @@ class AddressToConfirmTheOrderWidget extends ConsumerWidget {
                                     AutoSizeTextWidget(
                                       text: locationSummary,
                                       fontSize: 10.4.sp,
-                                      colorText: AppColors.fontColor2,
+                                      colorText: colors.textMuted,
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ],
@@ -102,6 +122,12 @@ class AddressToConfirmTheOrderWidget extends ConsumerWidget {
                             SvgPicture.asset(
                               AppIcons.arrowLeft,
                               height: 16.h,
+                              colorFilter: isDark
+                                  ? ColorFilter.mode(
+                                      colors.iconMuted,
+                                      BlendMode.srcIn,
+                                    )
+                                  : null,
                             ),
                             4.w.horizontalSpace,
                           ],

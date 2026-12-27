@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:safirah/core/constants/app_icons.dart';
 import 'package:safirah/core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../match_term_event/presntation/page/initialization_term_page.dart';
@@ -16,11 +17,12 @@ class RefereeMatchesPage extends ConsumerWidget {
   final String leagueSyncId;
   final String role;
   @override
-  Widget build(BuildContext context,ref) {
+  Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     return Scaffold(
-      appBar:   const SecondaryAppBarWidget(title: 'ادارة المباريات'),
-
-    body: SafeArea(
+      backgroundColor: colors.background,
+      appBar: const SecondaryAppBarWidget(title: 'ادارة المباريات'),
+      body: SafeArea(
         child: DefaultTabController(
           length: 2,
           child: Column(
@@ -35,7 +37,7 @@ class RefereeMatchesPage extends ConsumerWidget {
                         width: double.infinity,
                         padding: EdgeInsets.all(2.r),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: colors.inactiveTabBg,
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Padding(
@@ -45,19 +47,20 @@ class RefereeMatchesPage extends ConsumerWidget {
                             dividerColor: Colors.transparent,
                             tabAlignment: TabAlignment.fill,
                             indicator: BoxDecoration(
-                              color: AppColors.secondaryColor,
+                              color: colors.activeTabBg,
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             padding: EdgeInsets.symmetric(horizontal: 2.5.w),
                             indicatorSize: TabBarIndicatorSize.tab,
                             overlayColor:
-                            WidgetStateProperty.all(Colors.transparent),
+                                WidgetStateProperty.all(Colors.transparent),
                             labelPadding: EdgeInsets.zero,
-                            indicatorPadding:
-                            EdgeInsets.symmetric(
+                            indicatorPadding: EdgeInsets.symmetric(
                                 horizontal: 4.5.w, vertical: 0),
-                            labelColor: Colors.white,
-                            unselectedLabelColor: AppColors.secondaryColor,
+                            labelColor: colors.activeTabFg,
+                            unselectedLabelColor: context.isDarkMode
+                                ? colors.inactiveTabFg
+                                : AppColors.secondaryColor,
                             tabs: const [
                               Tab(text: 'لم تلعب'),
                               Tab(text: 'لعبت'),

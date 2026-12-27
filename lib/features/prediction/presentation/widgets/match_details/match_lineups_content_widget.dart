@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/model/match_lineups_model.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../provider/match_details_providers.dart';
 import 'match_lineups_team_toggle_widget.dart';
@@ -41,12 +41,12 @@ class MatchLineupsContentWidget extends ConsumerWidget {
     if (startingXI.isEmpty && bench.isEmpty && coach == null) {
       return Padding(
         padding: EdgeInsets.only(top: 100.h),
-        child: const Center(
+        child: Center(
           child: AutoSizeTextWidget(
             text: 'التشكيلة غير متوفرة حالياً',
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            colorText: AppColors.fontColor2,
+            colorText: context.appColors.textMuted,
           ),
         ),
       );

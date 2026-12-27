@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import 'match_date_countdown_fading_label_widget.dart';
 
@@ -102,13 +102,14 @@ class _MatchDateCountdownWidgetState extends State<MatchDateCountdownWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = context.appColors.textPrimary;
     final matchDateTime = _parseDateTime(widget.dateStr, widget.timeStr);
     if (matchDateTime == null) {
       return AutoSizeTextWidget(
         text: 'لم تبدأ بعد',
         fontSize: 12.sp,
         fontWeight: FontWeight.w600,
-        colorText: AppColors.mainColorFont,
+        colorText: textColor,
       );
     }
 
@@ -132,7 +133,7 @@ class _MatchDateCountdownWidgetState extends State<MatchDateCountdownWidget> {
             text: _formatCountdown(_remainingDuration),
             fontSize: centerFontSize,
             fontWeight: FontWeight.w800,
-            colorText: AppColors.mainColorFont,
+            colorText: textColor,
           ),
           SizedBox(height: spacing),
           MatchDateCountdownFadingLabelWidget(
@@ -153,7 +154,7 @@ class _MatchDateCountdownWidgetState extends State<MatchDateCountdownWidget> {
             text: 'غداً',
             fontSize: centerFontSize,
             fontWeight: FontWeight.w800,
-            colorText: AppColors.mainColorFont,
+            colorText: textColor,
           ),
           SizedBox(height: spacing),
           MatchDateCountdownFadingLabelWidget(
@@ -179,7 +180,7 @@ class _MatchDateCountdownWidgetState extends State<MatchDateCountdownWidget> {
             text: '$dayDifference أيام',
             fontSize: centerFontSize,
             fontWeight: FontWeight.w800,
-            colorText: AppColors.mainColorFont,
+            colorText: textColor,
           ),
           SizedBox(height: spacing),
           MatchDateCountdownFadingLabelWidget(
@@ -199,7 +200,7 @@ class _MatchDateCountdownWidgetState extends State<MatchDateCountdownWidget> {
           text: dateShort,
           fontSize: centerFontSize,
           fontWeight: FontWeight.w800,
-          colorText: AppColors.mainColorFont,
+          colorText: textColor,
         ),
         SizedBox(height: spacing),
         MatchDateCountdownFadingLabelWidget(

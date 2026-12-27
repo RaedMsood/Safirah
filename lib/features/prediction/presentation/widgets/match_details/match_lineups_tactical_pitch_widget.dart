@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_lineups_model.dart';
 import '../../provider/match_details_providers.dart';
@@ -40,7 +41,7 @@ class MatchLineupsTacticalPitchWidget extends ConsumerWidget {
       child: AspectRatio(
         aspectRatio: 0.90,
         child: Container(
-          color: Colors.white,
+          color: context.isDarkMode ? context.appColors.background : Colors.white,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final double w = constraints.maxWidth;

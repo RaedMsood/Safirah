@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/rating_bar_widget.dart';
 import '../../../../../../core/widgets/shimmer_widget.dart';
@@ -12,6 +13,8 @@ class ShimmerForReviewsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -19,14 +22,16 @@ class ShimmerForReviewsWidget extends StatelessWidget {
             margin: EdgeInsets.only(top: 8.h),
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.01),
-                  blurRadius: 1.r,
-                ),
-              ],
+              boxShadow: isDark
+                  ? []
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.01),
+                        blurRadius: 1.r,
+                      ),
+                    ],
             ),
             child: Row(
               children: [

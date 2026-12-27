@@ -1,13 +1,18 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../../../core/state/data_state.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/state/pagination_data/paginated_model.dart';
+import '../../../group/presntaion/state_managment/riverpod.dart';
 import '../../../home/data/models/banners_model.dart';
 import '../../../home/data/models/news_item_model.dart';
+import '../../../match/presntaion/state_managment/riverpod.dart';
+import '../../../../user_teams/presentation/riverpod/user_teams_riverpod.dart';
+import '../../data/model/league_edit_models.dart';
 import '../../data/model/league_model.dart';
 import '../../data/model/league_status_model.dart';
 import '../../data/model/report_model.dart';
@@ -21,11 +26,20 @@ final leagueFormProvider =
 );
 
 class LeagueFormNotifier extends StateNotifier<LeagueModel> {
-  LeagueFormNotifier() : super(LeagueModel());
+  LeagueFormNotifier()
+      : super(
+          LeagueModel(
+            type: LeagueTypes.groups,
+            registrationMode: LeagueRegistrationModes.individual,
+          ),
+        );
 
   void updateName(String value) => state = state.copyWith(name: value);
 
   void updateType(String value) => state = state.copyWith(type: value);
+
+  void updateRegistrationMode(String value) =>
+      state = state.copyWith(registrationMode: value);
 
   void updateOrganizerId(int value) =>
       state = state.copyWith(organizerId: value);
@@ -45,7 +59,8 @@ class LeagueFormNotifier extends StateNotifier<LeagueModel> {
   void updateMaxSubPlayers(int value) =>
       state = state.copyWith(maxSubPlayers: value);
 
-  void updatePrivacy(bool value) => state = state.copyWith(isPrivate: value);
+  void updateSubscriptionPrice(String value) =>
+      state = state.copyWith(subscriptionPrice: value);
 
   void updateStatus(String value) => state = state.copyWith(status: value);
 }
@@ -206,34 +221,33 @@ class AddRuleNotifier extends StateNotifier<DataState<Unit>> {
   }
 }
 
-final leaguesByPrivacyProvider = StateNotifierProvider.family<
-    LeaguesByPrivacyNotifier,
+final leaguesListProvider = StateNotifierProvider.family<
+    LeaguesListNotifier,
     DataState<PaginationModel<LeagueModel>>,
-    bool>((ref, isPrivate) {
-  return LeaguesByPrivacyNotifier(isPrivate);
+    String>((ref, scope) {
+  final repo = ref.read(leagueStatusRepoProvider);
+  return LeaguesListNotifier(repo: repo, scope: scope);
 });
 
-class LeaguesByPrivacyNotifier
+class LeaguesListNotifier
     extends StateNotifier<DataState<PaginationModel<LeagueModel>>> {
-  LeaguesByPrivacyNotifier(this.isPrivate)
-      : super(DataState<PaginationModel<LeagueModel>>.initial(
+  LeaguesListNotifier({
+    required LeagueRepository repo,
+    this.scope = LeagueListScope.all,
+  })  : _controller = repo,
+        super(DataState<PaginationModel<LeagueModel>>.initial(
           PaginationModel.empty(),
         )) {
     _listenToLocal();
     getDataBookingType();
   }
 
-  final bool isPrivate;
-
-  final _controller = LeagueRepository(
-    remote: di.sl(),
-    local: di.sl(),
-    syncService: di.sl(),
-    connectivity: di.sl(),
-  );
+  final String scope;
+  final LeagueRepository _controller;
 
   final int _pageSize = 15;
   bool _requestInFlight = false;
+  bool _initialFetchPending = true;
 
   int _currentPage = 1;
   StreamSubscription<PaginationModel<LeagueModel>>? _sub;
@@ -244,18 +258,25 @@ class LeaguesByPrivacyNotifier
     final token = ++_listenToken;
 
     _sub = _controller
-        .getLeagues(
-      isPrivate: isPrivate,
+        .watchLeagues(
+      scope: scope,
       page: _currentPage,
       perPage: _pageSize,
     )
         .listen((pageModel) {
-      if (token != _listenToken) return;
+      if (token != _listenToken || !mounted) return;
 
-      if (pageModel.data.isEmpty && state.data.data.isNotEmpty) return;
+      // أثناء التحميل الأولي والـ DB فارغة نُبقي مؤشر التحميل حتى يكتمل جلب السيرفر
+      if (pageModel.data.isEmpty && _initialFetchPending) {
+        return;
+      }
+
+      final nextState = state.stateData == States.loadingMore
+          ? States.loadingMore
+          : States.loaded;
 
       state = state.copyWith(
-        state: state.stateData,
+        state: nextState,
         data: pageModel,
       );
     });
@@ -270,37 +291,64 @@ class LeaguesByPrivacyNotifier
   Future<void> getDataBookingType({bool moreData = false}) async {
     if (_requestInFlight) return;
 
-    if (moreData && state.data.currentPage >= state.data.lastPage) {
+    if (moreData &&
+        (state.data.lastPage <= 0 ||
+            state.data.currentPage >= state.data.lastPage)) {
       return;
     }
 
     _requestInFlight = true;
 
     final hasData = state.data.data.isNotEmpty;
+    if (!moreData && !hasData) {
+      _initialFetchPending = true;
+    }
+
     state = state.copyWith(
       state: moreData
           ? States.loadingMore
           : (hasData ? States.loaded : States.loading),
     );
 
-    _currentPage = moreData ? _currentPage + 1 : 1;
+    final targetPage = moreData ? _currentPage + 1 : 1;
 
-    await _sub?.cancel();
-    _listenToLocal();
+    try {
+      if (targetPage != _currentPage) {
+        _currentPage = targetPage;
+        await _sub?.cancel();
+        _listenToLocal();
+      }
 
-    state = state.copyWith(state: States.loaded);
+      final result = await _controller.fetchLeaguesPage(
+        scope: scope,
+        page: targetPage,
+        perPage: _pageSize,
+      );
 
-    _requestInFlight = false;
+      if (!mounted) return;
+      _initialFetchPending = false;
+
+      result.fold(
+        (failure) {
+          if (state.data.data.isEmpty) {
+            state = state.copyWith(state: States.error, exception: failure);
+          } else {
+            state = state.copyWith(state: States.loaded);
+          }
+        },
+        (_) {
+          state = state.copyWith(state: States.loaded);
+        },
+      );
+    } finally {
+      _initialFetchPending = false;
+      _requestInFlight = false;
+    }
   }
 }
 
 final leagueStatusRepoProvider = Provider<LeagueRepository>((ref) {
-  return LeagueRepository(
-    local: di.sl(),
-    remote: di.sl(),
-    connectivity: di.sl(),
-    syncService: di.sl(),
-  );
+  return di.sl<LeagueRepository>();
 });
 final leagueStatusStreamProvider =
     StreamProvider.family<LeagueStatusModel?, String>((ref, param) {
@@ -347,12 +395,13 @@ final leagueStatusUpdateProvider =
 });
 
 class LeagueStatusUpdaterNotifier extends StateNotifier<DataState<Unit>> {
+  final Ref _ref;
   final LeagueRepository _repo;
 
-  LeagueStatusUpdaterNotifier(Ref ref, this._repo)
+  LeagueStatusUpdaterNotifier(this._ref, this._repo)
       : super(DataState.initial(unit));
 
-  Future<void> update({
+  Future<bool> update({
     required String leagueSyncId,
     bool? hasGroups,
     bool? hasTeamsInGroups,
@@ -369,10 +418,126 @@ class LeagueStatusUpdaterNotifier extends StateNotifier<DataState<Unit>> {
       hasPlayersAssigned: hasPlayersAssigned,
     );
 
-    res.fold(
-      (e) => state = state.copyWith(state: States.error, exception: e),
-      (_) => state = state.copyWith(state: States.loaded, data: unit),
+    return res.fold(
+      (e) {
+        state = state.copyWith(state: States.error, exception: e);
+        return false;
+      },
+      (_) {
+        state = state.copyWith(state: States.loaded, data: unit);
+        return true;
+      },
     );
+  }
+
+  /// ينهي مرحلة تقسيم اللاعبين على الفرق:
+  /// - في دوري المجموعات: يحدّث `hasPlayersAssigned = true` فقط.
+  /// - في دوري النقاط: ينشئ المجموعة الواحدة التلقائية + الجولات بالتسلسل
+  ///   ثم يحدّث `hasPlayersAssigned = true` و `hasGroups = true` و `hasTeamsInGroups = true`.
+  Future<bool> completePlayersAssignment({
+    required String leagueSyncId,
+  }) async {
+    state = state.copyWith(state: States.loading);
+
+    final leagueRes = await _repo.getLeague(leagueSyncId: leagueSyncId);
+    final isPointsLeague = leagueRes.fold(
+      (_) => false,
+      (league) => league.isPointsLeague,
+    );
+
+    if (!isPointsLeague) {
+      return update(
+        leagueSyncId: leagueSyncId,
+        hasPlayersAssigned: true,
+      );
+    }
+
+    try {
+      final groupsRepo = _ref.read(groupRepoProvider);
+      final matchesRepo = _ref.read(matchesRepoProvider);
+
+      final existingGroups = await groupsRepo.local
+          .getLeagueGroupsWithQualifiedTeams(leagueSyncId);
+
+      if (existingGroups.isEmpty) {
+        final drawRes = await groupsRepo.draw(
+          leagueSyncId: leagueSyncId,
+          groupsCount: 1,
+          qualifiedPerGroup: 0,
+          clearExisting: true,
+          useLetters: true,
+        );
+        DioException? drawErr;
+        drawRes.fold((e) => drawErr = e, (_) {});
+        if (drawErr != null) {
+          state = state.copyWith(state: States.error, exception: drawErr);
+          return false;
+        }
+      }
+
+      final roundsRes = await matchesRepo.ensureGroupRounds(leagueSyncId);
+      DioException? roundsErr;
+      roundsRes.fold((e) => roundsErr = e, (_) {});
+      if (roundsErr != null) {
+        state = state.copyWith(state: States.error, exception: roundsErr);
+        return false;
+      }
+
+      return update(
+        leagueSyncId: leagueSyncId,
+        hasPlayersAssigned: true,
+        hasGroups: true,
+        hasTeamsInGroups: true,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        state: States.error,
+        exception: DioException(
+          requestOptions: RequestOptions(path: '/leagues/points-setup'),
+          error: e,
+          message: e.toString(),
+        ),
+      );
+      return false;
+    }
+  }
+
+  /// اعتماد الفرق الجاهزة (Online Transaction على السيرفر أولاً):
+  /// - يتحقق السيرفر من اكتمال عدد الفرق واكتمال لاعبي كل فريق (أساسي + احتياط) ويقفل التشكيلات.
+  /// - بعد نجاح السيرفر يكمل مسار `completePlayersAssignment` (لتشغيل دوري النقاط أو فتح المجموعات).
+  Future<Either<DioException, Unit>> approveReadyTeams({
+    required String leagueSyncId,
+  }) async {
+    state = state.copyWith(state: States.loading);
+
+    final userTeamsRepo = _ref.read(userTeamsRepositoryProvider);
+    final serverRes = await userTeamsRepo.approveReadyTeams(
+      leagueSyncId: leagueSyncId,
+    );
+
+    DioException? serverErr;
+    serverRes.fold((e) => serverErr = e, (_) {});
+    if (serverErr != null) {
+      state = state.copyWith(state: States.error, exception: serverErr);
+      return Left(serverErr!);
+    }
+
+    // تحديث حزمة الدوري ثم استكمال تفعيل المرحلة التالية (المجموعات أو دوري النقاط)
+    await _repo.refreshLeagueBundle(leagueSyncId: leagueSyncId);
+    final ok = await completePlayersAssignment(leagueSyncId: leagueSyncId);
+    if (!ok) {
+      return Left(
+        state.exception is DioException
+            ? state.exception as DioException
+            : DioException(
+                requestOptions: RequestOptions(
+                  path: '/leagues/$leagueSyncId/approve-ready-teams',
+                ),
+                message: 'تعذر إكمال اعتماد الفرق محلياً',
+              ),
+      );
+    }
+    return const Right(unit);
   }
 }
 
@@ -389,10 +554,13 @@ class LeagueBundleRefreshNotifier extends StateNotifier<RefreshState> {
   LeagueBundleRefreshNotifier(this._repo, this.leagueSyncId)
       : super(RefreshState.idle());
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool viaLink = false}) async {
     state = state.copyWith(status: RefreshStatus.loading, exception: null);
 
-    final res = await _repo.refreshLeagueBundle(leagueSyncId: leagueSyncId);
+    final res = await _repo.refreshLeagueBundle(
+      leagueSyncId: leagueSyncId,
+      viaLink: viaLink,
+    );
 
     res.fold(
       (e) => state = state.copyWith(status: RefreshStatus.error, exception: e),
@@ -627,5 +795,66 @@ class LeagueRulesRefreshNotifier extends StateNotifier<RefreshState> {
       (e) => state = state.copyWith(status: RefreshStatus.error, exception: e),
       (_) => state = state.copyWith(status: RefreshStatus.idle, exception: null),
     );
+  }
+}
+
+final leagueEditConstraintsProvider = StateNotifierProvider.autoDispose.family<
+    LeagueEditConstraintsNotifier,
+    DataState<LeagueEditConstraintsModel>,
+    String>((ref, leagueSyncId) {
+  final repo = ref.read(leagueStatusRepoProvider);
+  return LeagueEditConstraintsNotifier(repo, leagueSyncId);
+});
+
+class LeagueEditConstraintsNotifier
+    extends StateNotifier<DataState<LeagueEditConstraintsModel>> {
+  LeagueEditConstraintsNotifier(this._repo, this.leagueSyncId)
+      : super(DataState.initial(const LeagueEditConstraintsModel())) {
+    load();
+  }
+
+  final LeagueRepository _repo;
+  final String leagueSyncId;
+
+  Future<void> load() async {
+    state = state.copyWith(state: States.loading);
+    final res = await _repo.getLeagueEditConstraints(
+      leagueSyncId: leagueSyncId,
+    );
+    if (!mounted) return;
+    res.fold(
+      (e) => state = state.copyWith(state: States.error, exception: e),
+      (data) => state = state.copyWith(state: States.loaded, data: data),
+    );
+  }
+}
+
+final leagueUpdateProvider = StateNotifierProvider.autoDispose.family<
+    LeagueUpdateNotifier, DataState<LeagueUpdateResponseModel?>, String>(
+  (ref, leagueSyncId) {
+    final repo = ref.read(leagueStatusRepoProvider);
+    return LeagueUpdateNotifier(repo, leagueSyncId);
+  },
+);
+
+class LeagueUpdateNotifier
+    extends StateNotifier<DataState<LeagueUpdateResponseModel?>> {
+  LeagueUpdateNotifier(this._repo, this.leagueSyncId)
+      : super(DataState.initial(null));
+
+  final LeagueRepository _repo;
+  final String leagueSyncId;
+
+  Future<Either<DioException, LeagueUpdateResponseModel>> submit(
+    LeagueUpdateRequestModel request,
+  ) async {
+    state = state.copyWith(state: States.loading);
+    final res = await _repo.updateLeagueDetails(request: request);
+    if (!mounted) return res;
+    res.fold(
+      (e) => state = state.copyWith(state: States.error, exception: e),
+      (data) => state = state.copyWith(state: States.loaded, data: data),
+    );
+    return res;
   }
 }

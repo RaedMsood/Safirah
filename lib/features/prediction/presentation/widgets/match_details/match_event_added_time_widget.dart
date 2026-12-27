@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchEventAddedTimeWidget extends StatelessWidget {
@@ -16,7 +16,7 @@ class MatchEventAddedTimeWidget extends StatelessWidget {
         child: AutoSizeTextWidget(
           text: label,
           fontSize: 12.sp,
-          colorText: AppColors.fontColor3,
+          colorText: context.appColors.textMuted,
           fontWeight: FontWeight.w600,
         ),
       ),

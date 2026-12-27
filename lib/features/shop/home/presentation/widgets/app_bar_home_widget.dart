@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/icon_button_widget.dart';
 import '../../../../../core/widgets/buttons/ink_well_button_widget.dart';
@@ -17,11 +18,12 @@ import '../../../productManagement/wishlist/presentation/pages/wishlist_page.dar
 import '../../../productManagement/wishlist/presentation/riverpod/wishlist_riverpod.dart';
 
 AppBar appBarHomeWidget({required BuildContext context}) {
+  final colors = context.appColors;
   return AppBar(
     elevation: 0,
     titleSpacing: 0,
     leadingWidth: 52.w,
-    backgroundColor: AppColors.scaffoldColor,
+    backgroundColor: colors.background,
     centerTitle: true,
     automaticallyImplyLeading: false,
     title: Row(
@@ -31,14 +33,16 @@ AppBar appBarHomeWidget({required BuildContext context}) {
         12.w.horizontalSpace,
         AutoSizeTextWidget(
           text: S.of(context).welcome,
-          colorText: AppColors.fontColor,
+          colorText: colors.textSecondary,
           fontSize: 12.6.sp,
         ),
         4.w.horizontalSpace,
         Flexible(
           child: AutoSizeTextWidget(
             text: Auth().name,
-            colorText: AppColors.secondaryColor,
+            colorText: context.isDarkMode
+                ? colors.primary
+                : AppColors.secondaryColor,
             fontSize: 12.6.sp,
             maxLines: 2,
           ),
@@ -66,6 +70,7 @@ AppBar appBarHomeWidget({required BuildContext context}) {
     actions: [
       InkWellButtonWidget(
         icon: AppIcons.search,
+        iconColor: colors.iconPrimary,
         height: 18.5.h,
         onPressed: () {
           navigateTo(context, SearchPage(hintTextSearch: ""));
@@ -98,7 +103,11 @@ AppBar appBarHomeWidget({required BuildContext context}) {
                   decoration: BoxDecoration(
                     color: AppColors.dangerColor,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white),
+                    border: Border.all(
+                      color: context.isDarkMode
+                          ? colors.background
+                          : Colors.white,
+                    ),
                   ),
                   child: AutoSizeTextWidget(
                     text: unread > 99 ? '99+' : ' $unread ',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme_colors.dart';
 
 class DropdownHelper {
   static final DropdownHelper _instance = DropdownHelper._internal();
@@ -40,7 +41,10 @@ class DropdownHelper {
     RenderBox renderBox = context.findRenderObject() as RenderBox;
     final offset = renderBox.localToGlobal(Offset.zero);
 
-    return OverlayEntry(builder: (_) {
+    return OverlayEntry(builder: (overlayContext) {
+      final colors = overlayContext.appColors;
+      final isDark = overlayContext.isDarkMode;
+
       return Stack(
         children: [
           GestureDetector(
@@ -63,12 +67,23 @@ class DropdownHelper {
             top: offset.dy + renderBox.size.height - top!,
             width: MediaQuery.of(context).size.width,
             child: Material(
-              elevation: 2.0,
+              elevation: isDark ? 0.0 : 2.0,
+              color: colors.surface,
               child: Container(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height * 0.55,
                 ),
-                color: Colors.white,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: isDark
+                      ? Border(
+                          bottom: BorderSide(
+                            color: colors.borderSubtle,
+                            width: 1,
+                          ),
+                        )
+                      : null,
+                ),
                 child: items,
               ),
             ),

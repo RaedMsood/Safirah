@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
@@ -41,7 +42,7 @@ class DeleteSearchModeWidget extends ConsumerWidget {
                   child: AutoSizeTextWidget(
                     text: S.of(context).cancel,
                     fontSize: 11.4.sp,
-                    colorText: AppColors.secondaryColor,
+                    colorText: context.appColors.secondaryButtonFg,
                   ),
                 ),
                 10.w.horizontalSpace,

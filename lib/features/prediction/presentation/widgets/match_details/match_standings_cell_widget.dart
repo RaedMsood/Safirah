@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MatchStandingsCellWidget extends StatelessWidget {
@@ -25,6 +26,9 @@ class MatchStandingsCellWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     if (isHeader) {
       return SizedBox(
         width: width,
@@ -32,13 +36,15 @@ class MatchStandingsCellWidget extends StatelessWidget {
           text: text,
           fontSize: fontSize ?? 10.5.sp,
           fontWeight: fontWeight ?? FontWeight.w500,
-          colorText: AppColors.fontColor2,
+          colorText: colors.textMuted,
           textAlign: TextAlign.center,
         ),
       );
     }
 
-    final Color defaultColor = isHighlight ? AppColors.secondaryColor : AppColors.fontColor;
+    final Color defaultColor = isHighlight
+        ? (isDark ? colors.primary : AppColors.secondaryColor)
+        : (isDark ? colors.textPrimary : AppColors.fontColor);
 
     return SizedBox(
       width: width,

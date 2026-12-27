@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../leagues/persntaion/riverpod/riverpod.dart';
 import '../../../match_term_event/presntation/state_mangement/riverpod.dart';
 import 'knockout_rounds_list_widget.dart';
 import 'rounds_list_widget.dart';
@@ -34,18 +35,18 @@ class _MatchesScheduleWidgetState extends ConsumerState<MatchesScheduleWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final leagueAsync = ref.watch(leagueStreamProvider(widget.leagueSyncId));
+    final isPointsLeague = leagueAsync.asData?.value?.isPointsLeague ?? false;
     final checkFinishedAllMatchInGroup =
-    ref.watch(checkGroupMatchesFinishedProvider(widget.leagueSyncId));
+        ref.watch(checkGroupMatchesFinishedProvider(widget.leagueSyncId));
 
-    if (checkFinishedAllMatchInGroup.data == true) {
+    if (!isPointsLeague && checkFinishedAllMatchInGroup.data == true) {
       return KnockoutRoundsListWidget(
-
         leagueSyncId: widget.leagueSyncId,
         matchFilter: widget.matchFilter,
         role: widget.role,
         refreshParam: refreshParam,
         streamParam: streamParam,
-
       );
     }
 

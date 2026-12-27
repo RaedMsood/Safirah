@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/helpers/navigateTo.dart';
 import '../../../../../core/extension/string.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../data/models/league_highlights_model.dart';
@@ -24,6 +24,7 @@ class LatestNewsCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
       child: GestureDetector(
@@ -33,7 +34,7 @@ class LatestNewsCardWidget extends StatelessWidget {
         child: Container(
           height: size.height,
           decoration: BoxDecoration(
-            color: AppColors.whiteColor,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(18.r),
           ),
           child: Column(
@@ -47,7 +48,7 @@ class LatestNewsCardWidget extends StatelessWidget {
                     AutoSizeTextWidget(
                       text: news.mainTitle,
                       fontSize: 10.sp,
-                      colorText: AppColors.primaryColor,
+                      colorText: colors.primary,
                     ),
                     SizedBox(height: 6.h),
                     AutoSizeTextWidget(
@@ -58,7 +59,7 @@ class LatestNewsCardWidget extends StatelessWidget {
                     AutoSizeTextWidget(
                       text: formatDate(news.publishedAt),
                       fontSize: 10.sp,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                     ),
                     SizedBox(height: 4.h),
                   ],

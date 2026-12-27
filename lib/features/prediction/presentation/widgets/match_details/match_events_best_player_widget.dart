@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/utils/team_color_helper.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_details_model.dart';
@@ -23,12 +24,17 @@ class MatchEventsBestPlayerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (bestPlayer == null) return const SizedBox.shrink();
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : AppColors.greySwatch.shade200,
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40,11 +46,14 @@ class MatchEventsBestPlayerWidget extends StatelessWidget {
               text: 'أفضل لاعب',
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
-              colorText: AppColors.fontColor,
+              colorText: isDark ? colors.textPrimary : AppColors.fontColor,
               textAlign: TextAlign.center,
             ),
           ),
-          const Divider(height: 1, color: Color(0xfff5f3f9)),
+          Divider(
+            height: 1,
+            color: isDark ? colors.borderSubtle : const Color(0xfff5f3f9),
+          ),
 
           // Player info row
           Padding(
@@ -78,6 +87,8 @@ class _PlayerInfoRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Row(
       children: [
         Container(
@@ -85,8 +96,13 @@ class _PlayerInfoRowWidget extends StatelessWidget {
           height: 42.r,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.greySwatch.shade200,
-            border: Border.all(color: AppColors.greySwatch.shade300, width: 1),
+            color:
+                isDark ? colors.surfaceElevated : AppColors.greySwatch.shade200,
+            border: Border.all(
+              color:
+                  isDark ? colors.borderSubtle : AppColors.greySwatch.shade300,
+              width: 1,
+            ),
           ),
           child: ClipOval(
             child: bestPlayer.image.isNotEmpty
@@ -99,7 +115,7 @@ class _PlayerInfoRowWidget extends StatelessWidget {
                 : Icon(
                     Icons.person,
                     size: 26.r,
-                    color: AppColors.fontColor2,
+                    color: colors.textMuted,
                   ),
           ),
         ),
@@ -178,6 +194,8 @@ class _PlayerNameTeamWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -185,7 +203,7 @@ class _PlayerNameTeamWidget extends StatelessWidget {
           text: playerName,
           fontSize: 12.sp,
           fontWeight: FontWeight.w600,
-          colorText: AppColors.fontColor,
+          colorText: isDark ? colors.textPrimary : AppColors.fontColor,
         ),
         2.h.verticalSpace,
         Row(
@@ -197,7 +215,7 @@ class _PlayerNameTeamWidget extends StatelessWidget {
                 height: 18.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1),
+                  border: Border.all(color: colors.surface, width: 1),
                 ),
                 alignment: Alignment.center,
                 child: ClipOval(
@@ -216,7 +234,7 @@ class _PlayerNameTeamWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: const Color(0xff004d98),
-                  border: Border.all(color: Colors.white, width: 1),
+                  border: Border.all(color: colors.surface, width: 1),
                 ),
                 alignment: Alignment.center,
                 child: Icon(Icons.shield,
@@ -229,7 +247,7 @@ class _PlayerNameTeamWidget extends StatelessWidget {
                 text: teamName,
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w500,
-                colorText: AppColors.fontColor,
+                colorText: colors.textSecondary,
               ),
           ],
         ),

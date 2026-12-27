@@ -32,16 +32,20 @@ class DraftButtonSectionWidget extends ConsumerWidget {
         Expanded(
           child: CheckStateInPostApiDataWidget(
             state: draftState,
-            functionSuccess: () {
-              ref.read(ensureGroupRoundsProvider(leagueSyncId).notifier).run();
-              ref
-                  .read(groupRefreshProvider(leagueSyncId).notifier)
-                  .refresh();
-                ref.read(leagueStatusUpdateProvider.notifier).update(leagueSyncId: leagueSyncId,hasGroups: true);
-              // ref.read(leagueStatusStreamProvider(leagueSyncId));
-              // ref.read(leagueStatusProvider(leagueSyncId).notifier).refresh();
+            functionSuccess: () async {
+              await ref
+                  .read(ensureGroupRoundsProvider(leagueSyncId).notifier)
+                  .run();
+              ref.read(groupRefreshProvider(leagueSyncId).notifier).refresh();
+              await ref.read(leagueStatusUpdateProvider.notifier).update(
+                    leagueSyncId: leagueSyncId,
+                    hasGroups: true,
+                    hasTeamsInGroups: true,
+                  );
 
-              Navigator.pop(context);
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
             },
             bottonWidget: DefaultButtonWidget(
               isLoading: draftState.stateData == States.loading,

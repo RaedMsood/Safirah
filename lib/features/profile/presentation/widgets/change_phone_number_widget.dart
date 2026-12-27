@@ -6,7 +6,7 @@ import 'package:safirah/features/profile/presentation/riverpod/setting_riverpod.
 import 'package:safirah/services/auth/auth.dart';
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../generated/l10n.dart';
@@ -36,6 +36,7 @@ class _ChangePhoneNumberWidgetState
   @override
   Widget build(BuildContext context) {
     var state = ref.watch(changePhoneNumberProvider);
+    final colors = context.appColors;
     return Form(
       key: formKey,
       child: Padding(
@@ -47,14 +48,14 @@ class _ChangePhoneNumberWidgetState
             AutoSizeTextWidget(
               text: S.of(context).phoneNumberCurrent,
               fontSize: 11.6.sp,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
             6.h.verticalSpace,
             Container(
               height: 40.h,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: AppColors.scaffoldColor,
+                color: colors.nestedSurface,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
@@ -63,13 +64,17 @@ class _ChangePhoneNumberWidgetState
                   SvgPicture.asset(
                     AppIcons.phone,
                     height: 18.6.h,
-                    color: AppColors.primaryColor,
+                    colorFilter: ColorFilter.mode(
+                      colors.iconAccent,
+                      BlendMode.srcIn,
+                    ),
                   ),
                   10.w.horizontalSpace,
                   AutoSizeTextWidget(
                     text: Auth().phoneNumber,
                     fontSize: 12.6.sp,
                     fontWeight: FontWeight.w400,
+                    colorText: colors.textPrimary,
                   ),
                 ],
               ),
@@ -78,14 +83,14 @@ class _ChangePhoneNumberWidgetState
             AutoSizeTextWidget(
               text: S.of(context).phoneNumberNew,
               fontSize: 11.6.sp,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
             ),
             6.h.verticalSpace,
             TextFormFieldWidget(
               controller: phoneNumberController,
               type: TextInputType.phone,
               hintText: S.of(context).enterPhoneNumber,
-              fillColor: AppColors.scaffoldColor,
+              fillColor: colors.nestedSurface,
               maxLength: 9,
               fieldValidator: (value) {
                 if (value == null || value.toString().isEmpty) {
@@ -105,7 +110,10 @@ class _ChangePhoneNumberWidgetState
                 child: SvgPicture.asset(
                   AppIcons.phone,
                   height: 14.h,
-                  color: AppColors.primaryColor,
+                  colorFilter: ColorFilter.mode(
+                    colors.iconAccent,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
               suffixIcon: Padding(
@@ -117,7 +125,7 @@ class _ChangePhoneNumberWidgetState
                 ),
                 child: AutoSizeTextWidget(
                   text: "967+",
-                  colorText: AppColors.primaryColor,
+                  colorText: colors.primary,
                   fontSize: 12.sp,
                 ),
               ),

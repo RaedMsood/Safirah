@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 import '../auto_size_text_widget.dart';
 
 class DefaultButtonWidget extends StatelessWidget {
@@ -49,13 +50,21 @@ class DefaultButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final resolvedBg = background == null
+        ? colors.primaryButtonBg
+        : (context.isDarkMode && background == AppColors.secondaryColor
+            ? colors.primaryButtonBg
+            : background);
+    final resolvedTextColor = textColor ?? colors.primaryButtonFg;
+
     return Opacity(
       opacity: isLoading == true ? 0.5 : 1,
       child: Container(
         width: width,
         height: height ?? 42.h,
         decoration: BoxDecoration(
-          color: background ?? AppColors.secondaryColor,
+          color: resolvedBg,
           borderRadius: BorderRadius.circular(borderRadius ?? 8.r),
           border: border ??
               Border.all(
@@ -70,7 +79,7 @@ class DefaultButtonWidget extends StatelessWidget {
             onPressed: isLoading == true ? null : onPressed,
             child: isLoading == true
                 ? SpinKitCircle(
-                    color: textColor ?? AppColors.whiteColor,
+                    color: resolvedTextColor,
                     size: 20.r,
                   )
                 : Row(
@@ -80,7 +89,7 @@ class DefaultButtonWidget extends StatelessWidget {
                       AutoSizeTextWidget(
                         text: text,
                         fontSize: textSize ?? 13.sp,
-                        colorText: textColor ?? Colors.white,
+                        colorText: resolvedTextColor,
                         textAlign: TextAlign.center,
                         fontWeight: fontWeight ?? FontWeight.w500,
                         maxFontSize: maxFontSize ?? 25,
@@ -93,7 +102,9 @@ class DefaultButtonWidget extends StatelessWidget {
                           child: SvgPicture.asset(
                             icon ?? '',
                             height: iconHeight,
-                            color: iconColor,
+                            colorFilter: iconColor != null
+                                ? ColorFilter.mode(iconColor!, BlendMode.srcIn)
+                                : null,
                           ),
                         ),
                       ),

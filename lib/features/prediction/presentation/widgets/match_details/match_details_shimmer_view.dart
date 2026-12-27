@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/network/errors/app_exception_message.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/error_widget.dart';
 import '../../provider/match_details_providers.dart';
 import '../../riverpod/match_details_riverpod.dart';
@@ -24,8 +25,11 @@ class MatchDetailsShimmerView extends ConsumerWidget {
     final tabsConfig = ref.watch(matchDetailsTabsConfigProvider(matchId));
     final bool isError = tabsConfig.isError;
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? colors.background : Colors.white,
       body: NestedScrollView(
         floatHeaderSlivers: false,
         physics: const ClampingScrollPhysics(),
@@ -38,7 +42,7 @@ class MatchDetailsShimmerView extends ConsumerWidget {
               floating: false,
               snap: false,
               automaticallyImplyLeading: false,
-              backgroundColor: Colors.white,
+              backgroundColor: isDark ? colors.background : Colors.white,
               elevation: 0,
               scrolledUnderElevation: 0,
               flexibleSpace: RepaintBoundary(

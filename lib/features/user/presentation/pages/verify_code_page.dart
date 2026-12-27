@@ -5,6 +5,7 @@ import 'package:sms_autofill/sms_autofill.dart';
 import '../../../../core/helpers/navigateTo.dart';
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/bottomNavbar/bottom_navigation_bar_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../generated/l10n.dart';
@@ -85,7 +86,11 @@ class _VerifyCodePageState extends ConsumerState<VerifyCodePage>
         children: [
           Text(
             "${S.of(context).codeHasBeenSendTo} ${widget.phoneNumber}",
-            style: TextStyle(fontSize: 11.4.sp, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 11.4.sp,
+              fontWeight: FontWeight.w600,
+              color: context.appColors.textSecondary,
+            ),
           ),
           24.h.verticalSpace,
           VerifyPinputWidget(verifyController: _verifyController),

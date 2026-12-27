@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/extension/string.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
@@ -56,6 +56,7 @@ class _AddReviewsDialogState extends ConsumerState<AddReviewsDialog> {
   @override
   Widget build(BuildContext context) {
     var state = ref.watch(addReviewsProvider);
+    final colors = context.appColors;
     final parts = <String>[];
     final colorLabel = S.of(context).color;
 
@@ -116,7 +117,7 @@ class _AddReviewsDialogState extends ConsumerState<AddReviewsDialog> {
                           // text:
                               // " ${widget.colorName.toString()}${widget.colorName.isNotEmpty ? "  -  " : ''}${S.of(context).size}: ${widget.sizeValue.toString()}",
                           fontSize: 11.8.sp,
-                          colorText: AppColors.fontColor,
+                          colorText: colors.textSecondary,
                         ),
                       ),
                     ],
@@ -124,7 +125,7 @@ class _AddReviewsDialogState extends ConsumerState<AddReviewsDialog> {
                   16.h.verticalSpace,
                   AutoSizeTextWidget(
                     text: S.of(context).doesTheProductSizeFitWell,
-                    colorText: AppColors.fontColor,
+                    colorText: colors.textSecondary,
                     fontSize: 12.sp,
                   ),
                   8.h.verticalSpace,
@@ -161,7 +162,7 @@ class _AddReviewsDialogState extends ConsumerState<AddReviewsDialog> {
                   8.h.verticalSpace,
                   AutoSizeTextWidget(
                     text: S.of(context).addPhotos,
-                    colorText: AppColors.fontColor,
+                    colorText: colors.textSecondary,
                     fontSize: 12.sp,
                   ),
                   8.h.verticalSpace,

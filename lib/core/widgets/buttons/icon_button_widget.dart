@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../constants/app_icons.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 
 class IconButtonWidget extends StatelessWidget {
   final String? icon;
@@ -40,7 +41,16 @@ class IconButtonWidget extends StatelessWidget {
                 : AppIcons.arrowBackEn),
         height: height,
         width: width,
-        color: iconColor ?? AppColors.secondaryColor,
+        colorFilter: ColorFilter.mode(
+          iconColor == null
+              ? context.appColors.iconPrimary
+              : (context.isDarkMode &&
+                      (iconColor == AppColors.secondaryColor ||
+                          iconColor == Colors.black)
+                  ? context.appColors.iconPrimary
+                  : iconColor!),
+          BlendMode.srcIn,
+        ),
       ),
     );
   }

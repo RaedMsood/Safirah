@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../widget/all_players_of_league_widget.dart';
 import '../widget/all_team_of_league_widget.dart';
 
@@ -19,9 +20,11 @@ class ShowTeamAndPlayerPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: colors.background,
         appBar: const SecondaryAppBarWidget(title: 'تحديد الفرق',),
         body: SafeArea(
           child: Padding(
@@ -34,7 +37,7 @@ class ShowTeamAndPlayerPage extends ConsumerWidget {
                   width: double.infinity,
                   padding: EdgeInsets.all(4.r),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colors.inactiveTabBg,
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Padding(
@@ -44,15 +47,17 @@ class ShowTeamAndPlayerPage extends ConsumerWidget {
                       dividerColor: Colors.transparent,
                       tabAlignment: TabAlignment.fill,
                       indicator: BoxDecoration(
-                        color: AppColors.secondaryColor,
+                        color: colors.activeTabBg,
                         borderRadius: BorderRadius.circular(8.r),
                       ),
                       indicatorSize: TabBarIndicatorSize.tab,
                       overlayColor:
                           WidgetStateProperty.all(Colors.transparent),
                       labelPadding: EdgeInsets.zero,
-                      labelColor: Colors.white,
-                      unselectedLabelColor: AppColors.secondaryColor,
+                      labelColor: colors.activeTabFg,
+                      unselectedLabelColor: context.isDarkMode
+                          ? colors.inactiveTabFg
+                          : AppColors.secondaryColor,
                       tabs: const [
                         Tab(text: 'الفرق'),
                         Tab(text: 'اللعبين'),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 
 class DivideGroupAppBarWidget extends StatelessWidget
@@ -11,12 +12,16 @@ class DivideGroupAppBarWidget extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return AppBar(
-      leading: const BackButton(color: Colors.white),
-      backgroundColor: AppColors.secondaryColor,
-      title: const AutoSizeTextWidget(
+      leading: BackButton(
+        color: context.isDarkMode ? colors.iconPrimary : Colors.white,
+      ),
+      backgroundColor:
+          context.isDarkMode ? colors.background : AppColors.secondaryColor,
+      title: AutoSizeTextWidget(
         text: 'تقسيم المجموعات',
-        colorText: Colors.white,
+        colorText: context.isDarkMode ? colors.textTitle : Colors.white,
       ),
       centerTitle: true,
     );

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_fixture_standings_model.dart';
 import '../../provider/match_details_providers.dart';
@@ -34,6 +35,8 @@ class MatchStandingsContentWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final competition = standingsModel.competition;
     final tables = standingsModel.tables;
 
@@ -88,16 +91,21 @@ class MatchStandingsContentWidget extends ConsumerWidget {
                   text: 'لا يوجد ترتيب متاح حالياً',
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor,
+                  colorText: colors.textSecondary,
                 ),
               ),
             )
           else
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+                border: Border.all(
+                  color: isDark
+                      ? colors.borderSubtle
+                      : AppColors.greySwatch.shade200,
+                  width: 1,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

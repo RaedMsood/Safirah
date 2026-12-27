@@ -49,6 +49,7 @@ class _CategoryTabWidgetState extends ConsumerState<CategoryTabWidget>
   @override
   Widget build(BuildContext context) {
     final draftState = ref.watch(runDraftProvider(widget.leagueSyncId));
+    final leagueStatusUpdate = ref.watch(leagueStatusUpdateProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -74,17 +75,21 @@ class _CategoryTabWidgetState extends ConsumerState<CategoryTabWidget>
             padding: EdgeInsets.all(8.0.w),
             child: CheckStateInPostApiDataWidget(
               state: draftState,
-              functionSuccess: () {
-                ref.read(leagueStatusUpdateProvider.notifier).update(
-                    leagueSyncId: widget.leagueSyncId,
-                    hasPlayersAssigned: true);
-
-                // ✅ حل نهائي:
-                // 1) أعد المستخدم لجذر التطبيق (BottomNavigation) بدل أن تكون Details هي آخر route.
-                // 2) اضبط تبويب الدوريات (index=2).
-                // 3) افتح تفاصيل الدوري فوق الجذر.
-                // عند الضغط على رجوع من DetailsLeagueWidget سيعود لتبويب الدوريات (LeaguesListWidget)
-                // بدل الخروج من التطبيق.
+              functionSuccess: () async {
+                final completed = await ref
+                    .read(leagueStatusUpdateProvider.notifier)
+                    .completePlayersAssignment(
+                      leagueSyncId: widget.leagueSyncId,
+                    );
+                if (!context.mounted) return;
+                if (!completed) {
+                  showFlashBarError(
+                    context: context,
+                    title: 'تعذر إكمال تجهيز الدوري',
+                    text: 'تأكد من توفر فريقين على الأقل وحاول مرة أخرى',
+                  );
+                  return;
+                }
 
                 // اضبط التبويب قبل الانتقال
                 ref.read(activeIndexProvider.notifier).state = 2;
@@ -108,7 +113,8 @@ class _CategoryTabWidgetState extends ConsumerState<CategoryTabWidget>
               },
               bottonWidget: DefaultButtonWidget(
                 text: 'القرعة',
-                isLoading: draftState.stateData == States.loading,
+                isLoading: draftState.stateData == States.loading ||
+                    leagueStatusUpdate.stateData == States.loading,
                 onPressed: widget.numOfLeaguePlayerWithOutCate != 0
                     ? () {
                   print(widget.leagueSyncId);

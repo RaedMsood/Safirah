@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 class PrivacyPolicyContactCardWidget extends StatelessWidget {
   final String title;
@@ -18,13 +19,16 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: AppColors.secondaryColor.withValues(alpha: .08),
+          color: context.isDarkMode
+              ? colors.borderSubtle
+              : AppColors.secondaryColor.withValues(alpha: .08),
         ),
       ),
       child: Column(
@@ -35,12 +39,12 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(10.sp),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryColor.withValues(alpha: .1),
+                  color: colors.primary.withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(
                   Icons.contact_support_outlined,
-                  color: AppColors.primaryColor,
+                  color: colors.primary,
                   size: 22.sp,
                 ),
               ),
@@ -51,7 +55,7 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.mainColorFont,
+                    color: colors.textPrimary,
                     fontFamily: 'IBMPlexSansArabic',
                   ),
                 ),
@@ -64,7 +68,7 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5.sp,
               height: 1.8,
-              color: AppColors.fontColor,
+              color: colors.textSecondary,
               fontFamily: 'IBMPlexSansArabic',
             ),
           ),
@@ -75,14 +79,16 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
             child: Ink(
               padding: EdgeInsets.all(12.sp),
               decoration: BoxDecoration(
-                color: AppColors.scaffoldColor,
+                color: colors.nestedSurface,
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.alternate_email,
-                    color: AppColors.secondaryColor,
+                    color: context.isDarkMode
+                        ? colors.iconAccent
+                        : AppColors.secondaryColor,
                     size: 18.sp,
                   ),
                   10.w.horizontalSpace,
@@ -92,7 +98,7 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.6.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.secondaryColor,
+                        color: colors.iconPrimary,
                         fontFamily: 'IBMPlexSansArabic',
                       ),
                     ),
@@ -100,7 +106,7 @@ class PrivacyPolicyContactCardWidget extends StatelessWidget {
                   Icon(
                     Icons.open_in_new_rounded,
                     size: 17.sp,
-                    color: AppColors.fontColor2,
+                    color: colors.textMuted,
                   ),
                 ],
               ),

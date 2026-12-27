@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/extension/string.dart';
 import '../../../../../core/helpers/navigateTo.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../pages/news_details_page.dart';
@@ -27,6 +27,7 @@ class ShortCardOfNewsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return GestureDetector(
       onTap: (){
         navigateTo(context, NewsDetailsPage(id: id!));
@@ -34,7 +35,7 @@ class ShortCardOfNewsWidget extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 16.w),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(12.sp),
         ),
         child: Row(
@@ -64,7 +65,7 @@ class ShortCardOfNewsWidget extends StatelessWidget {
                   AutoSizeTextWidget(
                     text: mainTitle,
                     fontSize: 10.sp,
-                    colorText: AppColors.primaryColor,
+                    colorText: colors.primary,
                   ),
                   SizedBox(height: 4.h),
                   AutoSizeTextWidget(
@@ -82,7 +83,7 @@ class ShortCardOfNewsWidget extends StatelessWidget {
                           text: formatDate(date),
                           fontSize: 8.6.sp,
                           minFontSize: 7,
-                          colorText: Colors.grey,
+                          colorText: colors.textMuted,
                           fontWeight: FontWeight.w400,
                         ),
                       ),

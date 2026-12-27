@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../productManagement/detailsProducts/presentation/state_mangment/riverpod_details.dart';
@@ -35,11 +36,12 @@ class _AddToCartPageState extends ConsumerState<AddToCartPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final state = ref.watch(detailsProvider(widget.productId));
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(8.sp),
           topRight: Radius.circular(8.sp),
@@ -129,7 +131,7 @@ class _AddToCartPageState extends ConsumerState<AddToCartPage> {
                                 child: PrintingOnTheProductWidget(
                                   stateKey: 'details:${widget.productId}',
                                   printingPrice: state.data.productPrintingPrice.toString(),
-                                  color: AppColors.scaffoldColor,
+                                  color: colors.nestedSurface,
                                 ),
                               ),
                             ),

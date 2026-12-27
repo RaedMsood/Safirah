@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/app_images.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 
 class EmptyWidget extends StatelessWidget {
@@ -32,7 +32,7 @@ class EmptyWidget extends StatelessWidget {
         4.h.verticalSpace,
         AutoSizeTextWidget(
           text: subTitle.toString(),
-          colorText: AppColors.fontColor,
+          colorText: context.appColors.textSecondary,
           fontSize: 12.4.sp,
         ),
       ],

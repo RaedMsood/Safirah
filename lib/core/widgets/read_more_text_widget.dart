@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../generated/l10n.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class ReadMoreTextWidget extends StatefulWidget {
   final String text;
@@ -52,7 +53,9 @@ class _ReadMoreTextWidgetState extends State<ReadMoreTextWidget>
           fontSize: 12.sp,
           height: 1.18.h,
           fontWeight: FontWeight.w400,
-          color: AppColors.greySwatch.shade300,
+          color: context.isDarkMode
+              ? context.appColors.textSecondary
+              : AppColors.greySwatch.shade300,
           fontFamily: 'ReadexPro',
         );
     final linkStyle = textStyle.copyWith(

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -76,6 +76,7 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
     final isFloosak = !isManual && isFloosakPayMethod(selectedPayMethod.name);
     final activeState = isFloosak ? floosakState : confirmState;
     final depositAmount = widget.paymentRequest.depositAmount;
+    final colors = context.appColors;
 
     if (spec.requiresPhoneNumber && phoneNumberController.text.isEmpty) {
       phoneNumberController.text = widget.paymentRequest.initialPhoneNumber;
@@ -96,7 +97,7 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
             AutoSizeTextWidget(
               text: spec.instruction,
               fontSize: 11.sp,
-              colorText: AppColors.mainColorFont,
+              colorText: colors.textPrimary,
               maxLines: 2,
               fontWeight: FontWeight.w400,
             ),
@@ -109,7 +110,7 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
                   AutoSizeTextWidget(
                     text: S.of(context).phoneNumber,
                     fontSize: 10.4.sp,
-                    colorText: AppColors.mainColorFont,
+                    colorText: colors.textPrimary,
                     fontWeight: FontWeight.w400,
                   ),
                   6.h.verticalSpace,
@@ -118,7 +119,7 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
                     type: TextInputType.phone,
                     maxLength: widget.paymentRequest.phoneMaxLength,
                     buildCounter: widget.paymentRequest.showPhoneCounter,
-                    fillColor: AppColors.scaffoldColor,
+                    fillColor: colors.nestedSurface,
                     hintText: S.of(context).enterPhoneNumber,
                     fieldValidator: (value) {
                       final phone = value?.trim() ?? '';
@@ -141,14 +142,14 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
                   AutoSizeTextWidget(
                     text: S.of(context).amountLabel,
                     fontSize: 10.4.sp,
-                    colorText: AppColors.mainColorFont,
+                    colorText: colors.textPrimary,
                     fontWeight: FontWeight.w400,
                   ),
                   6.h.verticalSpace,
                   TextFormFieldWidget(
                     controller: amountController,
                     type: TextInputType.number,
-                    fillColor: AppColors.scaffoldColor,
+                    fillColor: colors.nestedSurface,
                     hintText: '0.0',
                     fieldValidator: (value) {
                       if (value == null || value.toString().isEmpty) {
@@ -171,7 +172,7 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
                       text: widget.paymentRequest
                           .floosakMinimumAmountErrorText(context),
                       fontSize: 9.2.sp,
-                      colorText: AppColors.greySwatch,
+                      colorText: colors.textMuted,
                       fontWeight: FontWeight.w400,
                       maxLines: 2,
                     ),
@@ -188,14 +189,14 @@ class _PayMethodWidgetState extends ConsumerState<PayMethodWidget> {
                   AutoSizeTextWidget(
                     text: spec.codeLabel,
                     fontSize: 10.4.sp,
-                    colorText: AppColors.mainColorFont,
+                    colorText: colors.textPrimary,
                     fontWeight: FontWeight.w400,
                   ),
                   6.h.verticalSpace,
                   TextFormFieldWidget(
                     controller: voucherController,
                     type: TextInputType.text,
-                    fillColor: AppColors.scaffoldColor,
+                    fillColor: colors.nestedSurface,
                     hintText: spec.codeHint,
                     fieldValidator: (value) {
                       if (value == null || value.toString().isEmpty) {

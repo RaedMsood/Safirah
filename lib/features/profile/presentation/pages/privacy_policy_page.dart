@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
 import '../widgets/privacy_policy_contact_card_widget.dart';
 import '../widgets/privacy_policy_hero_card_widget.dart';
@@ -15,7 +15,7 @@ class PrivacyPolicyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.scaffoldColor,
+      backgroundColor: context.appColors.background,
       appBar: const SecondaryAppBarWidget(
         title: 'سياسة الخصوصية',
       ),

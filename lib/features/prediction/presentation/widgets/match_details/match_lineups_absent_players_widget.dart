@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_lineups_model.dart';
@@ -35,11 +36,17 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final borderColor =
+        isDark ? colors.borderSubtle : AppColors.greySwatch.shade200;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,12 +59,12 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
                 text: 'اللاعبون الغائبون',
                 fontWeight: FontWeight.w800,
                 fontSize: 13.sp,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
               ),
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xfff5f3f9)),
+          Divider(height: 1, color: dividerColor),
 
           // List of unique absent players
           ListView.separated(
@@ -66,7 +73,7 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
             padding: EdgeInsets.zero,
             itemCount: displayList.length,
             separatorBuilder: (context, index) =>
-                const Divider(height: 1, color: Color(0xfff5f3f9)),
+                Divider(height: 1, color: dividerColor),
             itemBuilder: (context, index) {
               final player = displayList[index];
               return Padding(
@@ -78,9 +85,8 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
                       height: 38.r,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.greySwatch.shade100,
-                        border: Border.all(
-                            color: AppColors.greySwatch.shade200, width: 1),
+                        color: colors.surfaceElevated,
+                        border: Border.all(color: borderColor, width: 1),
                       ),
                       clipBehavior: Clip.antiAlias,
                       alignment: Alignment.center,
@@ -91,7 +97,7 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
                               fit: BoxFit.cover,
                             )
                           : Icon(Icons.person,
-                              size: 24.r, color: AppColors.fontColor3),
+                              size: 24.r, color: colors.textMuted),
                     ),
                     16.w.horizontalSpace,
 
@@ -104,7 +110,7 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
                               : player.name,
                           fontSize: 12.5.sp,
                           fontWeight: FontWeight.w600,
-                          colorText: AppColors.mainColorFont,
+                          colorText: colors.textPrimary,
                         ),
                         2.h.verticalSpace,
                         AutoSizeTextWidget(
@@ -112,7 +118,9 @@ class MatchLineupsAbsentPlayersWidget extends StatelessWidget {
                               ? player.positionLabel
                               : 'غائب',
                           fontSize: 10.5.sp,
-                          colorText: const Color(0xff6B7173),
+                          colorText: isDark
+                              ? colors.textMuted
+                              : const Color(0xff6B7173),
                         ),
                       ],
                     ),

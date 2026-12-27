@@ -8,6 +8,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../data/model/address_model.dart';
 import '../pages/map_page.dart';
 import '../riverpod/address_riverpod.dart';
@@ -104,9 +105,9 @@ class _ViewLocationOnMapWidgetState
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8.r),
                 border: Border.all(
-                  color: AppColors.greySwatch.shade200,
+                  color: context.appColors.border,
                 ),
-                color: AppColors.greySwatch.shade200,
+                color: context.appColors.surface,
               ),
               child: Stack(
                 children: [

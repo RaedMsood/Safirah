@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 
 class AddImageButtonWidget extends StatelessWidget {
@@ -11,13 +12,18 @@ class AddImageButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return CustomPaint(
-      painter: DashedBorderPainterWidget(),
+      painter: DashedBorderPainterWidget(
+        color: isDark ? colors.primary : AppColors.secondaryColor,
+      ),
       child: DefaultButtonWidget(
         text: '',
         withIcon: true,
         icon: AppIcons.addPhotos,
-        background: AppColors.scaffoldColor,
+        iconColor: isDark ? colors.iconAccent : null,
+        background: colors.nestedSurface,
         onPressed: () {
           showDialog(
             context: context,
@@ -33,13 +39,14 @@ class AddImageButtonWidget extends StatelessWidget {
 
 class DashedBorderPainterWidget extends CustomPainter {
   final double radius;
+  final Color? color;
 
-  DashedBorderPainterWidget({this.radius = 8});
+  DashedBorderPainterWidget({this.radius = 8, this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.secondaryColor
+      ..color = color ?? AppColors.secondaryColor
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -77,5 +84,6 @@ class DashedBorderPainterWidget extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant DashedBorderPainterWidget oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }

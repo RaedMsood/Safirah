@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../category/presentation/pages/subcategory_product_filter_page.dart';
 import '../state_mangment/riverpod.dart';
@@ -17,6 +18,8 @@ class ListOfLastSearchWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Wrap(
       spacing: 6.0.w,
       runSpacing: 6.0.h,
@@ -44,12 +47,17 @@ class ListOfLastSearchWidget extends ConsumerWidget {
                           padding: EdgeInsets.symmetric(
                               horizontal: 12.sp, vertical: 10.sp),
                           decoration: BoxDecoration(
+                            color: isDark ? colors.surface : null,
                             borderRadius: BorderRadius.circular(14.r),
-                            border: Border.all(color: const Color(0xffE1E1E1)),
+                            border: Border.all(
+                              color: isDark
+                                  ? colors.border
+                                  : const Color(0xffE1E1E1),
+                            ),
                           ),
                           child: AutoSizeTextWidget(
                             text: item,
-                            colorText: Colors.black,
+                            colorText: colors.textTitle,
                             fontSize: 12,
                           ),
                         ),
@@ -71,12 +79,17 @@ class ListOfLastSearchWidget extends ConsumerWidget {
                       padding: EdgeInsets.symmetric(
                           horizontal: 12.sp, vertical: 10.sp),
                       decoration: BoxDecoration(
+                        color: isDark ? colors.surface : null,
                         borderRadius: BorderRadius.circular(14.r),
-                        border: Border.all(color: const Color(0xffE1E1E1)),
+                        border: Border.all(
+                          color: isDark
+                              ? colors.border
+                              : const Color(0xffE1E1E1),
+                        ),
                       ),
                       child: AutoSizeTextWidget(
                         text: item,
-                        colorText: Colors.black,
+                        colorText: colors.textTitle,
                         fontSize: 12,
                       ),
                     ),

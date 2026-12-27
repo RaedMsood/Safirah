@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../category/presentation/pages/subcategory_product_filter_page.dart';
 import '../../data/model/search_data.dart';
@@ -17,6 +18,8 @@ class ListNameOfSearchWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return ListView.separated(
       itemBuilder: (context, index) => InkWell(
         onTap: () {
@@ -38,22 +41,25 @@ class ListNameOfSearchWidget extends ConsumerWidget {
             children: [
               SvgPicture.asset(
                 AppIcons.search,
-                color: AppColors.secondaryColor,
+                colorFilter: ColorFilter.mode(
+                  colors.iconPrimary,
+                  BlendMode.srcIn,
+                ),
                 height: 16.h,
               ),
               8.horizontalSpace,
               AutoSizeTextWidget(
                 text: namesSearch[index].name!,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
                 fontSize: 13.4.sp,
               )
             ],
           ),
         ),
       ),
-      separatorBuilder: (context, index) => const Divider(
-        color: AppColors.fontColor2,
-        thickness: 0.1,
+      separatorBuilder: (context, index) => Divider(
+        color: isDark ? colors.divider : AppColors.fontColor2,
+        thickness: isDark ? 0.3 : 0.1,
       ),
       itemCount: namesSearch.length,
     );

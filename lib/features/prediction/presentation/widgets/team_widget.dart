@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/online_images_widget.dart';
 
@@ -37,7 +38,8 @@ class TeamWidget extends StatelessWidget {
           if (!alignRight) ...[
             OnlineImagesWidget(
               imageUrl: image,
-              backgroundColor: Colors.white,
+              backgroundColor:
+                  context.isDarkMode ? Colors.transparent : Colors.white,
               size: sizeImage ?? Size(22.w, 22.h),
               fit: BoxFit.contain,
             ),

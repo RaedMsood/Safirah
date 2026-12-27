@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../generated/l10n.dart';
 import '../constants/app_images.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 import 'buttons/default_button.dart';
 
@@ -39,7 +39,7 @@ class ErrorsWidget extends StatelessWidget {
         if (subTitle!.isNotEmpty)
           AutoSizeTextWidget(
             text: subTitle.toString(),
-            colorText: AppColors.fontColor,
+            colorText: context.appColors.textSecondary,
             fontSize: 12.4.sp,
           ),
         20.h.verticalSpace,

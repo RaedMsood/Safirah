@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../riverpod/wishlist_riverpod.dart';
 import 'empty_wishes_products_widget.dart';
 import 'shimmer_wish_products_widget.dart';
@@ -19,7 +20,7 @@ class ListOfWishesProductsWidget extends ConsumerWidget {
     var state = ref.watch(getAllWishesProductsProvider);
     return RefreshIndicator(
       color: AppColors.primaryColor,
-      backgroundColor: Colors.white,
+      backgroundColor: context.appColors.surface,
       onRefresh: () async {
         ref.invalidate(getAllWishesProductsProvider);
       },

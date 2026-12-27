@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 
 class ShimmerOrderCardWidget extends StatelessWidget {
@@ -8,6 +8,8 @@ class ShimmerOrderCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       shrinkWrap: true,
@@ -23,14 +25,18 @@ class ShimmerOrderCardWidget extends StatelessWidget {
                 padding: EdgeInsets.all(8.sp),
                 margin: EdgeInsets.only(top: 10.h),
                 decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(8.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black54.withValues(alpha: 0.03),
-                      blurRadius: 1.r,
-                    ),
-                  ],
+                  border:
+                      isDark ? Border.all(color: colors.borderSubtle) : null,
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black54.withValues(alpha: 0.03),
+                            blurRadius: 1.r,
+                          ),
+                        ],
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,

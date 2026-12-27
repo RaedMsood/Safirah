@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/utils/team_color_extractor.dart';
 import '../../../data/model/team_matches_model.dart';
 import '../match_details/match_header_button_widget.dart';
@@ -65,6 +66,8 @@ class _TeamDetailsHeaderWidgetState extends State<TeamDetailsHeaderWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final glowColor = _extractedColor ??
         TeamColorExtractor.getCachedColor(widget.teamInfo.imagePath) ??
         Colors.transparent;
@@ -129,8 +132,8 @@ class _TeamDetailsHeaderWidgetState extends State<TeamDetailsHeaderWidget> {
         return Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: isDark ? colors.background : Colors.white,
           ),
           child: Stack(
             clipBehavior: Clip.none,
@@ -151,7 +154,7 @@ class _TeamDetailsHeaderWidgetState extends State<TeamDetailsHeaderWidget> {
                   icon: Icon(
                     Icons.arrow_back_ios_new,
                     size: 16.sp,
-                    color: AppColors.mainColorFont,
+                    color: isDark ? colors.iconPrimary : AppColors.mainColorFont,
                   ),
                 ),
               ),
@@ -188,7 +191,7 @@ class _TeamDetailsHeaderWidgetState extends State<TeamDetailsHeaderWidget> {
                     text: widget.teamInfo.name,
                     fontSize: nameFontSize,
                     fontWeight: FontWeight.w800,
-                    colorText: AppColors.fontColor,
+                    colorText: isDark ? colors.textPrimary : AppColors.fontColor,
                     maxLines: 1,
                     minFontSize: 9,
                   ),

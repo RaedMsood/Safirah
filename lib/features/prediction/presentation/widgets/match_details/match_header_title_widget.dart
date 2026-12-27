@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_details_model.dart';
 import 'match_header_button_widget.dart';
@@ -20,6 +20,7 @@ class MatchHeaderTitleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return SizedBox(
       height: 35.h,
       child: Stack(
@@ -31,7 +32,7 @@ class MatchHeaderTitleWidget extends StatelessWidget {
               icon: Icon(
                 Icons.arrow_back_ios_new,
                 size: 16.sp,
-                color: AppColors.mainColorFont,
+                color: colors.textPrimary,
               ),
               onTap: onBackTap,
             ),
@@ -43,7 +44,7 @@ class MatchHeaderTitleWidget extends StatelessWidget {
                 text: "${matchDetails.teams?.home?.name ?? 'فريق'} ضد ${matchDetails.teams?.away?.name ?? 'فريق'}",
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
-                colorText: AppColors.mainColorFont,
+                colorText: colors.textPrimary,
                 textAlign: TextAlign.center,
               ),
               4.h.verticalSpace,
@@ -51,7 +52,7 @@ class MatchHeaderTitleWidget extends StatelessWidget {
                 text: leagueName,
                 fontSize: 10.sp,
                 fontWeight: FontWeight.w500,
-                colorText: AppColors.fontColor2,
+                colorText: colors.textMuted,
                 textAlign: TextAlign.center,
               ),
             ],

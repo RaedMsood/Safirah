@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/widgets/product/products_shimmer_widget.dart';
@@ -102,7 +103,9 @@ class _SectionOfCategoryInHomePageState
                 right: 0,
                 child: ShimmerWidget(
                     baseColor: AppColors.primaryColor,
-                    highlightColor: Colors.grey.shade50,
+                    highlightColor: context.isDarkMode
+                        ? context.appColors.shimmerHighlight
+                        : Colors.grey.shade50,
                     child: SvgPicture.asset(AppIcons.logoText, height: 80.h)),
               ),
           ],

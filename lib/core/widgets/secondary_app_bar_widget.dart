@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../constants/app_icons.dart';
+import '../theme/app_theme_colors.dart';
 import 'auto_size_text_widget.dart';
 import 'buttons/icon_button_widget.dart';
 
@@ -37,10 +38,15 @@ class SecondaryAppBarWidget extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final effectiveBg = backgroundColor ??
+        (context.isDarkMode ? colors.background : Colors.transparent);
+
     return AppBar(
-      backgroundColor: backgroundColor ?? Colors.transparent,
-      surfaceTintColor: backgroundColor ?? Colors.transparent,
+      backgroundColor: effectiveBg,
+      surfaceTintColor: Colors.transparent,
       elevation: 0.0,
+      scrolledUnderElevation: 0.0,
       titleSpacing: 0,
       toolbarHeight: fromHeight ?? 48.h,
       centerTitle: centerTitle,
@@ -53,6 +59,7 @@ class SecondaryAppBarWidget extends StatelessWidget
               text: title.toString(),
               fontSize: fontSize ?? 14.4.sp,
               fontWeight: fontWeight ?? FontWeight.w600,
+              colorText: colors.textTitle,
             ),
       leading: IconButtonWidget(
         onPressed: onPressed ??

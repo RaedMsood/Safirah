@@ -5,6 +5,7 @@ import 'package:safirah/core/extension/string.dart';
 import '../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../core/state/state.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/buttons/default_button.dart';
 import '../../../../generated/l10n.dart';
@@ -94,6 +95,8 @@ class _SendOrEditPredictionWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     var state = ref
         .watch(widget.isEdit ? editPredictionProvider : sendPredictionProvider);
 
@@ -111,7 +114,9 @@ class _SendOrEditPredictionWidgetState
             ),
             Divider(
               height: 18.h,
-              color: AppColors.fontColor2.withValues(alpha: .15),
+              color: isDark
+                  ? colors.borderSubtle
+                  : AppColors.fontColor2.withValues(alpha: .15),
             ),
             AutoSizeTextWidget(
               text: widget.date,
@@ -119,7 +124,9 @@ class _SendOrEditPredictionWidgetState
             ),
             Divider(
               height: 18.h,
-              color: AppColors.fontColor2.withValues(alpha: .15),
+              color: isDark
+                  ? colors.borderSubtle
+                  : AppColors.fontColor2.withValues(alpha: .15),
             ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -227,8 +234,9 @@ class _SendOrEditPredictionWidgetState
                       textSize: 12.sp,
                       isLoading: state.stateData == States.loading,
                       background: (widget.isEdit && !_canEdit)
-                          ? AppColors.secondaryColor.withValues(alpha: 0.6)
-                          : AppColors.secondaryColor,
+                          ? colors.primaryButtonBg.withValues(alpha: 0.6)
+                          : colors.primaryButtonBg,
+                      textColor: colors.primaryButtonFg,
                       onPressed: (widget.isEdit && !_canEdit)
                           ? null
                           : () {
@@ -258,8 +266,10 @@ class _SendOrEditPredictionWidgetState
                     height: 38.h,
                     borderRadius: 12.sp,
                     textSize: 12.sp,
-                    background: AppColors.scaffoldColor,
-                    textColor: AppColors.fontColor,
+                    background:
+                        isDark ? colors.nestedSurface : AppColors.scaffoldColor,
+                    textColor:
+                        isDark ? colors.secondaryButtonFg : AppColors.fontColor,
                     onPressed: () {
                       Navigator.pop(context);
                     },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../data/model/match_details_model.dart';
 
@@ -47,13 +48,18 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
         : 0.0;
     final String percentageStr = '${(percentage * 100).toInt()}%';
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final accentColor = isDark ? colors.primary : const Color(0xff1B144A);
+    final iconColor = isDark ? colors.iconAccent : AppColors.mainColorFont;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.greySwatch.shade100, width: 0.8),
+        border: Border.all(color: colors.borderSubtle, width: 0.8),
       ),
       child: Column(
         children: [
@@ -62,7 +68,7 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
             children: [
               Icon(
                 Icons.stadium_outlined,
-                color: AppColors.mainColorFont,
+                color: iconColor,
                 size: 20.r,
               ),
               12.w.horizontalSpace,
@@ -74,14 +80,15 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                       text: venue!.name.isNotEmpty ? venue!.name : 'غير متوفر',
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
-                      colorText: AppColors.fontColor,
+                      colorText:
+                          isDark ? colors.textPrimary : AppColors.fontColor,
                     ),
                     4.h.verticalSpace,
                     AutoSizeTextWidget(
                       text: venue!.city.isNotEmpty ? venue!.city : 'غير متوفر',
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w500,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                     ),
                   ],
                 ),
@@ -91,12 +98,12 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                 height: 36.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.greySwatch.shade100, width: 1),
+                  border: Border.all(color: colors.borderSubtle, width: 1),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.location_on,
-                  color: const Color(0xff1B144A),
+                  color: accentColor,
                   size: 18.r,
                 ),
               ),
@@ -106,13 +113,13 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
           // Capacity & Attendance Section
           if (capacityVal > 0) ...[
             8.h.verticalSpace,
-            Divider(height: 1, thickness: 1, color: AppColors.greySwatch.shade100),
+            Divider(height: 1, thickness: 1, color: colors.borderSubtle),
             8.h.verticalSpace,
             Row(
               children: [
                 Icon(
                   Icons.airline_seat_recline_normal_outlined,
-                  color: AppColors.mainColorFont,
+                  color: iconColor,
                   size: 20.r,
                 ),
                 8.w.horizontalSpace,
@@ -120,14 +127,14 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                   text: _formatNumber(capacityVal),
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
-                  colorText: AppColors.mainColorFont,
+                  colorText: colors.textPrimary,
                 ),
                 8.w.horizontalSpace,
                 AutoSizeTextWidget(
                   text: 'السعة',
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.mainColorFont,
+                  colorText: colors.textPrimary,
                 ),
               ],
             ),
@@ -142,14 +149,14 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                     text: _formatNumber(effectiveAttendance),
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
-                    colorText: AppColors.mainColorFont,
+                    colorText: colors.textPrimary,
                   ),
                   8.w.horizontalSpace,
                   AutoSizeTextWidget(
                     text: 'الحضور',
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w500,
-                    colorText: AppColors.mainColorFont,
+                    colorText: colors.textPrimary,
                   ),
                 ],
               ),
@@ -169,7 +176,9 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                           height: 4.h,
                           width: barWidth,
                           decoration: BoxDecoration(
-                            color: AppColors.greySwatch.shade200,
+                            color: isDark
+                                ? colors.nestedSurface
+                                : AppColors.greySwatch.shade200,
                             borderRadius: BorderRadius.circular(4.r),
                           ),
                         ),
@@ -177,7 +186,7 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                           height: 4.h,
                           width: fillWidth,
                           decoration: BoxDecoration(
-                            color: const Color(0xff1B144A),
+                            color: accentColor,
                             borderRadius: BorderRadius.circular(4.r),
                           ),
                         ),
@@ -186,7 +195,7 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                           child: Container(
                             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                             decoration: BoxDecoration(
-                              color: const Color(0xff1B144A),
+                              color: accentColor,
                               borderRadius: BorderRadius.circular(12.r),
                             ),
                             child: AutoSizeTextWidget(
@@ -208,13 +217,13 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
           // Pitch Surface Section
           if (venue!.surface.isNotEmpty) ...[
             8.h.verticalSpace,
-            Divider(height: 1, thickness: 1, color: AppColors.greySwatch.shade100),
+            Divider(height: 1, thickness: 1, color: colors.borderSubtle),
             8.h.verticalSpace,
             Row(
               children: [
                 Icon(
                   Icons.texture_outlined,
-                  color: AppColors.mainColorFont,
+                  color: iconColor,
                   size: 18.r,
                 ),
                 12.w.horizontalSpace,
@@ -222,14 +231,14 @@ class MatchDetailsStadiumInfoWidget extends StatelessWidget {
                   text: _translateSurface(venue!.surface),
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
-                  colorText: AppColors.mainColorFont,
+                  colorText: colors.textPrimary,
                 ),
                 16.w.horizontalSpace,
                 AutoSizeTextWidget(
                   text: 'سطح الملعب',
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,
-                  colorText: AppColors.fontColor2,
+                  colorText: colors.textMuted,
                 ),
               ],
             ),

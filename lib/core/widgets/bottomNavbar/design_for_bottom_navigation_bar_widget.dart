@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 
 class DesignForBottomNavigationBarWidget extends StatelessWidget {
   final String icon;
@@ -22,6 +23,9 @@ class DesignForBottomNavigationBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return InkWell(
       onTap: onTap,
       splashColor: Colors.transparent,
@@ -40,13 +44,21 @@ class DesignForBottomNavigationBarWidget extends StatelessWidget {
             child: SvgPicture.asset(
               active ? activeIcon ?? icon : icon,
               key: ValueKey<String>(active ? activeIcon ?? icon : icon),
+              colorFilter: isDark
+                  ? ColorFilter.mode(
+                      active ? colors.primary : colors.iconMuted,
+                      BlendMode.srcIn,
+                    )
+                  : null,
             ),
           ),
           2.5.h.verticalSpace,
           Text(
             label,
             style: TextStyle(
-              color: active ? AppColors.secondaryColor : AppColors.fontColor2,
+              color: active
+                  ? (isDark ? colors.primary : AppColors.secondaryColor)
+                  : (isDark ? colors.textMuted : AppColors.fontColor2),
               fontSize: 9.6.sp,
               fontWeight: FontWeight.w500,
               fontFamily: 'IBMPlexSansArabic',

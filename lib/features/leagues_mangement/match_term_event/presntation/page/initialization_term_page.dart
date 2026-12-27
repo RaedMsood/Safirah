@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/state/check_state_in_post_api_data_widget.dart';
 import 'package:safirah/core/widgets/buttons/default_button.dart';
 import '../../../../../core/state/state.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../../leagues/persntaion/riverpod/riverpod.dart';
@@ -28,13 +28,18 @@ class _LeagueTermSetupPageState extends ConsumerState<LeagueTermSetupPage> {
   int? selectedTermsCount = 2; // شوطين إلزامي
   bool includeExtraAndPenalties = false;
   int matchDuration = 60; // الوقت الافتراضي بالدقائق
+  bool _isGeneratingMatches = false;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final termsState = ref.watch(termsProvider);
     final leagueTermState = ref.watch(leagueTermProvider(widget.leagueSyncId));
+    final leagueAsync = ref.watch(leagueStreamProvider(widget.leagueSyncId));
+    final isPointsLeague = leagueAsync.asData?.value?.isPointsLeague ?? false;
 
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: const SecondaryAppBarWidget(
         title: 'تهيئة الاشواط',
       ),
@@ -55,7 +60,7 @@ class _LeagueTermSetupPageState extends ConsumerState<LeagueTermSetupPage> {
                     AutoSizeTextWidget(
                       text: 'عدد الأشواط ثابت على شوطين ولا يمكن تعديله',
                       fontSize: 10.sp,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                     ),
 
                     20.h.verticalSpace,
@@ -68,57 +73,71 @@ class _LeagueTermSetupPageState extends ConsumerState<LeagueTermSetupPage> {
 
                     20.h.verticalSpace,
 
-                    /// ⚽ البلنتيات / الأشواط الإضافية
-                    KnockoutRuleSelectorWidget(
-                      includeExtraAndPenalties: includeExtraAndPenalties,
-                      onChanged: (v) =>
-                          setState(() => includeExtraAndPenalties = v),
-                    ),
+                    /// ⚽ البلنتيات / الأشواط الإضافية (تُعرض لدوري المجموعات فقط)
+                    if (!isPointsLeague)
+                      KnockoutRuleSelectorWidget(
+                        includeExtraAndPenalties: includeExtraAndPenalties,
+                        onChanged: (v) =>
+                            setState(() => includeExtraAndPenalties = v),
+                      ),
 
                     const Spacer(),
                     CheckStateInPostApiDataWidget(
                       state: leagueTermState,
-                      functionSuccess: () {
-                        ref
-                            .read(scheduleGroupStageMatchesRRProvider(
-                                    (widget.leagueSyncId, false))
-                                .notifier)
-                            .run();
-                        ref
-                            .read(
-                          leagueStatusUpdateProvider.notifier,
-                        )
-                            .update(
-                          leagueSyncId: widget.leagueSyncId,
-                          hasMatches: true,
-                        );
-                        //  ref.read(leagueStatusStreamProvider(widget.leagueSyncId));
-                        // ref
-                        //     .read(leagueStatusProvider(widget.leagueSyncId)
-                        //     .notifier)
-                        //     .refresh();
-                        // ref
-                        //     .read(roundsRefreshProvider(
-                        //             Tuple3(widget.leagueSyncId, 'unscheduled','organizer'))
-                        //         .notifier)
-                        //     .refresh();
-                        Navigator.pop(context);
+                      functionSuccess: () async {
+                        if (_isGeneratingMatches) return;
+                        setState(() => _isGeneratingMatches = true);
+                        try {
+                          await ref
+                              .read(scheduleGroupStageMatchesRRProvider(
+                                      (widget.leagueSyncId, false))
+                                  .notifier)
+                              .run();
+                          if (!mounted) return;
+                          final scheduleState = ref.read(
+                            scheduleGroupStageMatchesRRProvider(
+                                (widget.leagueSyncId, false)),
+                          );
+                          if (scheduleState.stateData == States.error) {
+                            return;
+                          }
+                          final updated = await ref
+                              .read(leagueStatusUpdateProvider.notifier)
+                              .update(
+                                leagueSyncId: widget.leagueSyncId,
+                                hasMatches: true,
+                              );
+                          if (!context.mounted || !updated) return;
+                          Navigator.pop(context);
+                        } finally {
+                          if (mounted) {
+                            setState(() => _isGeneratingMatches = false);
+                          }
+                        }
                       },
                       messageSuccess:
                           'تم تهيئة الأشواط الخاصة بالدوري بنجاح',
                       bottonWidget: DefaultButtonWidget(
                         text: 'تم',
-                        isLoading: leagueTermState.stateData == States.loading,
-                        onPressed: () async {
-                          await ref
-                              .read(leagueTermProvider(widget.leagueSyncId).notifier)
-                              .initTermsUiLogic(
-                                termsState.data,
-                                selectedTermsCount,
-                                includeExtraAndPenalties,
-                                matchDuration,
-                              );
-                        },
+                        isLoading: leagueTermState.stateData == States.loading ||
+                            _isGeneratingMatches,
+                        onPressed: _isGeneratingMatches
+                            ? null
+                            : () async {
+                                await ref
+                                    .read(leagueTermProvider(
+                                            widget.leagueSyncId)
+                                        .notifier)
+                                    .initTermsUiLogic(
+                                      termsState.data,
+                                      selectedTermsCount,
+                                      isPointsLeague
+                                          ? false
+                                          : includeExtraAndPenalties,
+                                      matchDuration,
+                                      isPointsLeague: isPointsLeague,
+                                    );
+                              },
                       ),
                     ),
                   ],

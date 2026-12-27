@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import 'match_events_key_stats_value_widget.dart';
 
@@ -63,7 +63,7 @@ class MatchEventsKeyStatsRowWidget extends StatelessWidget {
               text: title,
               fontSize: 12.sp,
               fontWeight: FontWeight.w500,
-              colorText: AppColors.mainColorFont,
+              colorText: context.appColors.textPrimary,
               textAlign: TextAlign.center,
             ),
           ),

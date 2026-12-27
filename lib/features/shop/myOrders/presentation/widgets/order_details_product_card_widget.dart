@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/extension/string.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../../../core/widgets/price_and_currency_widget.dart';
@@ -23,6 +24,8 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final parts = <String>[];
     if (orderProducts.colorName?.isNotEmpty ?? false) {
       parts.add(' ${orderProducts.colorName.toString()}');
@@ -39,14 +42,17 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
       margin: EdgeInsets.only(top: 4.h, bottom: 4.h),
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(8.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black54.withValues(alpha: 0.02),
-            blurRadius: 1.r,
-          ),
-        ],
+        border: isDark ? Border.all(color: colors.borderSubtle) : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black54.withValues(alpha: 0.02),
+                  blurRadius: 1.r,
+                ),
+              ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -82,7 +88,7 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                       child: AutoSizeTextWidget(
                         text: parts.join(' / '),
                         fontSize: 10.8.sp,
-                        colorText: AppColors.fontColor2,
+                        colorText: colors.textMuted,
                       ),
                     ),
                   ],
@@ -93,7 +99,7 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                       text:
                           "${S.of(context).quantity}: ${orderProducts.quantity.toString()}",
                       fontSize: 10.8.sp,
-                      colorText: AppColors.fontColor2,
+                      colorText: colors.textMuted,
                     ),
                     8.w.horizontalSpace,
                     PriceAndCurrencyWidget(
@@ -102,14 +108,14 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                       fontSize2: 8.sp,
                       textWeight1: FontWeight.w500,
                       textWeight2: FontWeight.w600,
-                      colorText1: AppColors.fontColor2,
-                      colorText2: AppColors.fontColor2,
+                      colorText1: colors.textMuted,
+                      colorText2: colors.textMuted,
                     ),
                     Flexible(
                       child: AutoSizeTextWidget(
                         text: " / ${S.of(context).forUnitPrice}",
                         fontSize: 10.5.sp,
-                        colorText: AppColors.fontColor2,
+                        colorText: colors.textMuted,
                       ),
                     ),
                   ],
@@ -124,7 +130,7 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                             AutoSizeTextWidget(
                               text: "${S.of(context).discountOnBill}: ",
                               fontSize: 10.8.sp,
-                              colorText: AppColors.fontColor2,
+                              colorText: colors.textMuted,
                             ),
                             PriceAndCurrencyWidget(
                               price: orderProducts.totalDiscount.toString(),
@@ -143,7 +149,7 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                                 text: "${S.of(context).couponDiscount}: ",
                                 fontSize: 10.4.sp,
                                 maxLines: 2,
-                                colorText: AppColors.fontColor2,
+                                colorText: colors.textMuted,
                               ),
                               Flexible(
                                 child: PriceAndCurrencyWidget(
@@ -169,7 +175,7 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                               text: "${S.of(context).printingPrice}: ",
                               fontSize: 10.4.sp,
                               maxLines: 2,
-                              colorText: AppColors.fontColor2,
+                              colorText: colors.textMuted,
                             ),
                             Flexible(
                               child: PriceAndCurrencyWidget(
@@ -188,7 +194,7 @@ class OrderDetailsProductCardWidget extends StatelessWidget {
                           AutoSizeTextWidget(
                             text: "${S.of(context).total}:",
                             fontSize: 11.2.sp,
-                            colorText: AppColors.fontColor2,
+                            colorText: colors.textMuted,
                           ),
                           2.w.horizontalSpace,
                           Flexible(

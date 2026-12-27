@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme_colors.dart';
 
 class ShellDestinationFab extends StatelessWidget {
   const ShellDestinationFab({
@@ -10,9 +11,9 @@ class ShellDestinationFab extends StatelessWidget {
     required this.onPressed,
     this.tooltip,
     this.buttonHeight = 56,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
     this.splashColor,
-    this.innerBackgroundColor = const Color(0xFF2C2265),
+    this.innerBackgroundColor,
     this.iconPadding = const EdgeInsets.all(14),
     this.elevation = 0,
   });
@@ -22,14 +23,19 @@ class ShellDestinationFab extends StatelessWidget {
   final VoidCallback onPressed;
   final String? tooltip;
   final double buttonHeight;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final Color? splashColor;
-  final Color innerBackgroundColor;
+  final Color? innerBackgroundColor;
   final EdgeInsetsGeometry iconPadding;
   final double elevation;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final effectiveBg = backgroundColor ?? colors.surface;
+    final effectiveInnerBg = innerBackgroundColor ??
+        (context.isDarkMode ? colors.primary : const Color(0xFF2C2265));
+
     return Semantics(
       button: true,
       label: tooltip ?? label,
@@ -43,14 +49,14 @@ class ShellDestinationFab extends StatelessWidget {
               message: tooltip ?? label,
               child: FloatingActionButton.large(
                 onPressed: onPressed,
-                backgroundColor: backgroundColor,
+                backgroundColor: effectiveBg,
                 splashColor: splashColor,
                 elevation: elevation,
                 shape: const CircleBorder(),
                 child: Container(
                   padding: iconPadding,
                   decoration: BoxDecoration(
-                    color: innerBackgroundColor,
+                    color: effectiveInnerBg,
                     shape: BoxShape.circle,
                   ),
                   child: icon,

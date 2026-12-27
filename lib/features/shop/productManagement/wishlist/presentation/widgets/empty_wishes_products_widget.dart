@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../../core/constants/app_icons.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/bottomNavbar/bottom_navigation_bar_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
@@ -16,8 +17,10 @@ class EmptyWishesProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
-      color: Colors.white,
+      color: colors.surface,
       width: double.infinity,
       margin: EdgeInsets.symmetric(vertical: 4.h),
       padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -31,7 +34,7 @@ class EmptyWishesProductsWidget extends StatelessWidget {
           AutoSizeTextWidget(
             text: S.of(context).youDontHaveAnyProductInMyWishlist,
             fontSize: 11.2.sp,
-            colorText: Colors.black54,
+            colorText: isDark ? colors.textSecondary : Colors.black54,
             fontWeight: FontWeight.w600,
             maxLines: 2,
           ),

@@ -6,6 +6,7 @@ import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../core/widgets/buttons/ink_well_button_widget.dart';
@@ -50,6 +51,8 @@ class _WishesProductCardWidgetState extends ConsumerState<WishesProductCardWidge
   Widget build(BuildContext context) {
     var wishlistState = ref.watch(wishlistProvider);
     var wishlistStateNotifier = ref.watch(wishlistProvider.notifier);
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     bool isChecked =
         wishlistStateNotifier.selectedWishlist.contains(widget.productId);
 
@@ -82,13 +85,15 @@ class _WishesProductCardWidgetState extends ConsumerState<WishesProductCardWidge
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .01),
-              blurRadius: 1.r,
-            ),
-          ],
+          color: colors.surface,
+          boxShadow: isDark
+              ? []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .01),
+                    blurRadius: 1.r,
+                  ),
+                ],
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Column(
@@ -186,13 +191,13 @@ class _WishesProductCardWidgetState extends ConsumerState<WishesProductCardWidge
                           text: widget.name.toString(),
                           maxLines: 2,
                           fontSize: 11.4.sp,
-                          colorText: AppColors.mainColorFont,
+                          colorText: colors.textPrimary,
                           minFontSize: 8,
                         ),
                       ),
                       InkWellButtonWidget(
                         icon: AppIcons.cartActive,
-                        iconColor: AppColors.secondaryColor,
+                        iconColor: colors.iconPrimary,
                         onPressed: () {
                           showModalBottomSheetWidget(
                             backgroundColor: Colors.transparent,
@@ -230,7 +235,10 @@ class _WishesProductCardWidgetState extends ConsumerState<WishesProductCardWidge
                               child: Icon(
                                 Icons.more_horiz,
                                 size: 18.r,
-                                color: AppColors.secondaryColor.withValues(alpha: .6),
+                                color: isDark
+                                    ? colors.iconMuted
+                                    : AppColors.secondaryColor
+                                        .withValues(alpha: .6),
                               ),
                             ),
                     ],

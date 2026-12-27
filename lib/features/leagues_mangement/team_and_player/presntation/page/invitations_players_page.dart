@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safirah/core/state/check_state_in_get_api_data_widget.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
 import '../state_mangment/riverpod.dart';
 import '../widget/card_invitations_player_widget.dart';
@@ -15,6 +16,7 @@ class InvitationsPlayersPage extends ConsumerWidget {
     final invitationsPlayersState =
     ref.watch(invitationsPlayersProvider(leagueSyncId));
     return Scaffold(
+      backgroundColor: context.appColors.background,
       appBar: const SecondaryAppBarWidget( title: 'طلبات الانضمام',),
       body: CheckStateInGetApiDataWidget(
         state: invitationsPlayersState,

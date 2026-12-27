@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../riverpod/match_details_riverpod.dart';
 import '../provider/match_details_providers.dart';
 import '../riverpod/match_details_websocket_notifier.dart';
@@ -116,8 +117,11 @@ class _MatchDetailsPageState extends ConsumerState<MatchDetailsPage>
       _syncTabController(tabItems.length);
     }
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? colors.background : Colors.white,
       body: NestedScrollView(
         floatHeaderSlivers: false,
         physics: const BouncingScrollPhysics(
@@ -132,7 +136,7 @@ class _MatchDetailsPageState extends ConsumerState<MatchDetailsPage>
               floating: false,
               snap: false,
               automaticallyImplyLeading: false,
-              backgroundColor: Colors.white,
+              backgroundColor: isDark ? colors.background : Colors.white,
               elevation: 0,
               scrolledUnderElevation: 0,
               flexibleSpace: RepaintBoundary(

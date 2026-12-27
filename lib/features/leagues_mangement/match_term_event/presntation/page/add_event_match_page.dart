@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../../../team_and_player/data/model/team_model.dart';
 import '../../data/model/match_term_model.dart';
@@ -50,6 +51,7 @@ class _AddEventMatchPageState extends ConsumerState<AddEventMatchPage> {
     final isPenaltyTerm = shouldUsePenaltyShootoutOnlyLayout(currentTerm);
 
     return Scaffold(
+      backgroundColor: context.appColors.background,
       appBar: MatchAppBarWidget(matchSyncId: widget.matchSyncId),
       body: isPenaltyTerm
           ? SafeArea(

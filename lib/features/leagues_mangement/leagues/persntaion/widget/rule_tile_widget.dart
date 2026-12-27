@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 
 class RuleTileWidget extends StatelessWidget {
@@ -16,6 +17,7 @@ class RuleTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return ListTile(
       title: AutoSizeTextWidget(
        text:  text,
@@ -37,9 +39,12 @@ class RuleTileWidget extends StatelessWidget {
           fillColor: WidgetStateProperty.resolveWith((states) {
             return states.contains(WidgetState.selected)
                 ? const Color(0xFFCA9A2C)
-                : const Color(0xFFFBF8EB);
+                : (context.isDarkMode
+                    ? colors.nestedSurface
+                    : const Color(0xFFFBF8EB));
           }),
-          checkColor: const Color(0xFFCA9A2C)
+          checkColor:
+              context.isDarkMode ? Colors.white : const Color(0xFFCA9A2C),
         ),
       ),
     );

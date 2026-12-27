@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 
@@ -36,7 +37,9 @@ class AddGoodsWidget extends StatelessWidget {
                   child: AutoSizeTextWidget(
                     text: S.of(context).addGoods,
                     fontSize: 10.6.sp,
-                    colorText: AppColors.greySwatch.shade600,
+                    colorText: context.isDarkMode
+                        ? context.appColors.textSecondary
+                        : AppColors.greySwatch.shade600,
                     maxLines: 2,
                   ),
                 ),

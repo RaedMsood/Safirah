@@ -5,7 +5,7 @@ import '../../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../../core/helpers/navigateTo.dart';
 import '../../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../../core/state/state.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
@@ -28,6 +28,8 @@ class CartBottomBarWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final cart = ref.watch(cartProvider.notifier);
     ref.watch(cartProvider);
 
@@ -38,17 +40,22 @@ class CartBottomBarWidget extends ConsumerWidget {
           horizontal: 14.w,
         ).copyWith(top: 4.h, bottom: 8.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.only(
             topRight: Radius.circular(8.r),
             topLeft: Radius.circular(8.r),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .06),
-              blurRadius: 2.r,
-            ),
-          ],
+          border: isDark
+              ? Border(top: BorderSide(color: colors.borderSubtle))
+              : null,
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .06),
+                    blurRadius: 2.r,
+                  ),
+                ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -64,7 +71,7 @@ class CartBottomBarWidget extends ConsumerWidget {
                       children: [
                         AutoSizeTextWidget(
                           text: "${S.of(context).theTotal}: ",
-                          colorText: Colors.black,
+                          colorText: colors.textTitle,
                           fontSize: 13.8.sp,
                         ),
                         Flexible(
@@ -84,7 +91,7 @@ class CartBottomBarWidget extends ConsumerWidget {
                   children: [
                     AutoSizeTextWidget(
                       text: S.of(context).all,
-                      colorText: AppColors.mainColorFont,
+                      colorText: colors.textPrimary,
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
                     ),
@@ -130,7 +137,7 @@ class CartBottomBarWidget extends ConsumerWidget {
                     text: S.of(context).payment,
                     height: 38.h,
                     textSize: 13.4.sp,
-                    background: AppColors.secondaryColor,
+                    background: colors.primaryButtonBg,
                     isLoading: isConfirmLoading,
                     onPressed: () {
                       if (cart.selectedProducts.isEmpty) {

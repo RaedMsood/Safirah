@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
@@ -58,7 +59,10 @@ class _AllPlayersOfLeagueWidgetState
                 .refresh(),
             keepPreviousDataWhileLoading: true,
             dataBuilder: (players) {
+              final colors = context.appColors;
+              final isDark = context.isDarkMode;
               return Scaffold(
+                backgroundColor: colors.background,
                 body: SafeArea(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 6.w),
@@ -83,8 +87,13 @@ class _AllPlayersOfLeagueWidgetState
                             children: [
                               Expanded(
                                 child: DefaultButtonWidget(
-                                  background: Colors.white,
-                                  textColor: Colors.black,
+                                  background: colors.secondaryButtonBg,
+                                  textColor: isDark
+                                      ? colors.secondaryButtonFg
+                                      : Colors.black,
+                                  border: isDark
+                                      ? Border.all(color: colors.borderSubtle)
+                                      : null,
                                   onPressed: () {
                                     navigateTo(
                                       context,
@@ -157,10 +166,13 @@ class PlayerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(12)),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(children: [
         PlayerAvatarWidget(avatarUrl: avatar),
         SizedBox(width: 10.w),
@@ -173,7 +185,8 @@ class PlayerTile extends StatelessWidget {
             AutoSizeTextWidget(
               text: subtitle!,
               fontSize: 10.sp,
-              colorText: Colors.black54,
+              colorText:
+                  context.isDarkMode ? colors.textMuted : Colors.black54,
             ),
           ],
         ])),

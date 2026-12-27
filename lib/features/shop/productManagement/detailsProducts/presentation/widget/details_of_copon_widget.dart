@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
 import '../../data/model/copon_data.dart';
@@ -26,11 +27,13 @@ class DetailsOfCoponWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -45,8 +48,11 @@ class DetailsOfCoponWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primaryColor.withValues(alpha:0.05),
+                color: isDark
+                    ? colors.nestedSurface
+                    : AppColors.primaryColor.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
+                border: isDark ? Border.all(color: colors.borderSubtle) : null,
               ),
               child: Column(
                 children: [
@@ -86,8 +92,8 @@ class DetailsOfCoponWidget extends StatelessWidget {
                       textAlign2: TextAlign.end,
                       fontSize1: 12,
                       fontSize2: 11,
-                      colorText2: Colors.black,
-                      colorText1: Colors.black),
+                      colorText2: colors.textTitle,
+                      colorText1: colors.textTitle),
                 ),
               ],
             ),
@@ -174,8 +180,8 @@ class DetailsOfCoponWidget extends StatelessWidget {
                       textAlign2: TextAlign.end,
                       fontSize1: 12,
                       fontSize2: 11,
-                      colorText2: Colors.black,
-                      colorText1: Colors.black),
+                      colorText2: colors.textTitle,
+                      colorText1: colors.textTitle),
                 ),
               ],
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 
 class MatchStatisticsShimmerWidget extends StatelessWidget {
@@ -8,6 +9,9 @@ class MatchStatisticsShimmerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -54,9 +58,14 @@ class MatchStatisticsShimmerWidget extends StatelessWidget {
           for (int c = 0; c < 3; c++) ...[
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.greySwatch.shade200, width: 1),
+                border: Border.all(
+                  color: isDark
+                      ? colors.borderSubtle
+                      : AppColors.greySwatch.shade200,
+                  width: 1,
+                ),
               ),
               child: Column(
                 children: [
@@ -71,11 +80,11 @@ class MatchStatisticsShimmerWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Divider(height: 1, color: Color(0xfff5f3f9)),
+                  Divider(height: 1, color: dividerColor),
 
                   // Stat Rows Shimmer (4 rows per card)
                   for (int r = 0; r < 4; r++) ...[
-                    if (r > 0) const Divider(height: 1, color: Color(0xfff5f3f9)),
+                    if (r > 0) Divider(height: 1, color: dividerColor),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
                       child: Row(

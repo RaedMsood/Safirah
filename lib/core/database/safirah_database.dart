@@ -80,7 +80,7 @@ class Safirah extends _$Safirah {
   }
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 24;
 
   static Future<Safirah> create() async {
     final dir = await getApplicationDocumentsDirectory();
@@ -431,6 +431,44 @@ WHERE id NOT IN (
             await customStatement(
               'ALTER TABLE matches ADD COLUMN away_penalty_score INTEGER NULL',
             );
+          }
+
+          if (from < 23) {
+            await customStatement(
+              "ALTER TABLE leagues ADD COLUMN visibility TEXT NOT NULL DEFAULT 'invite_only'",
+            );
+            await customStatement(
+              'ALTER TABLE leagues ADD COLUMN suspended_reason TEXT NULL',
+            );
+            await customStatement(
+              'ALTER TABLE leagues ADD COLUMN has_groups INTEGER NOT NULL DEFAULT 0',
+            );
+            await customStatement(
+              'ALTER TABLE leagues ADD COLUMN access_type TEXT NULL',
+            );
+
+            await customStatement('''
+UPDATE leagues
+SET
+  has_groups = 1,
+  visibility = 'public'
+WHERE EXISTS (
+  SELECT 1
+  FROM league_status AS ls
+  WHERE ls.league_sync_id = leagues.sync_id
+    AND ls.has_groups = 1
+) OR EXISTS (
+  SELECT 1
+  FROM "group" AS g
+  WHERE g.league_sync_id = leagues.sync_id
+);
+''');
+          }
+
+          if (from < 24) {
+            await m.addColumn(leagues, leagues.registrationMode);
+            await m.addColumn(teams, teams.sourceUserTeamId);
+            await m.addColumn(teams, teams.captainUserId);
           }
         },
       );

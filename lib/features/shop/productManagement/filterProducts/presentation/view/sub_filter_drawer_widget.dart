@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../../category/data/model/category_data.dart';
@@ -44,10 +45,12 @@ class _SubFilterDrawerWidgetState extends ConsumerState<SubFilterDrawerWidget> {
     final selectedColors = ref.watch(selectedColorsProvider(widget.idCategory));
     final selectedCategory =
         ref.watch(selectedCategoryProvider(widget.idCategory));
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return SafeArea(
       top: false,
       child: Drawer(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.zero,
         ),
@@ -58,11 +61,12 @@ class _SubFilterDrawerWidgetState extends ConsumerState<SubFilterDrawerWidget> {
               text: S.of(context).filter,
               fontSize: 16.5.sp,
               fontWeight: FontWeight.w600,
+              colorText: colors.textTitle,
             ),
             6.h.verticalSpace,
             Divider(
-              color: AppColors.fontColor,
-              thickness: 0.2.sp,
+              color: isDark ? colors.divider : AppColors.fontColor,
+              thickness: isDark ? 0.5.sp : 0.2.sp,
               height: 0,
             ),
             Expanded(
@@ -106,8 +110,8 @@ class _SubFilterDrawerWidgetState extends ConsumerState<SubFilterDrawerWidget> {
               ),
             ),
             Divider(
-              color: AppColors.fontColor,
-              thickness: 0.2.sp,
+              color: isDark ? colors.divider : AppColors.fontColor,
+              thickness: isDark ? 0.5.sp : 0.2.sp,
               height: 0,
             ),
             ClearButtonAndDone(

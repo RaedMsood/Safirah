@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 
 class MainFilterDesignWidget extends StatelessWidget {
@@ -22,15 +23,22 @@ class MainFilterDesignWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Expanded(
       child: InkWell(
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
           decoration: BoxDecoration(
-            color: AppColors.whiteColor,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(8.r),
-            border: border ? Border.all(color: AppColors.secondaryColor,width: 0.8.w) : null,
+            border: border
+                ? Border.all(
+                    color: isDark ? colors.primary : AppColors.secondaryColor,
+                    width: 0.8.w,
+                  )
+                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -40,7 +48,7 @@ class MainFilterDesignWidget extends StatelessWidget {
               Flexible(
                 child: AutoSizeTextWidget(
                   text: title,
-                  colorText: AppColors.fontColor,
+                  colorText: colors.textSecondary,
                   fontSize: 10.8.sp,
                   minFontSize: 10,
                   fontWeight: FontWeight.w500,
@@ -48,10 +56,15 @@ class MainFilterDesignWidget extends StatelessWidget {
               ),
               2.w.horizontalSpace,
               Padding(
-                padding:  EdgeInsets.only(top: 2.h),
+                padding: EdgeInsets.only(top: 2.h),
                 child: SvgPicture.asset(
                   icon,
-                  color: AppColors.fontColor.withValues(alpha: 0.8),
+                  colorFilter: ColorFilter.mode(
+                    isDark
+                        ? colors.iconPrimary
+                        : AppColors.fontColor.withValues(alpha: 0.8),
+                    BlendMode.srcIn,
+                  ),
                   height: 10.h,
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../generated/l10n.dart';
 import '../../../productManagement/reviews/presentation/pages/reviews_page.dart';
@@ -31,7 +32,7 @@ class OrderProductNameAndReviewsRowWidget extends StatelessWidget {
             maxLines: 2,
             fontSize: 11.5.sp,
             minFontSize: 10,
-            colorText: AppColors.mainColorFont,
+            colorText: context.appColors.textPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),

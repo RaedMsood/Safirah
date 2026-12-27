@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../data/model/match_fixture_standings_model.dart';
 import 'match_standings_cell_widget.dart';
 import 'match_standings_scrollable_row_widget.dart';
@@ -18,6 +19,9 @@ class MatchStandingsScrollableTableWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final dividerColor = isDark ? colors.borderSubtle : const Color(0xfff5f3f9);
     return Expanded(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -30,8 +34,8 @@ class MatchStandingsScrollableTableWidget extends StatelessWidget {
               Container(
                 height: 32.h,
                 padding: EdgeInsets.only(right: 8.w, left: 8.w),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: colors.surface,
                 ),
                 child: Row(
                   children: [
@@ -47,11 +51,11 @@ class MatchStandingsScrollableTableWidget extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: Color(0xfff5f3f9)),
+              Divider(height: 1, color: dividerColor),
 
               // Scrollable Data Rows
               for (int i = 0; i < standingsItems.length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: Color(0xfff5f3f9)),
+                if (i > 0) Divider(height: 1, color: dividerColor),
                 MatchStandingsScrollableRowWidget(
                   item: standingsItems[i],
                   dynamicGap: dynamicGap,

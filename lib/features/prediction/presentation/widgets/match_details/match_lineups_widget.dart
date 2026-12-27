@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../provider/match_details_providers.dart';
 import '../../riverpod/match_lineups_riverpod.dart';
 import 'match_lineups_content_widget.dart';
@@ -29,6 +30,7 @@ class MatchLineupsWidget extends ConsumerWidget {
       widgetOfLoading: const MatchLineupsShimmerWidget(),
       widgetOfData: state.data != null
           ? RefreshIndicator(
+              backgroundColor: context.appColors.surface,
               onRefresh: () async {
                 await ref.read(matchLineupsProvider(matchId).notifier).getMatchLineups(isRefresh: true);
               },

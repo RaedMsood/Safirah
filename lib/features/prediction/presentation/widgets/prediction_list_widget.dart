@@ -7,6 +7,7 @@ import '../../../../core/monitoring/firebase_monitoring_service.dart';
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../core/state/state.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/design_please_login_widget.dart';
 import '../../../../core/widgets/loading_widget.dart';
@@ -75,7 +76,7 @@ class _PredictionListWidgetState extends ConsumerState<PredictionListWidget> {
             },
             widgetOfLoading: const ShimmerMatchesWidget(),
             widgetOfData: RefreshIndicator(
-              backgroundColor: Colors.white,
+              backgroundColor: context.appColors.surface,
               color: AppColors.primaryColor,
               onRefresh: () async {
                 await ref

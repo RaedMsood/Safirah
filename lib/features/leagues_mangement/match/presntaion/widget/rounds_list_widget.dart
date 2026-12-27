@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
+import '../../../leagues/persntaion/riverpod/riverpod.dart';
 import '../../data/model/round_model.dart';
 import '../state_managment/riverpod.dart';
 import 'round_section_widget.dart';
@@ -95,6 +96,8 @@ class _RoundsListWidgetState extends ConsumerState<RoundsListWidget> {
   @override
   Widget build(BuildContext context) {
     final asyncRounds = ref.watch(roundsWithGroupsStreamProvider(widget.streamParam));
+    final leagueAsync = ref.watch(leagueStreamProvider(widget.leagueSyncId));
+    final isPointsLeague = leagueAsync.asData?.value?.isPointsLeague ?? false;
 
     return CheckStateInStreamWidget<List<RoundModel>>(
       async: asyncRounds,
@@ -121,6 +124,7 @@ class _RoundsListWidgetState extends ConsumerState<RoundsListWidget> {
                 role: widget.role,
                 leagueSyncId: widget.leagueSyncId,
                 matchFilter: widget.matchFilter,
+                isPointsLeague: isPointsLeague,
               );
             },
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 
 class VerifyPinputWidget extends StatefulWidget {
   final TextEditingController verifyController;
@@ -48,6 +49,17 @@ class _VerifyPinputWidgetState extends State<VerifyPinputWidget>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final fillColor = context.adaptiveColor(
+      const Color(0xfff4f6f9),
+      colors.nestedSurface,
+    );
+    final pinTextStyle = TextStyle(
+      fontSize: 16.sp,
+      color: colors.textTitle,
+      fontWeight: FontWeight.w600,
+    );
+
     return Pinput(
       controller: widget.verifyController,
       focusNode: _focus,
@@ -59,23 +71,24 @@ class _VerifyPinputWidgetState extends State<VerifyPinputWidget>
       defaultPinTheme: PinTheme(
         width: 62.w,
         height: 44.h,
-        textStyle: TextStyle(
-          fontSize: 16.sp,
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-        ),
+        textStyle: pinTextStyle,
         decoration: BoxDecoration(
-          color: const Color(0xfff4f6f9),
+          color: fillColor,
           borderRadius: BorderRadius.circular(4.sp),
-          border: Border.all(color: Colors.black12),
+          border: Border.all(
+            color: context.adaptiveColor(Colors.black12, colors.border),
+          ),
         ),
       ),
       focusedPinTheme: PinTheme(
         width: 62.w,
         height: 44.h,
+        textStyle: pinTextStyle,
         decoration: BoxDecoration(
-          color: const Color(0xfff4f6f9),
-          border: Border.all(color: Colors.black12),
+          color: fillColor,
+          border: Border.all(
+            color: context.isDarkMode ? colors.primary : Colors.black12,
+          ),
           borderRadius: BorderRadius.circular(4.sp),
         ),
       ),

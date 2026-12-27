@@ -218,6 +218,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 
 import '../../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../payment/presentation/riverpod/payment_riverpod.dart';
 import '../../data/model/delivery_types_model.dart';
 import '../riverpod/confirm_order_riverpod.dart';
@@ -270,7 +271,9 @@ class _ListOfShippingMethodsWidgetState
               physics: const NeverScrollableScrollPhysics(),
               itemCount: methods.length,
               separatorBuilder: (_, __) => Divider(
-                color: AppColors.fontColor2.withValues(alpha: 0.2),
+                color: context.isDarkMode
+                    ? context.appColors.divider.withValues(alpha: 0.35)
+                    : AppColors.fontColor2.withValues(alpha: 0.2),
                 thickness: 0.5.h,
                 height: 14.h,
               ),

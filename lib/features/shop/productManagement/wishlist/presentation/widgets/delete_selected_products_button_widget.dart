@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../../generated/l10n.dart';
 import '../../../detailsProducts/presentation/state_mangment/riverpod_details.dart';
@@ -21,16 +22,19 @@ class DeleteSelectedProductsButtonWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     var wishlistStateNotifier = ref.watch(wishlistProvider.notifier);
+    final isDark = context.isDarkMode;
     return DefaultButtonWidget(
       text: S.of(context).delete,
       width: 74.w,
       height: 28.h,
       textSize: 10.5.sp,
       minFontSize: 6,
-      background: Colors.white,
+      background: isDark ? Colors.transparent : Colors.white,
 
       textColor: wishlistStateNotifier.selectedWishlist.isEmpty
-          ? AppColors.dangerSwatch.shade200
+          ? (isDark
+              ? AppColors.dangerColor.withValues(alpha: 0.4)
+              : AppColors.dangerSwatch.shade200)
           : AppColors.dangerSwatch.shade400,
       onPressed: wishlistStateNotifier.selectedWishlist.isEmpty
           ? null

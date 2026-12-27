@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../state_mangment/riverpod.dart';
 import 'player_avatar_widget.dart';
@@ -31,6 +31,8 @@ class PlayersSelectionCatWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final playerWithOutCatState =
         ref.watch(leaguePlayersWithoutCategoryProvider(leagueSyncId));
     return Column(
@@ -44,12 +46,11 @@ class PlayersSelectionCatWidget extends ConsumerWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.r),
-              color: Colors.white,
+              color: colors.surface,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 Expanded(
                   child: CheckStateInGetApiDataWidget(
                     state: playerWithOutCatState,
@@ -67,8 +68,13 @@ class PlayersSelectionCatWidget extends ConsumerWidget {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? const Color(0xFFEFF3FF)
-                                    : AppColors.scaffoldColor,
+                                    ? (isDark
+                                        ? colors.primary.withValues(alpha: 0.16)
+                                        : const Color(0xFFEFF3FF))
+                                    : colors.nestedSurface,
+                                border: selected && isDark
+                                    ? Border.all(color: colors.primary)
+                                    : null,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Row(
@@ -90,8 +96,12 @@ class PlayersSelectionCatWidget extends ConsumerWidget {
                                         ? Icons.check_circle
                                         : Icons.circle_outlined,
                                     color: selected
-                                        ? Theme.of(context).colorScheme.primary
-                                        : null,
+                                        ? (isDark
+                                            ? colors.primary
+                                            : Theme.of(context)
+                                                .colorScheme
+                                                .primary)
+                                        : colors.iconMuted,
                                   ),
                                 ],
                               ),

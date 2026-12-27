@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
@@ -68,6 +69,10 @@ class _KnockoutRoundsListWidgetState extends ConsumerState<KnockoutRoundsListWid
             padding: const EdgeInsets.all(12),
             itemCount: rounds.length,
             itemBuilder: (context, i) {
+              final colors = context.appColors;
+              final dividerColor = context.isDarkMode
+                  ? colors.borderSubtle
+                  : const Color(0xffF2F0FB);
               final round = rounds[i];
               final matches = round.matches ?? const <MatchModel>[];
 
@@ -83,7 +88,7 @@ class _KnockoutRoundsListWidgetState extends ConsumerState<KnockoutRoundsListWid
                   ),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -99,7 +104,7 @@ class _KnockoutRoundsListWidgetState extends ConsumerState<KnockoutRoundsListWid
                               matchFilter: widget.matchFilter,
                             ),
                             if (j != matches.length - 1)
-                              const Divider(height: 1, color: Color(0xffF2F0FB)),
+                              Divider(height: 1, color: dividerColor),
                           ],
                         );
                       }),

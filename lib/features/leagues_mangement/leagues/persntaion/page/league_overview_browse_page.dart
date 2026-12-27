@@ -8,6 +8,7 @@ import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
@@ -88,6 +89,7 @@ class _LeagueOverviewBrowsePageState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final leagueAsync = ref.watch(leagueStreamProvider(widget.leagueSyncId));
     final teamsAsync = ref.watch(teamsStreamProvider(widget.leagueSyncId));
     final playersAsync = ref.watch(leaguePlayerStreamProvider(widget.leagueSyncId));
@@ -128,7 +130,9 @@ class _LeagueOverviewBrowsePageState
                           text: league?.name ?? '',
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w700,
-                          colorText: AppColors.secondaryColor,
+                          colorText: context.isDarkMode
+                              ? colors.textTitle
+                              : AppColors.secondaryColor,
                         ),
                         8.h.verticalSpace,
                         _InfoRow(
@@ -139,9 +143,15 @@ class _LeagueOverviewBrowsePageState
                         ),
                         _InfoRow(
                           label: 'نوع الدوري',
-                          value: (league?.type ?? '').trim().isEmpty
+                          value: league == null
                               ? 'غير محدد'
-                              : league!.type!,
+                              : league.typeLabelAr,
+                        ),
+                        _InfoRow(
+                          label: 'تكوين الفرق',
+                          value: league == null
+                              ? 'غير محدد'
+                              : league.registrationModeLabelAr,
                         ),
                         _InfoRow(
                           label: 'رسوم الاشتراك',
@@ -192,7 +202,7 @@ class _LeagueOverviewBrowsePageState
                         AutoSizeTextWidget(
                           text: 'يمكنك نسخ أو مشاركة رابط الدوري مباشرة.',
                           fontSize: 10.5.sp,
-                          colorText: AppColors.fontColor2,
+                          colorText: colors.textMuted,
                         ),
                         10.h.verticalSpace,
                         Row(
@@ -201,11 +211,21 @@ class _LeagueOverviewBrowsePageState
                               child: DefaultButtonWidget(
                                 text: 'نسخ رابط الدوري',
                                 onPressed: () => _copyLeagueLink(context),
-                                background: const Color(0xffEDF0FF),
-                                textColor: AppColors.secondaryColor,
+                                background: context.isDarkMode
+                                    ? colors.cardActionBg
+                                    : const Color(0xffEDF0FF),
+                                textColor: context.isDarkMode
+                                    ? colors.cardActionFg
+                                    : AppColors.secondaryColor,
+                                border: context.isDarkMode
+                                    ? Border.all(
+                                        color: colors.cardActionBorder)
+                                    : null,
                                 withIcon: true,
                                 icon: AppIcons.copy,
-                                iconColor: AppColors.secondaryColor,
+                                iconColor: context.isDarkMode
+                                    ? colors.cardActionFg
+                                    : AppColors.secondaryColor,
                               ),
                             ),
                             8.w.horizontalSpace,
@@ -213,11 +233,11 @@ class _LeagueOverviewBrowsePageState
                               child: DefaultButtonWidget(
                                 text: 'مشاركة الرابط',
                                 onPressed: () => _shareLeagueLink(context),
-                                background: AppColors.secondaryColor,
-                                textColor: Colors.white,
+                                background: colors.primaryButtonBg,
+                                textColor: colors.primaryButtonFg,
                                 withIcon: true,
                                 icon: AppIcons.sharing,
-                                iconColor: Colors.white,
+                                iconColor: colors.primaryButtonFg,
                               ),
                             ),
                           ],
@@ -246,11 +266,12 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Column(
@@ -280,6 +301,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 3.h),
       child: Row(
@@ -287,14 +309,14 @@ class _InfoRow extends StatelessWidget {
           AutoSizeTextWidget(
             text: '$label :',
             fontSize: 11.sp,
-            colorText: AppColors.fontColor,
+            colorText: colors.textSecondary,
           ),
           6.w.horizontalSpace,
           Expanded(
             child: AutoSizeTextWidget(
               text: value,
               fontSize: 11.sp,
-              colorText: AppColors.fontColor2,
+              colorText: colors.textMuted,
             ),
           ),
         ],
@@ -316,10 +338,13 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: const Color(0xffEDF0FF),
+        color: context.isDarkMode
+            ? colors.nestedSurface
+            : const Color(0xffEDF0FF),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
@@ -327,21 +352,23 @@ class _StatTile extends StatelessWidget {
           AutoSizeTextWidget(
             text: title,
             fontSize: 10.5.sp,
-            colorText: AppColors.fontColor,
+            colorText: colors.textSecondary,
           ),
           6.h.verticalSpace,
           AutoSizeTextWidget(
             text: value,
             fontSize: 18.sp,
             fontWeight: FontWeight.w700,
-            colorText: AppColors.secondaryColor,
+            colorText: context.isDarkMode
+                ? colors.primary
+                : AppColors.secondaryColor,
           ),
           if ((subtitle ?? '').trim().isNotEmpty) ...[
             4.h.verticalSpace,
             AutoSizeTextWidget(
               text: subtitle!,
               fontSize: 9.5.sp,
-              colorText: AppColors.fontColor2,
+              colorText: colors.textMuted,
               textAlign: TextAlign.center,
             ),
           ],

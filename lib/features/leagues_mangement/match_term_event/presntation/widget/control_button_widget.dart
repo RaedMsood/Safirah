@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/text_form_field.dart';
 import '../../../../../main.dart';
@@ -137,52 +138,72 @@ class _ControlButtonWidgetState extends ConsumerState<ControlButtonWidget> {
           showDialog<int?>(
             context: context,
             barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              backgroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              title: Text(
-                'إضافة وقت إضافي',
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500),
+            builder: (ctx) {
+              final colors = ctx.appColors;
+              final isDark = ctx.isDarkMode;
+              return AlertDialog(
+                backgroundColor: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                title: Text(
+                  'إضافة وقت إضافي',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textTitle,
                   ),
-                  SizedBox(height: 12.h),
-                  TextFormFieldWidget(
-                    controller: controller,
-                    type: TextInputType.number,
-                    fillColor: AppColors.scaffoldColor,
-                  ),
-                ],
-              ),
-              actions: [
-                Row(
-                  spacing: 4.w,
+                ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    DefaultButtonWidget(
-                      width: 110.w,
-                      height: 40.h,
-                      text: 'إنهاء الشوط',
-                      onPressed: () => Navigator.pop(ctx, null),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                        color: colors.textSecondary,
+                      ),
                     ),
-                    DefaultButtonWidget(
-                      width: 110.w,
-                      height: 40.h,
-                      text: 'إضافة',
-                      background: AppColors.primaryColor,
-                      onPressed: () => Navigator.pop(ctx, int.tryParse(controller.text) ?? 0),
+                    SizedBox(height: 12.h),
+                    TextFormFieldWidget(
+                      controller: controller,
+                      type: TextInputType.number,
+                      fillColor: isDark
+                          ? colors.inputFillNested
+                          : AppColors.scaffoldColor,
                     ),
                   ],
                 ),
-              ],
-            ),
+                actions: [
+                  Row(
+                    spacing: 4.w,
+                    children: [
+                      DefaultButtonWidget(
+                        width: 110.w,
+                        height: 40.h,
+                        text: 'إنهاء الشوط',
+                        background: isDark ? colors.cardActionBg : null,
+                        textColor: isDark ? colors.cardActionFg : null,
+                        border: isDark
+                            ? Border.all(color: colors.cardActionBorder)
+                            : null,
+                        onPressed: () => Navigator.pop(ctx, null),
+                      ),
+                      DefaultButtonWidget(
+                        width: 110.w,
+                        height: 40.h,
+                        text: 'إضافة',
+                        background: AppColors.primaryColor,
+                        onPressed: () => Navigator.pop(
+                            ctx, int.tryParse(controller.text) ?? 0),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
           ).then((value) => completer.complete(value));
         });
         return completer.future;
@@ -222,8 +243,14 @@ class _SponsorFormState extends State<SponsorForm> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final fieldBg = isDark ? colors.nestedSurface : const Color(0xFFF6F7F7);
+    final labelColor = isDark ? colors.textPrimary : const Color(0xFF383B42);
+    final inputTextColor = isDark ? colors.textPrimary : const Color(0xFF8E95A2);
+
     return Scaffold(
-      backgroundColor: const Color(0xFF1D1750),
+      backgroundColor: isDark ? colors.background : const Color(0xFF1D1750),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Container(
@@ -292,9 +319,9 @@ class _SponsorFormState extends State<SponsorForm> {
                 const SizedBox(height: 44),
                 // Form Section
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(0),
                       topRight: Radius.circular(0),
                     ),
@@ -306,10 +333,10 @@ class _SponsorFormState extends State<SponsorForm> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'أسم الراعي',
                             style: TextStyle(
-                              color: Color(0xFF383B42),
+                              color: labelColor,
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
                             ),
@@ -318,14 +345,14 @@ class _SponsorFormState extends State<SponsorForm> {
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              color: const Color(0xFFF6F7F7),
+                              color: fieldBg,
                             ),
                             child: TextField(
                               controller: _sponsorNameController,
                               textAlign: TextAlign.right,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF8E95A2),
+                                color: inputTextColor,
                                 fontWeight: FontWeight.w400,
                               ),
                               decoration: const InputDecoration(
@@ -341,10 +368,10 @@ class _SponsorFormState extends State<SponsorForm> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'إضافة رابط الراعي',
                             style: TextStyle(
-                              color: Color(0xFF383B42),
+                              color: labelColor,
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
                             ),
@@ -353,7 +380,7 @@ class _SponsorFormState extends State<SponsorForm> {
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              color: const Color(0xFFF6F7F7),
+                              color: fieldBg,
                             ),
                             padding: const EdgeInsets.all(12),
                             child: Row(
@@ -374,8 +401,8 @@ class _SponsorFormState extends State<SponsorForm> {
                                   child: Container(
                                     width: 20,
                                     height: 20,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF8E95A2),
+                                    decoration: BoxDecoration(
+                                      color: colors.iconMuted,
                                     ),
                                   ),
                                 ),
@@ -384,9 +411,9 @@ class _SponsorFormState extends State<SponsorForm> {
                                   child: TextField(
                                     controller: _sponsorLinkController,
                                     textAlign: TextAlign.right,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: Color(0xFF8E95A2),
+                                      color: inputTextColor,
                                       fontWeight: FontWeight.w400,
                                       height: 2,
                                     ),
@@ -406,10 +433,10 @@ class _SponsorFormState extends State<SponsorForm> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'باقة الرعي',
                             style: TextStyle(
-                              color: Color(0xFF383B42),
+                              color: labelColor,
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
                             ),
@@ -418,7 +445,7 @@ class _SponsorFormState extends State<SponsorForm> {
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              color: const Color(0xFFF6F7F7),
+                              color: fieldBg,
                             ),
                             padding: const EdgeInsets.all(12),
                             child: Stack(
@@ -431,9 +458,9 @@ class _SponsorFormState extends State<SponsorForm> {
                                     height: 21,
                                     child: Text(
                                       _selectedPackage,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: Color(0xFF8E95A2),
+                                        color: inputTextColor,
                                         fontWeight: FontWeight.w400,
                                         fontFamily: 'IBM Plex Sans Arabic',
                                       ),
@@ -449,8 +476,8 @@ class _SponsorFormState extends State<SponsorForm> {
                                     child: Container(
                                       width: 20,
                                       height: 20,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF8E95A2),
+                                      decoration: BoxDecoration(
+                                        color: colors.iconMuted,
                                       ),
                                     ),
                                   ),
@@ -475,10 +502,10 @@ class _SponsorFormState extends State<SponsorForm> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'أضافة وصف للراعي',
                             style: TextStyle(
-                              color: Color(0xFF383B42),
+                              color: labelColor,
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
                               fontFamily: 'IBM Plex Sans Arabic',
@@ -488,16 +515,16 @@ class _SponsorFormState extends State<SponsorForm> {
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              color: const Color(0xFFF6F7F7),
+                              color: fieldBg,
                             ),
                             padding: const EdgeInsets.fromLTRB(12, 13, 9, 49),
                             child: TextField(
                               controller: _sponsorDescriptionController,
                               textAlign: TextAlign.right,
                               maxLines: 3,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF8E95A2),
+                                color: inputTextColor,
                                 fontWeight: FontWeight.w400,
                                 fontFamily: 'IBM Plex Sans Arabic',
                               ),
@@ -516,10 +543,10 @@ class _SponsorFormState extends State<SponsorForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
+                            Text(
                               'رفع صورة للراعي',
                               style: TextStyle(
-                                color: Color(0xFF383B42),
+                                color: labelColor,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w500,
                                 fontFamily: 'IBM Plex Sans Arabic',
@@ -529,18 +556,20 @@ class _SponsorFormState extends State<SponsorForm> {
                             Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
-                                color: const Color(0xFFF6F7F7),
+                                color: fieldBg,
                               ),
                               height: 86,
                               padding: const EdgeInsets.fromLTRB(12, 31, 12, 31),
-                              child: const Center(
+                              child: Center(
                                 child: SizedBox(
                                   width: 24,
                                   height: 24,
                                   child: Icon(
                                     Icons.photo_library_outlined,
                                     size: 24,
-                                    color: Color(0xFF8E95A2),
+                                    color: isDark
+                                        ? colors.iconAccent
+                                        : const Color(0xFF8E95A2),
                                   ),
                                 ),
                               ),
@@ -555,10 +584,10 @@ class _SponsorFormState extends State<SponsorForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
+                            Text(
                               'رفع شعار الراعي',
                               style: TextStyle(
-                                color: Color(0xFF383B42),
+                                color: labelColor,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w500,
                                 fontFamily: 'IBM Plex Sans Arabic',
@@ -568,7 +597,7 @@ class _SponsorFormState extends State<SponsorForm> {
                             Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
-                                color: const Color(0xFFF6F7F7),
+                                color: fieldBg,
                               ),
                               height: 86,
                             ),
@@ -584,7 +613,12 @@ class _SponsorFormState extends State<SponsorForm> {
                               height: 48,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(16),
-                                color: const Color(0xFFEDF0FF),
+                                color: isDark
+                                    ? colors.cardActionBg
+                                    : const Color(0xFFEDF0FF),
+                                border: isDark
+                                    ? Border.all(color: colors.cardActionBorder)
+                                    : null,
                               ),
                               child: TextButton(
                                 onPressed: () {
@@ -596,10 +630,12 @@ class _SponsorFormState extends State<SponsorForm> {
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'عودة',
                                   style: TextStyle(
-                                    color: Color(0xFF4B38F3),
+                                    color: isDark
+                                        ? colors.secondaryButtonFg
+                                        : const Color(0xFF4B38F3),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     fontFamily: 'IBM Plex Sans Arabic',
@@ -615,7 +651,7 @@ class _SponsorFormState extends State<SponsorForm> {
                               height: 48,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(16),
-                                color: const Color(0xFF1D1750),
+                                color: colors.primaryButtonBg,
                               ),
                               child: TextButton(
                                 onPressed: () {
@@ -627,10 +663,10 @@ class _SponsorFormState extends State<SponsorForm> {
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'حفظ',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: colors.primaryButtonFg,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     fontFamily: 'IBM Plex Sans Arabic',

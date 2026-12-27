@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../../core/database/safirah_database.dart';
 import '../../../../../core/state/pagination_data/paginated_model.dart';
+import '../model/league_edit_models.dart';
 import '../model/league_model.dart';
 import '../model/league_status_model.dart';
 import '../model/rule_league_model.dart';
@@ -75,11 +77,261 @@ class LeagueLocalDataSource {
     return LeagueModel.fromEntity(league!);
   }
 
+  /// حساب قيود تعديل الدوري محلياً من Drift كقراءة سريعة أو احتياطية
+  Future<LeagueEditConstraintsModel> computeLocalEditConstraints(
+    String leagueSyncId,
+  ) async {
+    final leagueRow = await (db.select(db.leagues)
+          ..where((t) => t.syncId.equals(leagueSyncId))
+          ..limit(1))
+        .getSingleOrNull();
+    final statusRow = await (db.select(db.leagueStatus)
+          ..where((t) => t.leagueSyncId.equals(leagueSyncId))
+          ..limit(1))
+        .getSingleOrNull();
+
+    final regMode = LeagueRegistrationModes.normalize(
+      leagueRow?.registrationMode,
+    );
+    final canEditStructure = !(statusRow?.hasPlayersAssigned ?? false);
+
+    final leaguePlayers = await (db.select(db.leaguePlayers)
+          ..where((t) => t.leagueSyncId.equals(leagueSyncId)))
+        .get();
+    final teamsRows = await (db.select(db.teams)
+          ..where((t) => t.leagueSyncId.equals(leagueSyncId)))
+        .get();
+
+    final teamSyncIds = teamsRows.map((e) => e.syncId).toList();
+    final playersInTeams = teamSyncIds.isEmpty
+        ? <Player>[]
+        : await (db.select(db.players)
+              ..where((p) => p.teamSyncId.isIn(teamSyncIds)))
+            .get();
+
+    final totalByTeam = <String, int>{};
+    final mainByTeam = <String, int>{};
+    final subByTeam = <String, int>{};
+    for (final p in playersInTeams) {
+      totalByTeam[p.teamSyncId] = (totalByTeam[p.teamSyncId] ?? 0) + 1;
+      if (p.status.trim().toLowerCase() == 'sub') {
+        subByTeam[p.teamSyncId] = (subByTeam[p.teamSyncId] ?? 0) + 1;
+      } else {
+        mainByTeam[p.teamSyncId] = (mainByTeam[p.teamSyncId] ?? 0) + 1;
+      }
+    }
+
+    int maxOf(Iterable<int> values) {
+      var m = 0;
+      for (final v in values) {
+        if (v > m) m = v;
+      }
+      return m;
+    }
+
+    final isReady = LeagueRegistrationModes.isReadyTeams(regMode);
+    final acceptedTeamsCount = isReady ? teamsRows.length : 0;
+
+    return LeagueEditConstraintsModel(
+      canEditStructure: canEditStructure,
+      registrationMode: regMode,
+      currentAcceptedPlayersCount: leaguePlayers.length,
+      acceptedTeamsCount: acceptedTeamsCount,
+      pendingOrganizerInvitesCount: 0,
+      minAllowedTeams:
+          isReady ? (acceptedTeamsCount > 2 ? acceptedTeamsCount : 2) : 2,
+      maxPlayersInAnyTeam: maxOf(totalByTeam.values),
+      maxMainInAnyTeam: maxOf(mainByTeam.values),
+      maxSubInAnyTeam: maxOf(subByTeam.values),
+    );
+  }
+
+  /// تطبيق استجابة تعديل الدوري من السيرفر ذرّياً (Atomic Transaction):
+  /// 1) تحديث صف الدوري (مع الحفاظ على الحقول المحلية مثل accessType/logoLocalPath عند اللزوم).
+  /// 2) مطابقة الفرق: إضافة/تحديث الفرق الواردة، وحذف الفرق الزائدة مع فك تسكين لاعبيها ليصبحوا "بدون فريق".
+  /// 3) مطابقة فئات القرعة: إضافة/تحديث الفئات الواردة، وحذف الزائدة مع تصفير team_player_category_id للاعبين المرتبطين بها.
+  Future<void> applyLeagueUpdateFromRemote({
+    required LeagueUpdateResponseModel response,
+    String? logoLocalPath,
+  }) async {
+    final league = response.league;
+    final leagueSyncId = league.syncId.trim();
+    if (leagueSyncId.isEmpty) return;
+
+    await db.transaction(() async {
+      final existingLeague = await (db.select(db.leagues)
+            ..where((t) => t.syncId.equals(leagueSyncId))
+            ..limit(1))
+          .getSingleOrNull();
+
+      final companion = league
+          .copyWith(
+            accessType: league.accessType ?? existingLeague?.accessType,
+            logoLocalPath: (logoLocalPath != null &&
+                    logoLocalPath.trim().isNotEmpty)
+                ? logoLocalPath.trim()
+                : existingLeague?.logoLocalPath,
+          )
+          .toRemoteCompanionUpsert()
+          .copyWith(updatedAt: Value(DateTime.now()));
+
+      await db.into(db.leagues).insert(
+            companion,
+            onConflict: DoUpdate(
+              (_) => companion,
+              target: [db.leagues.syncId],
+            ),
+          );
+
+      // 2) مطابقة فرق الدوري
+      final incomingTeams = response.teams;
+      if (incomingTeams != null) {
+        final keepTeamSyncIds = <String>{};
+        for (final t in incomingTeams) {
+          final tid = t.syncId.trim();
+          if (tid.isEmpty) continue;
+          keepTeamSyncIds.add(tid);
+          await db.into(db.teams).insert(
+                TeamsCompanion(
+                  syncId: Value(tid),
+                  leagueSyncId: Value(leagueSyncId),
+                  teamName: Value(t.teamName.trim()),
+                  logoUrl: Value(t.logoUrl),
+                  status: Value(t.status.isEmpty ? 'placeholder' : t.status),
+                  sourceUserTeamId: t.sourceUserTeamId != null
+                      ? Value(t.sourceUserTeamId)
+                      : const Value.absent(),
+                  captainUserId: t.captainUserId != null
+                      ? Value(t.captainUserId)
+                      : const Value.absent(),
+                  updatedAt: Value(DateTime.now()),
+                ),
+                onConflict: DoUpdate(
+                  (_) => TeamsCompanion(
+                    teamName: Value(t.teamName.trim()),
+                    logoUrl: Value(t.logoUrl),
+                    status: Value(t.status.isEmpty ? 'placeholder' : t.status),
+                    sourceUserTeamId: t.sourceUserTeamId != null
+                        ? Value(t.sourceUserTeamId)
+                        : const Value.absent(),
+                    captainUserId: t.captainUserId != null
+                        ? Value(t.captainUserId)
+                        : const Value.absent(),
+                    updatedAt: Value(DateTime.now()),
+                  ),
+                  target: [db.teams.syncId],
+                ),
+              );
+        }
+
+        // حذف الفرق التي أزالها السيرفر وفك تسكين لاعبيها ليصبحوا "بدون فريق"
+        final existingTeams = await (db.select(db.teams)
+              ..where((t) => t.leagueSyncId.equals(leagueSyncId)))
+            .get();
+        final removedTeamSyncIds = existingTeams
+            .map((e) => e.syncId)
+            .where((sid) => !keepTeamSyncIds.contains(sid))
+            .toList();
+
+        if (removedTeamSyncIds.isNotEmpty) {
+          await (db.delete(db.players)
+                ..where((p) => p.teamSyncId.isIn(removedTeamSyncIds)))
+              .go();
+          await (db.delete(db.teams)
+                ..where((t) => t.syncId.isIn(removedTeamSyncIds)))
+              .go();
+        }
+      }
+
+      // 3) مطابقة فئات القرعة (لدوري اللاعبين الأفراد)
+      final incomingCategories = response.categories;
+      if (incomingCategories != null) {
+        final existingCats = await (db.select(db.teamPlayerCategories)
+              ..where((c) => c.leagueSyncId.equals(leagueSyncId)))
+            .get();
+        final existingBySyncId = {
+          for (final c in existingCats) c.syncId: c,
+        };
+        final keepCatSyncIds = <String>{};
+
+        for (final cat in incomingCategories) {
+          final cid = cat.syncId.trim();
+          if (cid.isEmpty) continue;
+          keepCatSyncIds.add(cid);
+
+          final found = existingBySyncId[cid];
+          if (found != null) {
+            await (db.update(db.teamPlayerCategories)
+                  ..where((c) => c.id.equals(found.id)))
+                .write(
+              TeamPlayerCategoriesCompanion(
+                name: Value(cat.name),
+              ),
+            );
+          } else {
+            await db.into(db.teamPlayerCategories).insert(
+                  TeamPlayerCategoriesCompanion.insert(
+                    syncId: cid,
+                    leagueSyncId: leagueSyncId,
+                    name: cat.name,
+                  ),
+                );
+          }
+        }
+
+        final removedCats = existingCats
+            .where((c) => !keepCatSyncIds.contains(c.syncId))
+            .toList();
+        if (removedCats.isNotEmpty) {
+          final removedCatIds = removedCats.map((c) => c.id).toList();
+          await (db.update(db.leaguePlayers)
+                ..where((lp) =>
+                    lp.leagueSyncId.equals(leagueSyncId) &
+                    lp.teamPlayerCategoryId.isIn(removedCatIds)))
+              .write(
+            LeaguePlayersCompanion(
+              teamPlayerCategoryId: const Value(null),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+          await (db.delete(db.teamPlayerCategories)
+                ..where((c) => c.id.isIn(removedCatIds)))
+              .go();
+        }
+      }
+    });
+  }
+
   Future<bool> updateLeague(League league) =>
       db.update(db.leagues).replace(league);
 
   Future<int> deleteLeague(int id) =>
       (db.delete(db.leagues)..where((t) => t.id.equals(id))).go();
+
+  Future<int> deleteLeagueBySyncId(String leagueSyncId) {
+    final normalized = leagueSyncId.trim();
+    if (normalized.isEmpty) return Future.value(0);
+    return (db.delete(db.leagues)..where((t) => t.syncId.equals(normalized)))
+        .go();
+  }
+
+  /// يرقّي الدوري محلياً إلى public عند تقسيم المجموعات (ما لم يكن موقوفاً من الإدارة).
+  Future<void> markLeagueAsPublicLocally(String leagueSyncId) async {
+    final normalized = leagueSyncId.trim();
+    if (normalized.isEmpty) return;
+
+    await (db.update(db.leagues)
+          ..where((t) =>
+              t.syncId.equals(normalized) &
+              t.status.equals(LeagueStatusValues.suspended).not()))
+        .write(
+      LeaguesCompanion(
+        visibility: const Value(LeagueVisibility.public),
+        hasGroups: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   Future<int> insertRule(LeagueRulesCompanion companion) {
     return db.into(db.leagueRules).insert(companion);
@@ -192,18 +444,6 @@ class LeagueLocalDataSource {
     return rows.map(TeamModel.fromEntity).toList();
   }
 
-  Future<List<LeagueModel>> getLeaguesByPrivacy(
-      {required bool isPrivate}) async {
-    final rows = await (db.select(db.leagues)
-          ..where((l) => l.isPrivate.equals(isPrivate))
-          ..orderBy([
-            (l) => OrderingTerm.desc(l.createdAt),
-            (l) => OrderingTerm.asc(l.id),
-          ]))
-        .get();
-    return rows.map(LeagueModel.fromEntity).toList();
-  }
-
   Future<void> updateLeagueStatus({
     required String leagueSyncId,
     bool? hasGroups,
@@ -268,14 +508,93 @@ class LeagueLocalDataSource {
     await db.transaction(() async {
       for (final m in leagues) {
         await db.into(db.leagues).insert(
-          m.toRemoteCompanion(),
-          onConflict: DoUpdate(
+              m.toRemoteCompanion(),
+              onConflict: DoUpdate(
                 (old) => m.toRemoteCompanionUpsert(),
-            target: [db.leagues.syncId], // 👈 هذا المهم
-          ),
-        );
+                target: [db.leagues.syncId],
+              ),
+            );
       }
     });
+  }
+
+  /// مزامنة الصفحة الأولى من الدوريات القادمة من السيرفر مع تنظيف الكاش المحلي
+  /// من الدوريات المختفية أو الموقوفة إدارياً، مع حماية الدوريات المنشأة أوفلاين
+  /// التي ما تزال معلّقة في [SyncQueue] أو زيارات الرابط المؤقتة.
+  Future<void> syncFirstPageLeaguesFromRemote(
+    List<LeagueModel> remoteLeagues, {
+    String scope = LeagueListScope.all,
+    Set<String> preserveSyncIds = const <String>{},
+  }) async {
+    final normalizedScope =
+        scope.trim().isEmpty ? LeagueListScope.all : scope.trim().toLowerCase();
+
+    await db.transaction(() async {
+      final keepSyncIds = <String>{
+        ...preserveSyncIds.map((e) => e.trim()).where((e) => e.isNotEmpty),
+      };
+
+      for (final m in remoteLeagues) {
+        final sid = m.syncId.trim();
+        if (sid.isEmpty) continue;
+        keepSyncIds.add(sid);
+
+        await db.into(db.leagues).insert(
+              m.toRemoteCompanion(),
+              onConflict: DoUpdate(
+                (old) => m.toRemoteCompanionUpsert(),
+                target: [db.leagues.syncId],
+              ),
+            );
+      }
+
+      if (normalizedScope != LeagueListScope.all) {
+        return;
+      }
+
+      // حماية الدوريات المنشأة محلياً والتي لم تُرفع بعد إلى السيرفر
+      final pendingSyncIds = await _getPendingLeagueSyncIds();
+      keepSyncIds.addAll(pendingSyncIds);
+
+      if (keepSyncIds.isEmpty) {
+        await db.delete(db.leagues).go();
+      } else {
+        await (db.delete(db.leagues)
+              ..where((t) => t.syncId.isNotIn(keepSyncIds.toList())))
+            .go();
+      }
+    });
+  }
+
+  Future<Set<String>> _getPendingLeagueSyncIds() async {
+    final rows = await (db.select(db.syncQueue)
+          ..where((t) => t.entityType.equals('league') & t.synced.equals(false)))
+        .get();
+
+    final ids = <String>{};
+    for (final row in rows) {
+      try {
+        final decoded = jsonDecode(row.payload);
+        if (decoded is Map) {
+          final direct = decoded['league_sync_id']?.toString().trim();
+          if (direct != null && direct.isNotEmpty) {
+            ids.add(direct);
+            continue;
+          }
+          final league = decoded['league'];
+          if (league is Map) {
+            final nested =
+                (league['sync_id'] ?? league['syncId'])?.toString().trim();
+            if (nested != null && nested.isNotEmpty) {
+              ids.add(nested);
+            }
+          }
+        }
+      } catch (_) {
+        // تجاهل أي payload غير صالح
+      }
+    }
+    return ids;
   }
 
   Stream<LeagueStatusModel> watchLeagueStatus({
@@ -295,72 +614,73 @@ class LeagueLocalDataSource {
   // --- Server-driven pagination meta for leagues ---
   static const String _leaguesResource = 'leagues';
 
-  String _scopeFromPrivacy(bool isPrivate) => isPrivate ? 'private' : 'public';
+  String _normalizeListScope(String scope) {
+    final normalized = scope.trim().toLowerCase();
+    return normalized == LeagueListScope.mine
+        ? LeagueListScope.mine
+        : LeagueListScope.all;
+  }
 
-  Future<void> upsertLeaguesPaginationMeta({
-    required bool isPrivate,
+  Future<void> upsertLeaguesPaginationMetaByScope({
+    required String scope,
     required int lastPage,
     required int perPage,
     required int total,
   }) async {
+    final normalizedScope = _normalizeListScope(scope);
     await db.into(db.paginationMeta).insertOnConflictUpdate(
           PaginationMetaCompanion.insert(
             resource: _leaguesResource,
-            scope: Value(_scopeFromPrivacy(isPrivate)),
+            scope: Value(normalizedScope),
             key: const Value.absent(),
             parentKey: const Value.absent(),
             lastPage: Value(lastPage),
             perPage: Value(perPage),
             total: Value(total),
-
           ),
         );
   }
 
-  Future<PaginationMetaData?> getLeaguesPaginationMeta({
-    required bool isPrivate,
-  }) {
-    return (db.select(db.paginationMeta)
-          ..where((t) => t.resource.equals(_leaguesResource))
-          ..where((t) => t.scope.equals(_scopeFromPrivacy(isPrivate)))
-          ..where((t) => t.key.isNull())
-          ..where((t) => t.parentKey.isNull())
-
-          ..limit(1))
-        .getSingleOrNull();
-  }
-
-
-  Stream<PaginationModel<LeagueModel>> watchLeaguesAccumulatedPagination({
-    required bool isPrivate,
+  Stream<PaginationModel<LeagueModel>> watchLeaguesUnifiedPagination({
+    String scope = LeagueListScope.all,
     required int currentPage,
-    int pageSize = 20,
+    int pageSize = 15,
   }) {
+    final normalizedScope = _normalizeListScope(scope);
     final safePage = currentPage < 1 ? 1 : currentPage;
     final safePageSize = pageSize < 1 ? 1 : pageSize;
     final limit = safePage * safePageSize;
 
-    final leaguesStream = (db.select(db.leagues)
-          ..where((l) => l.isPrivate.equals(isPrivate))
-          ..orderBy([
-            // الأحدث أولاً
-            (l) => OrderingTerm.desc(l.createdAt),
-            // tie-breaker لتثبيت ترتيب العناصر عند تساوي createdAt
-          //  (l) => OrderingTerm.desc(l.id),
-          ])
-          ..limit(limit))
+    final query = db.select(db.leagues);
+    if (normalizedScope == LeagueListScope.mine) {
+      query.where(
+        (l) => l.accessType.isIn(const [
+          LeagueAccessType.organizer,
+          LeagueAccessType.staff,
+          LeagueAccessType.member,
+          LeagueAccessType.visitor,
+        ]),
+      );
+    }
+    query
+      ..orderBy([
+        (l) => OrderingTerm.desc(l.createdAt),
+        (l) => OrderingTerm.desc(l.id),
+      ])
+      ..limit(limit);
+
+    final leaguesStream = query
         .watch()
-        .map((rows) => rows.map(LeagueModel.fromEntity).toList())
-        .startWith(const <LeagueModel>[]); // ✅ مهم
+        .map((rows) => rows.map(LeagueModel.fromEntity).toList());
 
     final metaStream = (db.select(db.paginationMeta)
           ..where((t) => t.resource.equals(_leaguesResource))
-          ..where((t) => t.scope.equals(_scopeFromPrivacy(isPrivate)))
+          ..where((t) => t.scope.equals(normalizedScope))
           ..where((t) => t.key.isNull())
           ..where((t) => t.parentKey.isNull())
           ..limit(1))
         .watchSingleOrNull()
-        .startWith(null); // ✅ مهم
+        .startWith(null);
 
     return Rx.combineLatest2<List<LeagueModel>, PaginationMetaData?,
         PaginationModel<LeagueModel>>(
@@ -380,24 +700,76 @@ class LeagueLocalDataSource {
           data: rows,
         );
       },
-    );
+    ).distinct((prev, next) {
+      if (prev.currentPage != next.currentPage ||
+          prev.lastPage != next.lastPage ||
+          prev.total != next.total ||
+          prev.data.length != next.data.length) {
+        return false;
+      }
+      for (var i = 0; i < prev.data.length; i++) {
+        final a = prev.data[i];
+        final b = next.data[i];
+        if (a.syncId != b.syncId ||
+            a.name != b.name ||
+            a.status != b.status ||
+            a.visibility != b.visibility ||
+            a.logoPath != b.logoPath ||
+            a.logoLocalPath != b.logoLocalPath ||
+            a.subscriptionPrice != b.subscriptionPrice ||
+            a.maxTeams != b.maxTeams ||
+            a.maxMainPlayers != b.maxMainPlayers ||
+            a.maxSubPlayers != b.maxSubPlayers ||
+            a.nameOrganizer != b.nameOrganizer) {
+          return false;
+        }
+      }
+      return true;
+    });
   }
   Future<void> upsertLeagueBundle({
     required String leagueSyncId,
     required LeagueBundleModel bundle,
+    String? fallbackAccessType,
     bool deleteMissingTeams = false,
     bool deleteMissingTerms = false,
     bool deleteMissingCategories = false,
   }) async {
     await db.transaction(() async {
+      final existingLeague = await (db.select(db.leagues)
+            ..where((t) => t.syncId.equals(leagueSyncId))
+            ..limit(1))
+          .getSingleOrNull();
+
+      final incomingAccessType = bundle.league.accessType?.trim();
+      final effectiveAccessType =
+          (incomingAccessType != null && incomingAccessType.isNotEmpty)
+              ? incomingAccessType
+              : (existingLeague?.accessType ?? fallbackAccessType);
+
+      final normalizedLeague = bundle.league.copyWith(
+        syncId: leagueSyncId,
+        accessType: effectiveAccessType,
+      );
+
       // 1) League upsert
       await db.into(db.leagues).insert(
-        bundle.league.toRemoteCompanion(),
+        normalizedLeague.toRemoteCompanion(),
         onConflict: DoUpdate(
-              (old) => bundle.league.toRemoteCompanionUpsert(),
+          (old) => normalizedLeague.toRemoteCompanionUpsert(),
           target: [db.leagues.syncId],
         ),
       );
+
+      if (normalizedLeague.hasGroups) {
+        await db.into(db.leagueStatus).insertOnConflictUpdate(
+              LeagueStatusCompanion(
+                leagueSyncId: Value(leagueSyncId),
+                hasGroups: const Value(true),
+                updatedAt: Value(DateTime.now()),
+              ),
+            );
+      }
 
       // 2) Terms + LeagueTerms upsert (من نفس payload)
       final keepTermSyncIds = <String>{};

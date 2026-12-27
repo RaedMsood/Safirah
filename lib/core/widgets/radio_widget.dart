@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class RadioWidget extends StatelessWidget {
   final bool selected;
@@ -24,19 +25,32 @@ class RadioWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
+    final effectiveSelectedColor = selectedColor == null
+        ? AppColors.primaryColor
+        : (isDark && selectedColor == AppColors.secondaryColor
+            ? colors.primary
+            : selectedColor!);
+    final effectiveNotSelectedColor = notSelectedColor == null
+        ? (isDark ? colors.nestedSurface : AppColors.whiteColor)
+        : (isDark &&
+                (notSelectedColor == Colors.white ||
+                    notSelectedColor == AppColors.whiteColor)
+            ? colors.nestedSurface
+            : notSelectedColor!);
+
     return Container(
       width: width.w,
       height: height.h,
       decoration: BoxDecoration(
-        color: selected
-            ? selectedColor ?? AppColors.primaryColor
-            : notSelectedColor ?? AppColors.whiteColor,
+        color: selected ? effectiveSelectedColor : effectiveNotSelectedColor,
         shape: BoxShape.circle,
         border: border
             ? Border.all(
                 color: selected
-                    ? AppColors.primaryColor.withValues(alpha:.35)
-                    : const Color(0xFFE3E0F0),
+                    ? effectiveSelectedColor.withValues(alpha: .35)
+                    : (isDark ? colors.border : const Color(0xFFE3E0F0)),
                 width: 2,
               )
             : Border.all(color: Colors.transparent, width: 0),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:safirah/core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 
 class DatePickers {
   DatePickers._();
@@ -63,16 +64,30 @@ class TimePickers {
       context: context,
       initialTime: initial ?? now,
       builder: (context, child) {
+        final colors = context.appColors;
+        final isDark = context.isDarkMode;
         return Theme(
           data: Theme.of(context).copyWith(
-            timePickerTheme: const TimePickerThemeData(
-              backgroundColor: Colors.white, // 🩶 خلفية بيضاء
+            timePickerTheme: TimePickerThemeData(
+              backgroundColor: colors.surface,
+              dialBackgroundColor: isDark ? colors.nestedSurface : null,
+              hourMinuteColor: isDark ? colors.nestedSurface : null,
+              hourMinuteTextColor: isDark ? colors.textTitle : null,
+              dayPeriodColor: isDark ? colors.nestedSurface : null,
+              dayPeriodTextColor: isDark ? colors.textTitle : null,
             ),
-            colorScheme: ColorScheme.light(
-              primary: AppColors.secondaryColor, // لون الأسهم والأزرار
-              onSurface: AppColors.secondaryColor,
-              surface: AppColors.secondaryColor.withOpacity(0.1),
-            ),
+            colorScheme: isDark
+                ? ColorScheme.dark(
+                    primary: colors.primary,
+                    onPrimary: colors.primaryButtonFg,
+                    onSurface: colors.textTitle,
+                    surface: colors.surface,
+                  )
+                : ColorScheme.light(
+                    primary: AppColors.secondaryColor, // لون الأسهم والأزرار
+                    onSurface: AppColors.secondaryColor,
+                    surface: AppColors.secondaryColor.withValues(alpha: 0.1),
+                  ),
           ),
           child: MediaQuery(
             data: MediaQuery.of(context)

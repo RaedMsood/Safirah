@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/navigateTo.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/ink_well_button_widget.dart';
 import '../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
@@ -18,6 +18,7 @@ class ProfileHeaderCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return GestureDetector(
       onTap: () {
         if (!Auth().loggedIn) {
@@ -32,7 +33,7 @@ class ProfileHeaderCardWidget extends StatelessWidget {
           vertical: !Auth().loggedIn ? 13.h : 10.h,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(8.r),
         ),
         alignment: Alignment.center,
@@ -40,7 +41,7 @@ class ProfileHeaderCardWidget extends StatelessWidget {
           visible: Auth().loggedIn,
           replacement: AutoSizeTextWidget(
             text: S.of(context).logIn,
-            colorText: AppColors.primaryColor,
+            colorText: colors.primary,
             fontSize: 13.sp,
           ),
           child: Row(
@@ -54,11 +55,12 @@ class ProfileHeaderCardWidget extends StatelessWidget {
                     children: [
                       AutoSizeTextWidget(
                         text: Auth().name,
+                        colorText: colors.textTitle,
                       ),
                       4.h.verticalSpace,
                       AutoSizeTextWidget(
                         text: Auth().phoneNumber,
-                        colorText: AppColors.primaryColor,
+                        colorText: colors.primary,
                         fontSize: 11.sp,
                       ),
                     ],
@@ -67,7 +69,10 @@ class ProfileHeaderCardWidget extends StatelessWidget {
               ),
               InkWellButtonWidget(
                 icon: AppIcons.logout,
-                iconColor: const Color(0xffbfc8c6),
+                iconColor: context.adaptiveColor(
+                  const Color(0xffbfc8c6),
+                  colors.iconMuted,
+                ),
                 onPressed: () {
                   showModalBottomSheetWidget(
                     context: context,

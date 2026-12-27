@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/shimmer_widget.dart';
 
 
@@ -8,6 +9,8 @@ class ShimmerWishlistWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
@@ -17,13 +20,15 @@ class ShimmerWishlistWidget extends StatelessWidget {
         return Container(
           margin: EdgeInsets.only(bottom: 8.h),
           decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .0),
-                blurRadius: 1.r,
-              ),
-            ],
+            color: colors.surface,
+            boxShadow: isDark
+                ? []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .0),
+                      blurRadius: 1.r,
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +76,9 @@ class ShimmerWishlistWidget extends StatelessWidget {
                     Row(
                       children: [
                         ShimmerWidget(
-                          baseColor: Colors.grey[300]!,
+                          baseColor: isDark
+                              ? colors.shimmerBase
+                              : Colors.grey[300]!,
                           child: Icon(
                             Icons.share_outlined,
                             size: 18.5.r,
@@ -79,7 +86,9 @@ class ShimmerWishlistWidget extends StatelessWidget {
                         ),
                         8.w.horizontalSpace,
                         ShimmerWidget(
-                          baseColor: Colors.grey[300]!,
+                          baseColor: isDark
+                              ? colors.shimmerBase
+                              : Colors.grey[300]!,
                           child: Icon(
                             Icons.more_horiz,
                             size: 20.r,

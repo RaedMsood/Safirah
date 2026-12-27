@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/main_app_bar_widget.dart';
 import '../widgets/competitor_prediction_list_widget.dart';
 
@@ -15,8 +15,9 @@ class CompetitorPredictionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldColor,
+      backgroundColor: colors.background,
       appBar: MainAppBarWidget(title: competitorName),
       body: SafeArea(
         top: false,

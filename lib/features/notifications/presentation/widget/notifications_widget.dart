@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../state_mangment/notifications_riverpod.dart';
 
@@ -25,6 +25,7 @@ class NotificationsWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isRead = readAt != null;
+    final colors = context.appColors;
 
     return InkWell(
       onTap: () {
@@ -34,7 +35,7 @@ class NotificationsWidget extends ConsumerWidget {
         margin: EdgeInsets.only(bottom: 10.h),
         padding: EdgeInsets.all(10.sp),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Column(
@@ -46,14 +47,20 @@ class NotificationsWidget extends ConsumerWidget {
                   width: 40.w,
                   height: 35.h,
                   decoration: BoxDecoration(
-                    color:
-                        isRead ? Colors.grey.shade300 : AppColors.primaryColor,
+                    color: isRead
+                        ? context.adaptiveColor(
+                            Colors.grey.shade300,
+                            colors.surfaceElevated,
+                          )
+                        : colors.primary,
                     borderRadius: BorderRadius.circular(12.sp),
                   ),
                   child: Icon(
                     Icons.notifications,
                     size: 20.sp,
-                    color: Colors.white,
+                    color: isRead && context.isDarkMode
+                        ? colors.iconMuted
+                        : Colors.white,
                   ),
                 ),
                 12.w.horizontalSpace,
@@ -70,6 +77,7 @@ class NotificationsWidget extends ConsumerWidget {
                             child: AutoSizeTextWidget(
                               text: title,
                               fontSize: 11.6.sp,
+                              colorText: colors.textTitle,
                               maxLines: 4,
                             ),
                           ),
@@ -79,7 +87,7 @@ class NotificationsWidget extends ConsumerWidget {
                             child: AutoSizeTextWidget(
                               text: date,
                               fontSize: 8.sp,
-                              colorText: AppColors.fontColor,
+                              colorText: colors.textSecondary,
                               maxLines: 4,
                             ),
                           ),
@@ -90,7 +98,7 @@ class NotificationsWidget extends ConsumerWidget {
                       ),
                       AutoSizeTextWidget(
                         text: message,
-                        colorText: AppColors.fontColor,
+                        colorText: colors.textSecondary,
                         fontSize: 10.6.sp,
                         maxLines: 8,
                       ),

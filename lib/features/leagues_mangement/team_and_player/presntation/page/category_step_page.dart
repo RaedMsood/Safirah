@@ -6,6 +6,7 @@ import 'package:safirah/core/widgets/secondary_app_bar_widget.dart';
 import '../../../../../core/helpers/flash_bar_helper.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/text_form_field.dart';
@@ -48,9 +49,12 @@ class _CategoryStepPageState extends ConsumerState<CategoryStepPage> {
         _pickedIds.isNotEmpty &&
         _pickedIds.length <= remaining;
 
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final state = ref.watch(setPlayerCategoryProvider);
     return Scaffold(
-        appBar:const SecondaryAppBarWidget(title: 'تقسيم الفئات',),
+        backgroundColor: colors.background,
+        appBar: const SecondaryAppBarWidget(title: 'تقسيم الفئات',),
         body: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           child:
@@ -99,7 +103,7 @@ class _CategoryStepPageState extends ConsumerState<CategoryStepPage> {
             SafeArea(
               child: Container(
                 height: 50.h,
-                color: AppColors.scaffoldColor,
+                color: colors.background,
                 child: Row(
                   children: [
                     Expanded(
@@ -139,6 +143,13 @@ class _CategoryStepPageState extends ConsumerState<CategoryStepPage> {
                                   .load();
                             },
                             bottonWidget: DefaultButtonWidget(
+                              background:
+                                  isDark ? colors.secondaryButtonBg : null,
+                              textColor:
+                                  isDark ? colors.secondaryButtonFg : null,
+                              border: isDark
+                                  ? Border.all(color: colors.primary)
+                                  : null,
                               onPressed: canCommit
                                   ? () async {
                                       for (final id in _pickedIds) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
 import '../../../../../../core/widgets/shimmer_widget.dart';
@@ -22,6 +22,8 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return SingleChildScrollView(
       child: Consumer(
         builder: (context, ref, child) {
@@ -42,7 +44,7 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
                 margin: EdgeInsets.all(12.sp),
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Column(
@@ -51,7 +53,7 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
                   children: [
                     AutoSizeTextWidget(
                       text: name,
-                      colorText: AppColors.fontColor,
+                      colorText: colors.textSecondary,
                       fontWeight: FontWeight.w400,
                       fontSize: 15.sp,
                       maxLines: 2,
@@ -73,7 +75,9 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
                         ShimmerWidget(
                           child: Container(
                             width: 100.w,
-                            color: Colors.grey.withValues(alpha: 0.5),
+                            color: isDark
+                                ? colors.surfaceElevated
+                                : Colors.grey.withValues(alpha: 0.5),
                             child: const AutoSizeTextWidget(text: ''),
                           ),
                         ),
@@ -82,7 +86,9 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
                           child: Container(
                             width: double.infinity,
                             height: 20,
-                            color: Colors.grey.withValues(alpha: 0.5),
+                            color: isDark
+                                ? colors.surfaceElevated
+                                : Colors.grey.withValues(alpha: 0.5),
                             child: const AutoSizeTextWidget(
                               text: '',
                             ),
@@ -96,7 +102,9 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
                         ShimmerWidget(
                           child: Container(
                             width: 100.w,
-                            color: Colors.grey.withValues(alpha: 0.5),
+                            color: isDark
+                                ? colors.surfaceElevated
+                                : Colors.grey.withValues(alpha: 0.5),
                             child: const AutoSizeTextWidget(text: ''),
                           ),
                         ),
@@ -106,40 +114,19 @@ class ShowDetailsComeFromCardProductWithShimmerWidget extends StatelessWidget {
                     Wrap(
                       spacing: 6.0.w,
                       runSpacing: 6.0.h,
-                      children: [
-                        Container(
+                      children: List.generate(
+                        4,
+                        (_) => Container(
                           width: 20.w,
                           height: 30.h,
                           decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.05),
+                            color: isDark
+                                ? colors.surfaceElevated
+                                : Colors.grey.withValues(alpha: 0.05),
                             shape: BoxShape.circle,
                           ),
                         ),
-                        Container(
-                          width: 20.w,
-                          height: 30.h,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.05),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        Container(
-                          width: 20.w,
-                          height: 30.h,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.05),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        Container(
-                          width: 20.w,
-                          height: 30.h,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.05),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                     14.verticalSpace,
                   ],

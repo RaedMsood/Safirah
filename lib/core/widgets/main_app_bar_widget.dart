@@ -10,6 +10,7 @@ import '../../features/notifications/presentation/state_mangment/notifications_r
 import '../../features/user/presentation/pages/log_in_page.dart';
 import '../helpers/navigateTo.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_colors.dart';
 
 class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -22,13 +23,16 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      backgroundColor: context.isDarkMode ? context.appColors.background : null,
       elevation: 0.0,
+      scrolledUnderElevation: 0.0,
       centerTitle: true,
       automaticallyImplyLeading: false,
       title: AutoSizeTextWidget(
         text: title,
         fontSize: 14.8.sp,
         fontWeight: FontWeight.w600,
+        colorText: context.appColors.textTitle,
       ),
       actions: [
         Consumer(builder: (context, ref, _) {

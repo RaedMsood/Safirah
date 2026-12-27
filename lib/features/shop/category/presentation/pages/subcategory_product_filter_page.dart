@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../productManagement/filterProducts/presentation/state_mangment/riverpod.dart';
 import '../../../productManagement/filterProducts/presentation/view/main_filter_widget.dart';
 import '../../../productManagement/filterProducts/presentation/view/products_sort_option_widget.dart';
@@ -117,6 +118,7 @@ class _SubcategoryProductFilterPageState
         : ref.watch(categoryProvider(_categoryId));
     final stateFilter = ref.watch(filterProductProvider(_categoryId));
     return Scaffold(
+      backgroundColor: context.appColors.background,
       appBar:
           state.stateData == States.loading || state.stateData == States.error
               ? const SubcategoryStatusAppBar()

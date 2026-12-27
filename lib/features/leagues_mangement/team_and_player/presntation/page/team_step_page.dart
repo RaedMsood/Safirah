@@ -6,6 +6,7 @@ import 'package:safirah/features/leagues_mangement/team_and_player/presntation/p
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/state/check_state_in_post_api_data_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../../data/model/team_model.dart';
@@ -55,9 +56,12 @@ class _TeamStepPageState extends ConsumerState<TeamStepPage> {
     final canCommit = _selectedTeam?.syncId != null &&
         _pickedIds.isNotEmpty &&
         _pickedIds.length <= remaining;
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     final state = ref.watch(assignToTeamProvider(_selectedTeam?.syncId ?? ''));
     return Scaffold(
-      appBar:const SecondaryAppBarWidget(title: 'تقسيم الفرق',),
+      backgroundColor: colors.background,
+      appBar: const SecondaryAppBarWidget(title: 'تقسيم الفرق',),
 
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -124,7 +128,7 @@ class _TeamStepPageState extends ConsumerState<TeamStepPage> {
             SafeArea(
               child: Container(
                 height: 50.h,
-                color: AppColors.scaffoldColor,
+                color: colors.background,
                 child: Row(
                   children: [
                     Expanded(
@@ -168,6 +172,13 @@ class _TeamStepPageState extends ConsumerState<TeamStepPage> {
                                 .load();
                           },
                           bottonWidget: DefaultButtonWidget(
+                            background:
+                                isDark ? colors.secondaryButtonBg : null,
+                            textColor:
+                                isDark ? colors.secondaryButtonFg : null,
+                            border: isDark
+                                ? Border.all(color: colors.primary)
+                                : null,
                             isLoading: state.stateData == States.loading,
                               onPressed: canCommit
                                   ? (_selectedTeam != null &&

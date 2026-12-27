@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../core/widgets/radio_widget.dart';
 import '../../../shop/address/presentation/riverpod/address_riverpod.dart';
@@ -16,6 +16,7 @@ class CitiesBottomSheetWidget extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     final selectedCity = ref.read(selectedCityProvider);
     var cities = ref.read(citiesProvider);
+    final colors = context.appColors;
 
     return CheckStateInGetApiDataWidget(
       state: cities,
@@ -44,8 +45,15 @@ class CitiesBottomSheetWidget extends ConsumerWidget {
               child: Container(
                 height: 46.h,
                 decoration: BoxDecoration(
-                  color: AppColors.scaffoldColor,
+                  color: colors.nestedSurface,
                   borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(
+                    color: isSelected && context.isDarkMode
+                        ? colors.primary
+                        : (context.isDarkMode
+                            ? colors.border.withValues(alpha: 0.45)
+                            : Colors.transparent),
+                  ),
                 ),
                 padding: EdgeInsets.symmetric(horizontal: 12.w),
                 margin: EdgeInsets.symmetric(horizontal: 12.w)
@@ -57,7 +65,10 @@ class CitiesBottomSheetWidget extends ConsumerWidget {
                       child: AutoSizeTextWidget(
                         text: cities.data[index].name.toString(),
                         fontSize: 13.sp,
-                        colorText: const Color(0xFF4F4A59),
+                        colorText: context.adaptiveColor(
+                          const Color(0xFF4F4A59),
+                          colors.textTitle,
+                        ),
                       ),
                     ),
                     RadioWidget(selected: isSelected),

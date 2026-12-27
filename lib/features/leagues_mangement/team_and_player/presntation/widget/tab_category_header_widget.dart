@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../data/model/team_model.dart';
 
 class TabsCategoryHeaderWidget extends StatefulWidget {
@@ -39,11 +40,15 @@ class _TabsCategoryHeaderWidgetState extends State<TabsCategoryHeaderWidget> {
             overlayColor: WidgetStateProperty.all(Colors.transparent),
             indicatorSize: TabBarIndicatorSize.tab,
             tabs: List.generate(widget.categories.length, (i) {
+              final colors = context.appColors;
+              final isDark = context.isDarkMode;
               // t بين 0 و1 تمثل قرب المؤشر من هذا التبويب
               final t = (1 - (anim.value - i).abs()).clamp(0.0, 1.0);
-              final bg = Color.lerp(Colors.white, AppColors.primaryColor,
+              final bg = Color.lerp(colors.inactiveTabBg, AppColors.primaryColor,
                   Curves.easeOut.transform(t))!;
-              final fg = t > 0.5 ? Colors.white : AppColors.secondaryColor;
+              final fg = t > 0.5
+                  ? Colors.white
+                  : (isDark ? colors.inactiveTabFg : AppColors.secondaryColor);
 
               return Tab(
                 child: Container(

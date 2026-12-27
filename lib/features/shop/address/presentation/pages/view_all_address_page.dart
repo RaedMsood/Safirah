@@ -6,6 +6,7 @@ import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/bottomNavbar/button_bottom_navigation_bar_design_widget.dart';
 import '../../../../../core/widgets/buttons/default_button.dart';
@@ -22,15 +23,17 @@ class ViewAllAddressPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     var controller = ref.watch(getAllAddressesProvider);
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: SecondaryAppBarWidget(
         title: S.of(context).addressBook,
         fontSize: 15.sp,
       ),
       body: RefreshIndicator(
         color: AppColors.primaryColor,
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         onRefresh: () async {
           ref.invalidate(getAllAddressesProvider);
         },
@@ -67,7 +70,7 @@ class ViewAllAddressPage extends ConsumerWidget {
                         AutoSizeTextWidget(
                           text: S.of(context).pleaseAddAddress,
                           fontSize: 13.sp,
-                          colorText: AppColors.fontColor,
+                          colorText: colors.textSecondary,
                         ),
                       ],
                     ),
@@ -75,7 +78,7 @@ class ViewAllAddressPage extends ConsumerWidget {
                 else
                   AutoSizeTextWidget(
                     text: S.of(context).myAddresses,
-                    colorText: AppColors.mainColorFont,
+                    colorText: colors.textPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13.8.sp,
                   ),

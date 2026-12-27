@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../core/helpers/flash_bar_helper.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/base_input.dart';
 import '../../../../../core/widgets/show_modal_bottom_sheet_widget.dart';
 import '../../../../../generated/l10n.dart';
@@ -20,6 +20,7 @@ class DistrictInputWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return StreamBuilder(
       stream: form.control('city_name').statusChanged,
       builder: (context, snapshot) {
@@ -32,8 +33,8 @@ class DistrictInputWidget extends StatelessWidget {
           cursorHeight: 0,
           hintText: S.of(context).province,
           hintTextColor: form.control('city_name').invalid
-              ? AppColors.greySwatch.shade500
-              : Colors.black,
+              ? colors.textMuted
+              : colors.textTitle,
           onTap: form.control('city_name').invalid
               ? (_) {
                   showFlashBarError(
@@ -55,9 +56,12 @@ class DistrictInputWidget extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 14.h),
             child: SvgPicture.asset(
               AppIcons.arrowBottom,
-              color: form.control('city_name').invalid
-                  ? AppColors.greySwatch.shade500
-                  : AppColors.secondaryColor,
+              colorFilter: ColorFilter.mode(
+                form.control('city_name').invalid
+                    ? colors.iconMuted
+                    : colors.iconPrimary,
+                BlendMode.srcIn,
+              ),
               height: 16.h,
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:safirah/core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/secondary_app_bar_widget.dart';
 import '../widget/matches_schedule_widget.dart';
 
@@ -14,7 +15,9 @@ class MatchesSchedulingPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: const SecondaryAppBarWidget(
         title: 'جدولة المباريات',
       ),
@@ -33,7 +36,7 @@ class MatchesSchedulingPage extends ConsumerWidget {
                         width: double.infinity,
                         padding: EdgeInsets.all(2.r),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: colors.inactiveTabBg,
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Padding(
@@ -43,19 +46,20 @@ class MatchesSchedulingPage extends ConsumerWidget {
                             dividerColor: Colors.transparent,
                             tabAlignment: TabAlignment.fill,
                             indicator: BoxDecoration(
-                              color: AppColors.secondaryColor,
+                              color: colors.activeTabBg,
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             padding: EdgeInsets.symmetric(horizontal: 2.5.w),
                             indicatorSize: TabBarIndicatorSize.tab,
                             overlayColor:
-                            WidgetStateProperty.all(Colors.transparent),
+                                WidgetStateProperty.all(Colors.transparent),
                             labelPadding: EdgeInsets.zero,
-                            indicatorPadding:
-                            EdgeInsets.symmetric(
+                            indicatorPadding: EdgeInsets.symmetric(
                                 horizontal: 4.5.w, vertical: 0),
-                            labelColor: Colors.white,
-                            unselectedLabelColor: AppColors.secondaryColor,
+                            labelColor: colors.activeTabFg,
+                            unselectedLabelColor: context.isDarkMode
+                                ? colors.inactiveTabFg
+                                : AppColors.secondaryColor,
                             tabs: const [
                               Tab(text: 'لم تجدول'),
                               Tab(text: 'تم الجدولة'),

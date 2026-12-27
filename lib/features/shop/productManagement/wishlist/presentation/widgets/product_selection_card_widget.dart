@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../../core/widgets/online_images_widget.dart';
 import '../../../../../../core/widgets/price_and_currency_widget.dart';
 import '../riverpod/wishlist_riverpod.dart';
@@ -46,7 +47,7 @@ class _ProductSelectionCardWidgetState
         toggleSelection();
       },
       child: Container(
-        color: Colors.white,
+        color: context.appColors.surface,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../generated/l10n.dart';
 import '../riverpod/prediction_riverpod.dart';
@@ -53,6 +54,12 @@ class MatchStatusActionWidget extends StatelessWidget {
             AppIcons.edit,
             height: 22.h,
             width: 20.w,
+            colorFilter: context.isDarkMode
+                ? ColorFilter.mode(
+                    context.appColors.iconAccent,
+                    BlendMode.srcIn,
+                  )
+                : null,
           ),
         ),
       ),

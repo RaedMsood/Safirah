@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:safirah/core/extension/string.dart';
 import '../../../../../core/helpers/navigateTo.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/price_and_currency_widget.dart';
 import '../../data/model/order_data_model.dart';
@@ -17,6 +18,8 @@ class OrderCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     // var currencyState = ref.watch(currencyProvider);
     return GestureDetector(
       onTap: () {
@@ -31,14 +34,17 @@ class OrderCardWidget extends ConsumerWidget {
               padding: EdgeInsets.all(8.sp),
               margin: EdgeInsets.only(top: 10.h),
               decoration: BoxDecoration(
-                color: AppColors.whiteColor,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(8.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black54.withValues(alpha: 0.03),
-                    blurRadius: 1.r,
-                  ),
-                ],
+                border: isDark ? Border.all(color: colors.borderSubtle) : null,
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black54.withValues(alpha: 0.03),
+                          blurRadius: 1.r,
+                        ),
+                      ],
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -53,7 +59,7 @@ class OrderCardWidget extends ConsumerWidget {
                           text: formatDate(data.date.toString()),
                           fontSize: 10.4.sp,
                           maxLines: 2,
-                          colorText: AppColors.fontColor2,
+                          colorText: colors.textMuted,
                           fontWeight: FontWeight.w400,
                         ),
                         6.h.verticalSpace,
@@ -62,8 +68,12 @@ class OrderCardWidget extends ConsumerWidget {
                           fontSize1: 11.6.sp,
                           fontSize2: 9.sp,
                           maxLines: 2,
-                          colorText1: AppColors.secondaryColor,
-                          colorText2: AppColors.secondaryColor,
+                          colorText1: isDark
+                              ? colors.textTitle
+                              : AppColors.secondaryColor,
+                          colorText2: isDark
+                              ? colors.textTitle
+                              : AppColors.secondaryColor,
                           crossAxisAlignment: CrossAxisAlignment.center,
                         ),
                         7.h.verticalSpace,

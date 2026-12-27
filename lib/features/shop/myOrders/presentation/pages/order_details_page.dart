@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/general_design_for_order_details_widget.dart';
 import '../../../../../core/widgets/logo_shimmer_widget.dart';
@@ -22,8 +22,10 @@ class OrderDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final colors = context.appColors;
     var state = ref.watch(orderDetailsProvider(orderId));
     return Scaffold(
+      backgroundColor: colors.background,
       appBar: SecondaryAppBarWidget(
         title: S.of(context).myOrders,
       ),
@@ -63,7 +65,7 @@ class OrderDetailsPage extends ConsumerWidget {
                         child: AutoSizeTextWidget(
                           text: state.data.payMethod?.title ?? '',
                           fontSize: 11.6.sp,
-                          colorText: AppColors.fontColor,
+                          colorText: colors.textSecondary,
                         ),
                       ),
                     ],
@@ -74,7 +76,7 @@ class OrderDetailsPage extends ConsumerWidget {
                   text: S.of(context).products,
                   fontSize: 11.6.sp,
                   fontWeight: FontWeight.w400,
-                  colorText: AppColors.mainColorFont,
+                  colorText: colors.textPrimary,
                 ),
                 Column(
                   children: state.data.orderProducts.map((items) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_theme_colors.dart';
 import '../../../../../core/widgets/auto_size_text_widget.dart';
 import '../../../../../core/widgets/online_images_widget.dart';
 import '../../../data/model/match_fixture_standings_model.dart';
@@ -15,6 +16,8 @@ class MatchStandingsCompetitionHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = context.isDarkMode;
     return Column(
       children: [
         Padding(
@@ -39,12 +42,15 @@ class MatchStandingsCompetitionHeaderWidget extends StatelessWidget {
                 text: competition.name,
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w700,
-                colorText: AppColors.fontColor,
+                colorText: isDark ? colors.textPrimary : AppColors.fontColor,
               ),
             ],
           ),
         ),
-        const Divider(height: 1, color: Color(0xfff5f3f9)),
+        Divider(
+          height: 1,
+          color: isDark ? colors.borderSubtle : const Color(0xfff5f3f9),
+        ),
       ],
     );
   }
